@@ -26,7 +26,7 @@ pi install npm:dsh-compact-pi@latest
 
 ### DSH ↔ Pi 双向会话迁移
 
-提供完整的迁移向导 skill 工具，通过自然会话激活迁移向导选择会话、确认目标位置后即可完成写入。导出时，DSH 会获取 Pi 当前分支的压缩后上下文，同时归档原始 Pi 条目；原样导回时可完整恢复分支树与元数据。
+提供完整的迁移向导 skill 工具，通过自然会话激活迁移向导。在向导中选择会话并确认目标位置后，即可完成写入。导出时，DSH 会获取 Pi 当前分支的压缩后上下文，同时归档原始 Pi 条目；原样导回时可完整恢复分支树与元数据。
 
 [迁移指南](https://github.com/HanqingTony/dsh-compact-pi/blob/main/docs/help.md#move-a-session-between-pi-and-dsh)
 

@@ -2,7 +2,9 @@
 
 [简体中文](README.zh-CN.md)
 
-DCP brings DeepSeek Harness (DSH) context compaction to Pi and lets you move sessions between the two.
+DCP is a Pi plugin that brings DeepSeek Harness (DSH) context compaction to Pi and supports session migration in both directions.
+
+I tested several approaches to context compaction, and DSH's own implementation consistently gave me the best results on DeepSeek models. I find its compaction logic more carefully designed than that of most context compaction plugins in the Pi ecosystem. It also works well with other models. [The DSH Context System](https://deepseekdocs.com/en/docs/learn/core/context) · [How DeepSeek Harness Compacts Context](https://www.bytenote.net/article/deepseek-harness-compaction-subsystem)
 
 ## Install
 
@@ -10,29 +12,32 @@ DCP brings DeepSeek Harness (DSH) context compaction to Pi and lets you move ses
 pi install npm:dsh-compact-pi@latest
 ```
 
-Run `/reload` in Pi, then `/dcp-status` to check the active plugin and settings. See the [Pi package catalog](https://pi.dev/packages/dsh-compact-pi) and [usage guide](docs/help.md) for prerequisites and other installation options.
+After installation, run `/reload` in Pi and use `/dcp-status` to see the loaded plugin and its settings.
 
-## What it does
+For requirements and other ways to install, see the [Pi package catalog](https://pi.dev/packages/dsh-compact-pi) and the [usage guide](docs/help.md).
 
-- **Runs DSH compaction in a real Cordis host.** The unmodified upstream plugins run with Cordis dependency injection and lifecycle hooks. DSH handles automatic and manual compaction, token accounting, tool-result pruning, image offloading, and overflow recovery. Pi keeps ownership of its session files and branches. [Compatibility](docs/compatibility.md) · [Upstream source workflow](docs/upstream-update.md)
-- **Moves sessions between Pi and DSH.** Guided migration asks you to choose a session and confirm the destination before writing. Pi exports include the active compacted context for DSH and archive the original Pi entries, so importing an unchanged export restores the branch tree and metadata. [Migration guide](docs/help.md#move-a-session-between-pi-and-dsh)
-- **Lets you replace the compaction prompt without changing its input context.** Choose `native`, `override`, or `append`. A full override changes only the summary instruction sent to the model. The conversation's system prompt, replayed history, tool definitions, and checkpoint framing are preserved. Choose a separate summary model with `/dcp-summary-model`. [Prompt configuration](docs/help.md#custom-compaction-prompt)
-- **Handles images and shows what was compacted.** User images and tool screenshots can reach the summary model. Expand a compaction card with `Ctrl+O` to see the engine, trigger, summary model, token estimates, and what was summarized, pruned, or offloaded. [Usage and troubleshooting](docs/help.md#compaction-and-model-selection)
+## Core features
 
-## In Pi
+### A real Cordis host
 
-| Command | Action |
-| --- | --- |
-| `/dcp-compact` | Run DSH compaction manually. |
-| `/dcp-status` | Show the active engine, settings, and context estimates. |
-| `/dcp-summary-model` | Choose the model that writes summaries. |
-| `/skill:dcp-migrate-to-dsh` | Export a Pi session or import it into a DSH backend. |
-| `/skill:dcp-import-from-dsh` | Choose a local DSH session and import it into a confirmed Pi workspace. |
+DCP runs the upstream DSH plugins unchanged, with Cordis dependency injection and lifecycle management. The DSH plugins handle automatic and manual compaction, token accounting, tool-result pruning, image offloading, and context overflow recovery. Pi manages its session files and branches.
 
-For scripts, use `dcp-session migrate --help` for Pi → DSH and `dcp-session import-dsh --help` for DSH → Pi.
+[Compatibility](docs/compatibility.md) · [Maintaining the upstream source](docs/upstream-update.md)
 
-## Project links
+### Two-way session migration between DSH and Pi
 
-[Usage](docs/help.md) · [Tests](docs/testing.md) · [Publishing](docs/publishing.md) · [Changelog](CHANGELOG.md)
+DCP includes migration wizard skills you can start by asking in chat. Choose a session and confirm the destination in the wizard to write the migrated session. A Pi export gives DSH the compacted context of the active branch and archives the original Pi entries. Importing an unchanged export restores the full branch tree and metadata.
 
-[MIT license](LICENSE) · [Third-party notices](vendor/THIRD-PARTY-NOTICES)
+[Migration guide](docs/help.md#move-a-session-between-pi-and-dsh)
+
+### Replace the summary prompt and preserve the request context
+
+Customize the summary prompt in the configuration file with one of three modes: `native`, `override`, or `append`. Override replaces only the instruction sent to the summary model. It preserves the conversation's system prompt, replayed history, tool definitions, and checkpoint framing. Use `/dcp-summary-model` to choose a separate model for summaries.
+
+[Prompt configuration](docs/help.md#custom-compaction-prompt)
+
+### Images and compaction diagnostics
+
+User images and tool screenshots can reach the summary model as part of the conversation history. Press `Ctrl+O` to expand a compaction card and see the engine, trigger, summary model, token estimates, and what was summarized, pruned, or offloaded.
+
+[Usage and troubleshooting](docs/help.md#compaction-and-model-selection)
