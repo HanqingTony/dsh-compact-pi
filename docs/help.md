@@ -12,17 +12,59 @@ Use the explicit tag while the npm release has a prerelease version. The GitHub 
 pi install git:github.com/HanqingTony/dsh-compact-pi@v0.2.3-b6
 ```
 
-Restart pi or run `/reload` while idle. `/dcp-status` should show DCP `0.2.3b6` and DSH `0.2.3-alpha.2`. DCP is tested with pi 1.5.2 and 1.6.1 and needs Node.js `^24.22.3 || >=26.13.1`. Check `pi list` for duplicate installations if commands or warnings appear twice. See the [update instructions](../README.md#updating-an-existing-installation) for pinned tags and branch installs.
+Restart pi or run `/reload` while idle. `/dcp-status` shows the loaded DCP and DSH versions. DCP needs Node.js `^24.22.3 || >=26.13.1`. See [testing](testing.md) for the compatibility matrix.
+
+### Update or switch installation sources
+
+Use `pi update --extensions` to update installed Pi packages, or `pi update npm:dsh-compact-pi@latest` to update only DCP from npm. If you pinned a Git tag, install the next tag explicitly. An unpinned `git:github.com/HanqingTony/dsh-compact-pi` installation follows the default branch.
+
+Keep one DCP source in `pi list`. Remove a previous source with `pi remove <source>` when switching installation methods. Check both the user and project entries if commands appear twice. Run `/reload` after changing the installed package.
+
+To try a built checkout for one run, use `pi --no-extensions -e /absolute/path/to/dsh-compact-pi/dist/index.js`.
 
 ## Compaction and model selection
 
 - `/dcp-compact` runs manual DSH compaction when pi is idle. The ordinary `/compact` command also reaches DCP when pi admits the operation.
 - `/dcp-summary-model` opens a picker for the project default summary model. The chosen model writes the summary and the active session model continues the conversation.
 - `/dcp-summary-model reset` restores automatic summary model selection for the project default. DSH prefers the last model that answered, then the most recent request route. An exact `modelPolicies` override still takes precedence.
-- To customize the summary instruction, set `summaryPrompt` in the project's `.pi/dcp.json` or set a user-wide default in the Pi agent directory's `dcp.json`. The project setting takes precedence. Use `native` for the upstream prompt, `override` for your own prompt, or `append` to add guidance to the upstream prompt. Run `/reload` while idle and check the mode with `/dcp-status`. See the [configuration example](../README.md#custom-compaction-prompt).
-- Expand a compaction card with `Ctrl+O` to check the engine, model and token estimates. See the [policy settings](../README.md#configuration) for pressure, retention and output budgets.
+- Expand a compaction card with `Ctrl+O` to check the engine, model and token estimates. See the [policy settings](#compaction-policy) for pressure, retention and output budgets.
 
 If a historical summary model is unavailable in pi, use the picker to select an available model. If a model has a small context window, check `/dcp-status` and set a headroom budget that fits. An unsupported attachment warning leaves the original context available. Use the exact warning and the version shown by `/dcp-status` when reporting a problem.
+
+### Custom compaction prompt
+
+Set `summaryPrompt` in the project's `.pi/dcp.json` or set a user-wide default in `~/.pi/agent/dcp.json` (or `$PI_CODING_AGENT_DIR/dcp.json`). The project setting takes precedence.
+
+- `native` uses the upstream instruction and is the default when both settings are absent.
+- `override` sends your `text` in place of the original instruction. Include any desired summary structure in your text.
+- `append` adds your `text` after the original instruction.
+
+```json
+{
+  "summaryPrompt": {
+    "mode": "append",
+    "text": "Record factual information needed to resume work. For each decision, include the task, circumstances and scope in which it applies."
+  }
+}
+```
+
+`override` and `append` require non-empty text. The setting applies to new manual and automatic summaries. Run `/reload` while idle and check the active mode with `/dcp-status`.
+
+### Compaction policy
+
+Set `policy` in the project's `.pi/dcp.json`. For example, a small context window can use smaller headroom, output and retention limits:
+
+```json
+{
+  "policy": {
+    "headroomTokens": 2048,
+    "maxTokens": 4096,
+    "retainTokens": 4096
+  }
+}
+```
+
+The upstream default headroom is 65,536 tokens. When omitted, `maxTokens` inherits headroom. Both are bounds. `retainTokens` or `retainRatio` controls automatic compaction retention. Manual compaction uses upstream's zero-retention-budget selection and preserves the last balanced tail. Set `auto: false` under `policy` for manual compaction only. Exact `modelPolicies` can override policy and the summary model. Set top-level `audit: false` to omit detailed DSH events while retaining checkpoint replay and provenance.
 
 ## Move a session between pi and DSH
 
@@ -69,6 +111,6 @@ The export archives pi entries, including the branch tree, and gives DSH the act
 
 The CLI report counts archived source messages, which may exceed the number shown in DSH. Incomplete tool exchanges are kept in the Pi archive and omitted from the DSH active context.
 
-Image references use `DSH_HOME`, which defaults to `~/.dsh`. Keep that attachment store with the logs when moving them across machines. If image import reports a missing object, point `DSH_HOME` at the corresponding store. For compressed DSH input, install the `zstd` command.
+Image references use `DSH_HOME`, which defaults to `~/.dsh`. Keep that attachment store with the logs when moving them across machines. If image import reports a missing object, point `DSH_HOME` at the corresponding store.
 
 If old messages seem to disappear after a pi upgrade, confirm that the session path and branch are correct. A standard pi session shows the latest active summary and retained messages while the raw JSONL still holds the earlier entries. Files written by the v0.1 core patch need [legacy migration](native-session-codec.md). A file containing both DSH events and appended pi entries requires separate recovery of each part.
