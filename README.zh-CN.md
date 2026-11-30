@@ -20,19 +20,19 @@ pi install npm:dsh-compact-pi@latest
 
 ### 真实的 Cordis 宿主
 
-插件原样运行 DSH 上游插件，完整保留 Cordis 的依赖注入与生命周期。DSH 负责自动/手动压缩、Token 计量、工具结果裁剪、图片省略以及上下文溢出恢复；会话文件与分支管理仍由 Pi 负责。
+插件原样运行 DSH 上游插件，完整保留 Cordis 的依赖注入与生命周期。DSH 插件负责自动/手动压缩、Token 计量、工具结果裁剪、图片省略以及上下文溢出恢复；会话文件与分支管理仍由 Pi 负责。
 
 [兼容范围](https://github.com/HanqingTony/dsh-compact-pi/blob/main/docs/compatibility.md) · [上游源码维护](https://github.com/HanqingTony/dsh-compact-pi/blob/main/docs/upstream-update.md)
 
 ### DSH ↔ Pi 双向会话迁移
 
-通过迁移向导选择会话、确认目标位置后即可完成写入。导出时，DSH 会获取 Pi 当前分支的压缩后上下文，同时归档原始 Pi 条目；原样导回时可完整恢复分支树与元数据。
+提供完整的迁移向导 skill 工具，通过自然会话激活迁移向导选择会话、确认目标位置后即可完成写入。导出时，DSH 会获取 Pi 当前分支的压缩后上下文，同时归档原始 Pi 条目；原样导回时可完整恢复分支树与元数据。
 
 [迁移指南](https://github.com/HanqingTony/dsh-compact-pi/blob/main/docs/help.md#move-a-session-between-pi-and-dsh)
 
 ### 完整替换摘要提示词，同时保留请求上下文
 
-支持 `native`（原生）、`override`（覆盖）和 `append`（追加）三种模式。覆盖模式仅替换发给摘要模型的摘要指令，会话系统提示词、重放的历史消息、工具定义以及检查点封装均保持不变。可通过 `/dcp-summary-model` 单独指定摘要模型。
+可在配置文件中自定义摘要提示词，支持 `native`（原生）、`override`（覆盖）和 `append`（追加）三种模式。覆盖模式仅替换发给摘要模型的摘要指令，会话系统提示词、重放的历史消息、工具定义以及检查点封装均保持不变。可通过 `/dcp-summary-model` 单独指定摘要模型。
 
 [提示词配置](https://github.com/HanqingTony/dsh-compact-pi/blob/main/docs/help.md#custom-compaction-prompt)
 
