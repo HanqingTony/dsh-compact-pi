@@ -11,9 +11,11 @@ test('summary model command saves and resets the project default without losing 
   try {
     mkdirSync(path.join(dir, '.pi'))
     const modelPolicies = [{ provider: 'other', model: 'chat', summarizationProvider: 'other', summarizationModel: 'summary' }]
+    const summaryPrompt = { mode: 'append', text: 'Keep task-specific corrections scoped.' }
     writeFileSync(path.join(dir, '.pi/zcp.json'), JSON.stringify({
       audit: false,
       policy: { retainTokens: 123, modelPolicies },
+      summaryPrompt,
     }))
     const commands = new Map<string, any>()
     const events = new Map<string, any>()
@@ -53,6 +55,7 @@ test('summary model command saves and resets the project default without losing 
     await select('', ctx)
     await commands.get('dcp-status').handler('', ctx)
     assert.match(notices.at(-1)!, /Summary model default: local\/summary\/v1/)
+    assert.match(notices.at(-1)!, /Summary prompt: append/)
     assert.equal(ctx.model.id, 'main')
     assert.equal((await loadConfig(dir)).policy.summarizationModel, 'summary/v1')
     await select('reset', ctx)
@@ -60,6 +63,7 @@ test('summary model command saves and resets the project default without losing 
     assert.deepEqual(await loadConfig(dir), {
       audit: false,
       policy: { retainTokens: 123, modelPolicies },
+      summaryPrompt,
     })
   } finally {
     rmSync(dir, { recursive: true, force: true })
@@ -96,10 +100,39 @@ test('configuration validates upstream policy fields and exact model overrides',
       { policy: { summarizationProvider: 'only-provider' } },
       { policy: { misspelled: 1 } },
       { audit: 'yes' },
+      { summaryPrompt: null },
+      { summaryPrompt: { mode: 'replace', text: 'text' } },
+      { summaryPrompt: { mode: 'native', text: 'unused' } },
+      { summaryPrompt: { mode: 'override' } },
+      { summaryPrompt: { mode: 'append', text: ' \n ' } },
+      { summaryPrompt: { mode: 'append', text: 'text', typo: true } },
     ]) {
       writeFileSync(file, JSON.stringify(invalid))
       await assert.rejects(loadConfig(dir))
     }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('the user summary prompt is a fallback and the project can restore native mode', async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'dcp-user-prompt-'))
+  try {
+    const agentDir = path.join(dir, 'agent')
+    mkdirSync(agentDir)
+    const summaryPrompt = { mode: 'override', text: 'Preserve facts and record the scope of decisions.' }
+    writeFileSync(path.join(agentDir, 'dcp.json'), JSON.stringify({
+      summaryPrompt, audit: false, policy: { retainTokens: 42 },
+    }))
+    assert.deepEqual(await loadConfig(dir, agentDir), { summaryPrompt, audit: true, policy: {} })
+    assert.deepEqual(await loadConfig(dir), { audit: true, policy: {} })
+    mkdirSync(path.join(dir, '.pi'))
+    writeFileSync(path.join(dir, '.pi/dcp.json'), JSON.stringify({
+      summaryPrompt: { mode: 'native' }, policy: { retainTokens: 123 },
+    }))
+    assert.deepEqual(await loadConfig(dir, agentDir), {
+      summaryPrompt: { mode: 'native' }, audit: true, policy: { retainTokens: 123 },
+    })
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

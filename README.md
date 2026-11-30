@@ -2,7 +2,7 @@
 
 An installable pi extension hosting **unmodified DeepSeek Harness compaction plugins in real Cordis**. DCP adapts a defined common subset of pi and DSH; its source updater copies upstream files without rewriting imports or patching the compression algorithm.
 
-Tested with pi 1.5.2 and 1.6.1. Node.js must satisfy `^24.22.3 || >=26.13.1`. DCP **0.2.3b5** uses DeepSeek Harness **0.2.3-alpha.2**. `/dcp-status` shows both versions and the upstream commit recorded in [vendor/manifest.json](vendor/manifest.json). The Git tag and npm version use the SemVer spelling `0.2.3-b5`. The source snapshot is included in the package.
+Tested with pi 1.5.2 and 1.6.1. Node.js must satisfy `^24.22.3 || >=26.13.1`. DCP **0.2.3b6** uses DeepSeek Harness **0.2.3-alpha.2**. `/dcp-status` shows both versions and the upstream commit recorded in [vendor/manifest.json](vendor/manifest.json). The Git tag and npm version use the SemVer spelling `0.2.3-b6`. The source snapshot is included in the package.
 
 ## Install and use
 
@@ -15,7 +15,7 @@ pi install npm:dsh-compact-pi@latest
 The explicit tag selects the currently published prerelease. To pin the GitHub release, use:
 
 ```bash
-pi install git:github.com/HanqingTony/dsh-compact-pi@v0.2.3-b5
+pi install git:github.com/HanqingTony/dsh-compact-pi@v0.2.3-b6
 ```
 
 Restart pi or `/reload`, then `/dcp-status`. The Git tag pins this release. To follow future releases on the default branch, use `pi install git:github.com/HanqingTony/dsh-compact-pi`. Before switching from a local DCP installation, use `pi list` and `pi remove <old-source>` to remove the old package entry and avoid loading DCP twice. To install a development checkout, use `pi install /absolute/path/to/dsh-compact-pi`. For one run:
@@ -42,14 +42,14 @@ In pi 1.5.2, `pi update` alone updates **pi itself**. Use `pi update --extension
 
 | Installed source | Update behavior |
 |---|---|
-| `git:github.com/HanqingTony/dsh-compact-pi@v0.2.3-b5` | Stays on this tag until you install a different tag |
+| `git:github.com/HanqingTony/dsh-compact-pi@v0.2.3-b6` | Stays on this tag until you install a different tag |
 | `git:github.com/HanqingTony/dsh-compact-pi` | Follows the default branch (`main`), including changes between tagged releases |
 | Local checkout | Uses local files; pi does not fetch a new release for that path |
 
 To upgrade a pinned 0.2.2 installation, install the new tag on the machine where pi runs.
 
 ```bash
-pi install git:github.com/HanqingTony/dsh-compact-pi@v0.2.3-b5
+pi install git:github.com/HanqingTony/dsh-compact-pi@v0.2.3-b6
 ```
 
 To follow `main` instead, replace the pinned source once, then update packages as needed:
@@ -125,6 +125,27 @@ Small-window models need an explicit policy that fits their model budget. For ex
 
 Retention settings apply to automatic pressure. Manual compaction follows upstream's zero-retention-budget selection, preserving only the last balanced tail. `audit: false` omits detailed DSH events but retains checkpoint replay/provenance. Reload after configuration changes.
 
+### Custom compaction prompt
+
+Set the optional top-level `summaryPrompt` in the project's `.pi/dcp.json`. For a user-wide default, set it in `~/.pi/agent/dcp.json` or `$PI_CODING_AGENT_DIR/dcp.json`. A project setting takes precedence, including an explicit `native` mode. For example, to keep the upstream summary structure and add guidance about decision scope:
+
+```json
+{
+  "summaryPrompt": {
+    "mode": "append",
+    "text": "Record factual information needed to resume work. For each decision, include the task, circumstances and scope in which it applies."
+  }
+}
+```
+
+| Mode | Instruction sent to the summary model |
+| --- | --- |
+| `native` | Uses the upstream DSH instruction. This is the default when neither configuration defines `summaryPrompt`. Specify only `"mode": "native"`. |
+| `override` | Replaces the entire upstream summary instruction with `text`. Include any required structure and output rules in your text. |
+| `append` | Adds `text` after the upstream summary instruction, separated by a blank line. |
+
+`override` and `append` require non-empty text. The setting applies to new DCP summaries in both manual and automatic compaction. The conversation's system prompt, replayed messages and checkpoint framing stay the same. Run `/reload` while idle and check the active mode with `/dcp-status`.
+
 ## Updating upstream
 
 ```bash
@@ -148,7 +169,7 @@ npm run test:package   # package, isolated install, copied-source rebuild, pi in
 
 Differential tests compare the adapter with direct upstream Cordis plugin execution: summary input/budget, logical selected spans, prune/replace events, final surfaces, no-op/failure results, flush checkpoints and retry decisions. Runtime IDs/timestamps and host-specific seed offsets are excluded. Other tests cover real TypeBox tool schemas, usage pricing, durability, branches, Ctrl+O, cancellation, scope rejection and input rejection. Provider replies are deterministic stubs; paid live-model fidelity benchmarks are not implied.
 
-The distributable is `dsh-compact-pi-0.2.3-b5.tgz`. It can be installed with `npm install ./dsh-compact-pi-0.2.3-b5.tgz`, followed by `pi install /absolute/path/to/node_modules/dsh-compact-pi`. It contains the copied source closure and built extension.
+The distributable is `dsh-compact-pi-0.2.3-b6.tgz`. It can be installed with `npm install ./dsh-compact-pi-0.2.3-b6.tgz`, followed by `pi install /absolute/path/to/node_modules/dsh-compact-pi`. It contains the copied source closure and built extension.
 
 See [testing](docs/testing.md), [publishing](docs/publishing.md), and [release notes](CHANGELOG.md).
 
@@ -157,6 +178,8 @@ See [testing](docs/testing.md), [publishing](docs/publishing.md), and [release n
 See [usage and troubleshooting](docs/help.md) for configuration examples, migration steps and recovery checks. Run `dcp-session --help` for the CLI synopsis.
 
 Run `dcp-session migrate` or invoke the [dcp-migrate-to-dsh skill](skills/dcp-migrate-to-dsh/SKILL.md) for a guided portable export or an import to a confirmed Windows Desktop, Linux desktop client, Web, or TUI backend. The preview shows the host, output, and attachment paths before apply.
+
+For DSH → Pi, ask Pi to import a DSH session or use the [dcp-import-from-dsh skill](skills/dcp-import-from-dsh/SKILL.md). It uses `dcp-session import-dsh` to check local backends, list sessions, confirm the Pi workspace and output, and verify that Pi can list and open the result. See [the backend configuration example](docs/help.md#import-from-dsh-into-pi).
 
 ```bash
 dcp-session dsh2pi old.dsh.jsonl imported.pi.jsonl

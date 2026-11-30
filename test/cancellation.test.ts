@@ -22,6 +22,7 @@ for (const phase of ['tool', 'summary'] as const) {
     const dir = mkdtempSync(path.join(os.tmpdir(), 'dcp-cancel-'))
     mkdirSync(path.join(dir, '.pi'))
     writeFileSync(path.join(dir, '.pi/dcp.json'), JSON.stringify({
+      summaryPrompt: { mode: 'native' },
       policy: { headroomTokens: 512, retainTokens: 256, maxTokens: 1024 },
     }))
     const errors: any[] = []

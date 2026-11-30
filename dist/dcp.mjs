@@ -29857,19 +29857,23 @@ function projectSurface(session, imageToPi) {
 }
 
 // src/dsh/store.ts
-import { execFileSync } from "node:child_process";
 import { promises as fs } from "node:fs";
+import { promisify } from "node:util";
+import { zstdDecompress } from "node:zlib";
+var decompress = promisify(zstdDecompress);
 async function readDshFile(file2) {
-  let text;
+  let bytes;
   try {
-    text = file2.endsWith(".zstd") ? execFileSync("zstd", ["-dc", file2], {
-      encoding: "utf8",
-      maxBuffer: 512 * 1024 * 1024
-    }) : await fs.readFile(file2, "utf8");
+    bytes = await fs.readFile(file2);
   } catch (error62) {
     if (error62?.code === "ENOENT") return void 0;
     throw error62;
   }
+  return parseDshFile(file2, bytes);
+}
+async function parseDshFile(file2, bytes) {
+  const decoded = file2.endsWith(".zstd") ? await decompress(bytes, { maxOutputLength: 512 * 1024 * 1024 }) : bytes;
+  const text = decoded.toString("utf8");
   const rows = text.split("\n").filter((line) => line.trim().length > 0);
   if (rows.length === 0) return void 0;
   const headerRow = JSON.parse(rows[0]);
@@ -29986,18 +29990,20 @@ async function dshToPi(input2, output2) {
     throw new Error("Choose a separate output file for session conversion");
   const dsh = await readDshFile(input2);
   if (!dsh) throw new Error(`${input2}: not a DSH session file`);
+  const { header, entries } = await convertDshSession(dsh);
+  await writePiSession(output2, header, entries);
+  return {
+    input: input2,
+    output: output2,
+    messages: entries.filter((entry) => entry.type === "message").length,
+    events: dsh.events.length
+  };
+}
+async function convertDshSession(dsh, dshHome) {
   const archived = archivedPi(dsh.header, dsh.events);
-  if (archived) {
-    await writePiSession(output2, archived.header, archived.entries);
-    return {
-      input: input2,
-      output: output2,
-      messages: archived.entries.filter((entry) => entry.type === "message").length,
-      events: dsh.events.length
-    };
-  }
+  if (archived) return archived;
   const session = restoreSession(dsh.header, dsh.events);
-  const carrier = await openImageBridge();
+  const carrier = await openImageBridge(dshHome);
   let messages;
   try {
     await carrier.images.hydrate(
@@ -30023,8 +30029,7 @@ async function dshToPi(input2, output2) {
     );
     parentId = id;
   }
-  await writePiSession(output2, header, entries);
-  return { input: input2, output: output2, messages: messages.length, events: dsh.events.length };
+  return { header, entries };
 }
 
 // bin/dcp.ts

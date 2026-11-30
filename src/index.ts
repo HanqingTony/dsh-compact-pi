@@ -4,7 +4,7 @@ import type {
   ExtensionContext,
 } from '@earendil-works/pi-coding-agent'
 import { DshBridge } from './bridge.ts'
-import { loadConfig, saveSummaryModel, summaryModelLabel } from './config.ts'
+import { loadCompactionConfig, saveSummaryModel, summaryModelLabel } from './config.ts'
 import { describeSummary } from './compaction-info.ts'
 
 export default function dcp(pi: ExtensionAPI): void {
@@ -25,7 +25,7 @@ export default function dcp(pi: ExtensionAPI): void {
     bridge = undefined
     displayContext = ctx
     try {
-      bridge = new DshBridge(pi, ctx, await loadConfig(ctx.cwd))
+      bridge = new DshBridge(pi, ctx, await loadCompactionConfig(ctx.cwd))
     } catch (error) {
       ctx.ui.notify(`dcp: initialization failed: ${String(error)}`, 'error')
     }

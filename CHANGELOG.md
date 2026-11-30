@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.3-b6]
+
+- Configure the DCP summary instruction with native, override, or append mode. Set a user default in the Pi agent directory and override it per project.
+- Add the DSH-to-Pi import skill and CLI workflow. Validate a local DSH store, list its sessions, confirm the target Pi workspace and exact path, and verify the imported history in Pi's session list.
+- Remove legacy project-local comparison packages and load the installed DCP release in this workspace. Use Pi's explicit extension option to run the development checkout.
+
 ## [0.2.3-b5]
 
 - Guide session migration one decision at a time. Confirm the target, resolve conflicts individually, and approve the exact output path before writing.

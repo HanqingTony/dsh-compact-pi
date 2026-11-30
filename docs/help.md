@@ -9,16 +9,17 @@ pi install npm:dsh-compact-pi@latest
 Use the explicit tag while the npm release has a prerelease version. The GitHub tag is also available:
 
 ```bash
-pi install git:github.com/HanqingTony/dsh-compact-pi@v0.2.3-b5
+pi install git:github.com/HanqingTony/dsh-compact-pi@v0.2.3-b6
 ```
 
-Restart pi or run `/reload` while idle. `/dcp-status` should show DCP `0.2.3b5` and DSH `0.2.3-alpha.2`. DCP is tested with pi 1.5.2 and 1.6.1 and needs Node.js `^24.22.3 || >=26.13.1`. Check `pi list` for duplicate installations if commands or warnings appear twice. See the [update instructions](../README.md#updating-an-existing-installation) for pinned tags and branch installs.
+Restart pi or run `/reload` while idle. `/dcp-status` should show DCP `0.2.3b6` and DSH `0.2.3-alpha.2`. DCP is tested with pi 1.5.2 and 1.6.1 and needs Node.js `^24.22.3 || >=26.13.1`. Check `pi list` for duplicate installations if commands or warnings appear twice. See the [update instructions](../README.md#updating-an-existing-installation) for pinned tags and branch installs.
 
 ## Compaction and model selection
 
 - `/dcp-compact` runs manual DSH compaction when pi is idle. The ordinary `/compact` command also reaches DCP when pi admits the operation.
 - `/dcp-summary-model` opens a picker for the project default summary model. The chosen model writes the summary and the active session model continues the conversation.
 - `/dcp-summary-model reset` restores automatic summary model selection for the project default. DSH prefers the last model that answered, then the most recent request route. An exact `modelPolicies` override still takes precedence.
+- To customize the summary instruction, set `summaryPrompt` in the project's `.pi/dcp.json` or set a user-wide default in the Pi agent directory's `dcp.json`. The project setting takes precedence. Use `native` for the upstream prompt, `override` for your own prompt, or `append` to add guidance to the upstream prompt. Run `/reload` while idle and check the mode with `/dcp-status`. See the [configuration example](../README.md#custom-compaction-prompt).
 - Expand a compaction card with `Ctrl+O` to check the engine, model and token estimates. See the [policy settings](../README.md#configuration) for pressure, retention and output budgets.
 
 If a historical summary model is unavailable in pi, use the picker to select an available model. If a model has a small context window, check `/dcp-status` and set a headroom budget that fits. An unsupported attachment warning leaves the original context available. Use the exact warning and the version shown by `/dcp-status` when reporting a problem.
@@ -32,6 +33,24 @@ Run `dcp-session migrate` in a terminal, or ask the `dcp-migrate-to-dsh` skill t
 - **Conflicts** stop the default plan. You can explicitly choose a new session ID while preserving the existing one, or recover the Pi entries from a recognized mixed log while preserving the original file. Encoding mismatches require a corrected target configuration.
 
 The import receipt confirms a write. Open the imported history in the chosen Desktop or TUI, or run `migrate verify-web` to check both the list and history of the approved Web instance.
+
+### Import from DSH into Pi
+
+In the Pi workspace where you want to use the imported conversation, say “从 DSH 导入一个会话” or run `/skill:dcp-import-from-dsh`. The skill checks local DSH backends, shows sessions from the selected backend, then asks where Pi should store the import. Confirm the Pi workspace and exact output path before writing. Open `/resume` in the confirmed workspace or use the receipt's `pi --session` arguments.
+
+To make a local backend available by name, add `dshBackends` to the current project's `.pi/dcp.json`. Each name maps to an absolute `home` for the DSH data and attachments, and optionally an absolute `sessionRoot` if it differs from `<home>/sessions`.
+
+```json
+{
+  "dshBackends": {
+    "desktop": { "home": "/home/you/.dsh-desktop" }
+  }
+}
+```
+
+Without a recorded backend, DCP suggests readable local stores from `DSH_HOME` and the default `~/.dsh`. You can supply another data home and session root from the same machine. The selector supports DSH v4 plaintext and Zstandard logs. Use Windows paths when running on native Windows. On the command line, `dcp-session import-dsh --help` lists the same five scripted steps.
+
+### Low-level conversion
 
 The CLI can also run low-level conversions for scripts. In a checkout use `node dist/dcp-session.mjs --help`. Exit the active source session or work from a copy.
 

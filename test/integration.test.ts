@@ -33,6 +33,7 @@ test('built installable extension summarizes images and resumes in the real pi a
   writeFileSync(
     path.join(dir, '.pi/dcp.json'),
     JSON.stringify({
+      summaryPrompt: { mode: 'native' },
       policy: { headroomTokens: 512, retainTokens: 256, maxTokens: 1024 },
     }),
   )
@@ -270,6 +271,7 @@ for (const keepsFailing of [false, true])
     writeFileSync(
       path.join(dir, '.pi/dcp.json'),
       JSON.stringify({
+        summaryPrompt: { mode: 'native' },
         policy: { headroomTokens: 512, retainTokens: 256, maxTokens: 1024 },
       }),
     )

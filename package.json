@@ -1,7 +1,7 @@
 {
   "name": "dsh-compact-pi",
-  "version": "0.2.3-b5",
-  "dcpVersion": "0.2.3b5",
+  "version": "0.2.3-b6",
+  "dcpVersion": "0.2.3b6",
   "type": "module",
   "description": "DeepSeek Harness context compaction for pi: upstream engine, policy, token meter and pruner",
   "repository": {

@@ -1,9 +1,10 @@
 /** DSH session JSONL persistence (schema-compatible v4 rows). */
 
-import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { promises as fs } from 'node:fs'
 import * as path from 'node:path'
+import { promisify } from 'node:util'
+import { zstdDecompress } from 'node:zlib'
 import type { Session } from '../../vendor/dsh-runtime.mjs'
 import {
   DSH_FORMAT_VERSION,
@@ -44,19 +45,24 @@ export function dshFileFor(
   return path.join(dir, `${base}.jsonl`)
 }
 
+const decompress = promisify(zstdDecompress)
+
 export async function readDshFile(file: string): Promise<DshFile | undefined> {
-  let text: string
+  let bytes: Buffer
   try {
-    text = file.endsWith('.zstd')
-      ? execFileSync('zstd', ['-dc', file], {
-          encoding: 'utf8',
-          maxBuffer: 512 * 1024 * 1024,
-        })
-      : await fs.readFile(file, 'utf8')
+    bytes = await fs.readFile(file)
   } catch (error: any) {
     if (error?.code === 'ENOENT') return undefined
     throw error
   }
+  return parseDshFile(file, bytes)
+}
+
+export async function parseDshFile(file: string, bytes: Buffer): Promise<DshFile | undefined> {
+  const decoded = file.endsWith('.zstd')
+    ? await decompress(bytes, { maxOutputLength: 512 * 1024 * 1024 })
+    : bytes
+  const text = decoded.toString('utf8')
   const rows = text.split('\n').filter((line) => line.trim().length > 0)
   if (rows.length === 0) return undefined
   const headerRow = JSON.parse(rows[0])

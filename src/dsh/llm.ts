@@ -3,6 +3,7 @@
 import { dshMessageToPi as mapMessage } from './messages.ts'
 import { LlmError } from '../../vendor/dsh-runtime.mjs'
 import type { ImageBridge } from './images.ts'
+import type { SummaryPrompt } from '../config.ts'
 
 export interface PiHost {
   attachmentHome?(): string
@@ -38,9 +39,13 @@ function usageToDsh(usage: any): any {
  * DSH `ctx.llm.stream(options)` replacement. The compaction backend calls it
  * with the replayed prefix + instruction; we forward the conversation to pi's
  * model registry and re-emit the answer as DSH stream chunks so the real
- * `summarizeWithLlm` code path (prompt, framing, text projection) is preserved.
+ * `summarizeWithLlm` code path (framing, text projection) is preserved.
  */
-export function createLlm(host: PiHost, images?: ImageBridge): any {
+export function createLlm(
+  host: PiHost,
+  images?: ImageBridge,
+  summaryPrompt?: SummaryPrompt,
+): any {
   return {
     imageRequestPricing: () => undefined,
     async *stream(options: any): AsyncGenerator<any> {
@@ -54,16 +59,36 @@ export function createLlm(host: PiHost, images?: ImageBridge): any {
         throw new Error('dcp: no pi model available for summarization')
 
       options.signal?.throwIfAborted()
+      let requestMessages = options.messages ?? []
+      if (options.purpose === 'compaction' && summaryPrompt && summaryPrompt.mode !== 'native') {
+        // Upstream appends a single text-only user directive after the replayed prefix.
+        const directive = requestMessages.at(-1)
+        if (
+          directive?.role !== 'user' ||
+          !Array.isArray(directive.content) ||
+          directive.content.length !== 1 ||
+          directive.content[0]?.type !== 'text' ||
+          typeof directive.content[0].text !== 'string'
+        )
+          throw new Error('dcp: unexpected DSH compaction directive format')
+        const text = summaryPrompt.mode === 'append'
+          ? directive.content[0].text + '\n\n' + summaryPrompt.text
+          : summaryPrompt.text
+        requestMessages = [
+          ...requestMessages.slice(0, -1),
+          { ...directive, content: [{ type: 'text', text }] },
+        ]
+      }
       const imageToPi = images
         ? await images.requestMapper(
-            options.messages ?? [],
+            requestMessages,
             model,
             options.signal,
           )
         : undefined
       const messages: any[] = []
       const systemPrompts: string[] = []
-      for (const message of options.messages ?? []) {
+      for (const message of requestMessages) {
         if (message.role === 'system') {
           systemPrompts.push(textOf(message.content))
           continue

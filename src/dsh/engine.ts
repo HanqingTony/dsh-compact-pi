@@ -16,6 +16,7 @@ import {
   type Policy,
 } from '../../vendor/dsh-runtime.mjs'
 import { createLlm, type PiHost } from './llm.ts'
+import type { SummaryPrompt } from '../config.ts'
 import { ImageBridge } from './images.ts'
 import { homedir } from 'node:os'
 import path from 'node:path'
@@ -38,6 +39,7 @@ export interface EngineBundle {
 export async function createEngine(
   host: PiHost,
   config: Policy = {},
+  summaryPrompt?: SummaryPrompt,
 ): Promise<EngineBundle> {
   const ctx = new Context()
   try {
@@ -64,7 +66,7 @@ export async function createEngine(
     await ctx.plugin({
       name: 'pi-compaction-llm',
       apply: (service: Context) =>
-        service.provide('llm', createLlm(host, images)),
+        service.provide('llm', createLlm(host, images, summaryPrompt)),
     })
     await ctx.plugin(SessionStore)
     await ctx.plugin(SessionProjectionRegistry)

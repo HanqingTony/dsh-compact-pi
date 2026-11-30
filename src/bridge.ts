@@ -224,6 +224,7 @@ export class DshBridge {
     const bundle = await (this.bundle ??= createEngine(
       host,
       this.config.policy,
+      this.config.summaryPrompt,
     ).catch((error) => {
       this.running = false
       this.bundle = undefined
@@ -748,6 +749,6 @@ export class DshBridge {
     } catch (error) {
       policy = `policy unavailable: ${String(error)}; configure .pi/dcp.json for this model`
     }
-    return `dcp v${packageInfo.dcpVersion} (dsh-compact-pi) | DSH ${dshInfo.version} (${dshInfo.commit.slice(0, 12)})\ncheckpoints=${this.records().length}; tokens~${this.lastTokens}\n${policy}\n${this.summaryModelStatus()}\nCompatibility: fixed model; text/tools/images; no input during compaction\nHost: real Cordis plugins, unmodified source snapshot\nPersistence: pi append-only log (current branch)`
+    return `dcp v${packageInfo.dcpVersion} (dsh-compact-pi) | DSH ${dshInfo.version} (${dshInfo.commit.slice(0, 12)})\ncheckpoints=${this.records().length}; tokens~${this.lastTokens}\n${policy}\n${this.summaryModelStatus()}\nSummary prompt: ${this.config.summaryPrompt?.mode ?? 'native'}\nCompatibility: fixed model; text/tools/images; no input during compaction\nHost: real Cordis plugins, unmodified source snapshot\nPersistence: pi append-only log (current branch)`
   }
 }

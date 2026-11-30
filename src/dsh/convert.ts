@@ -7,7 +7,7 @@ import { createSession, DSH_FORMAT_VERSION, restoreSession, type DshHeader } fro
 import { createSyncState, syncPiEntries } from './sync.ts'
 import { openImageBridge } from './images.ts'
 import { projectSurface } from './projection.ts'
-import { readDshFile } from './store.ts'
+import { readDshFile, type DshFile } from './store.ts'
 import { writeDshFromPi, archivedPi, projectPiForDsh } from '../codec.ts'
 import type { PiMessage } from './messages.ts'
 
@@ -134,19 +134,20 @@ export async function dshToPi(
     throw new Error('Choose a separate output file for session conversion')
   const dsh = await readDshFile(input)
   if (!dsh) throw new Error(`${input}: not a DSH session file`)
-  const archived = archivedPi(dsh.header, dsh.events)
-  if (archived) {
-    await writePiSession(output, archived.header, archived.entries)
-    return {
-      input,
-      output,
-      messages: archived.entries.filter((entry) => entry.type === 'message')
-        .length,
-      events: dsh.events.length,
-    }
+  const { header, entries } = await convertDshSession(dsh)
+  await writePiSession(output, header, entries)
+  return {
+    input, output,
+    messages: entries.filter(entry => entry.type === 'message').length,
+    events: dsh.events.length,
   }
+}
+
+export async function convertDshSession(dsh: DshFile, dshHome?: string): Promise<PiSessionFile> {
+  const archived = archivedPi(dsh.header, dsh.events)
+  if (archived) return archived
   const session = restoreSession(dsh.header, dsh.events)
-  const carrier = await openImageBridge()
+  const carrier = await openImageBridge(dshHome)
   let messages: PiMessage[]
   try {
     await carrier.images.hydrate(
@@ -174,8 +175,7 @@ export async function dshToPi(
     )
     parentId = id
   }
-  await writePiSession(output, header, entries)
-  return { input, output, messages: messages.length, events: dsh.events.length }
+  return { header, entries }
 }
 
 export async function dshSessionFromPiFile(input: string): Promise<Session> {

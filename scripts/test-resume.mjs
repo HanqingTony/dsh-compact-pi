@@ -272,7 +272,7 @@ if (dir) {
   const temporary = mkdtempSync(path.join(os.tmpdir(), 'dcp-pi-resume-'))
   try {
     const result = spawnSync(process.execPath, [import.meta.filename, candidate], {
-      env: { ...process.env, DCP_TEST_WORK_DIR: temporary },
+      env: { ...process.env, DCP_TEST_WORK_DIR: temporary, PI_CODING_AGENT_DIR: path.join(temporary, 'agent') },
       stdio: 'inherit',
     })
     if (result.error) throw result.error

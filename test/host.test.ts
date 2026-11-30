@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdir, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import {
@@ -11,6 +12,7 @@ import {
 } from '@earendil-works/pi-coding-agent'
 import type { AgentMessage } from '@earendil-works/pi-agent-core'
 import { DshBridge, JOURNAL } from '../src/bridge.ts'
+import { loadConfig } from '../src/config.ts'
 
 const usage = {
   input: 0,
@@ -121,6 +123,60 @@ test('summary uses the last model that answered, not the current request route',
     await bridge.close()
     h.cleanup()
   }
+})
+
+test('configured summary prompt changes only the final compaction request message', async () => {
+  const prompts = new Map<string, { text: string; prefix: unknown[]; systemPrompt: string }>()
+  const text = 'Record corrections together with the task they apply to.'
+  for (const summaryPrompt of [
+    undefined,
+    { mode: 'native' },
+    { mode: 'override', text },
+    { mode: 'append', text },
+  ]) {
+    const h = setup(20000)
+    let bridge: DshBridge | undefined
+    try {
+      await mkdir(path.join(h.dir, '.pi'))
+      await writeFile(path.join(h.dir, '.pi/dcp.json'), JSON.stringify({
+        policy: { headroomTokens: 512, retainTokens: 256, maxTokens: 1024 },
+        summaryPrompt,
+      }))
+      bridge = new DshBridge(h.api, h.ctx, await loadConfig(h.dir))
+      h.manager.appendMessage(user('First task'))
+      h.manager.appendMessage(assistant('Completed first task'))
+      h.manager.appendMessage(user('Second task '.repeat(1000)))
+      h.manager.appendMessage(assistant('Latest answer'))
+      const checkpoint = await bridge.prepareNative({
+        reason: 'manual',
+        signal: new AbortController().signal,
+        preparation: { tokensBefore: 5000 },
+      } as any)
+      assert.ok(checkpoint)
+      assert.match(checkpoint.summary, /COMPACTED SUMMARY/)
+      assert.equal(h.calls.length, 1)
+      const { messages, systemPrompt } = h.calls[0].context
+      const directive = messages.at(-1)
+      assert.equal(directive.role, 'user')
+      assert.equal(directive.content[0].type, 'text')
+      const prefix = messages.slice(0, -1).map(({ timestamp, ...message }: any) => message)
+      assert.match(JSON.stringify(prefix), /First task/)
+      prompts.set(summaryPrompt?.mode ?? 'default', {
+        text: directive.content[0].text,
+        prefix,
+        systemPrompt,
+      })
+    } finally {
+      await bridge?.close()
+      h.cleanup()
+    }
+  }
+  const native = prompts.get('default')
+  assert.ok(native)
+  assert.match(native.text, /You are now acting as a compaction engine/)
+  assert.deepEqual(prompts.get('native'), native)
+  assert.deepEqual(prompts.get('override'), { ...native, text })
+  assert.deepEqual(prompts.get('append'), { ...native, text: native.text + '\n\n' + text })
 })
 
 test('prune-only progress is durable across restart and preserves metadata', async () => {

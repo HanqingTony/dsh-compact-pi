@@ -1,7 +1,7 @@
 // src/bridge.ts
 import { createHash as createHash5 } from "node:crypto";
 import path3 from "node:path";
-import { homedir as homedir3 } from "node:os";
+import { homedir as homedir4 } from "node:os";
 
 // vendor/dsh-runtime.mjs
 import { createRequire } from "node:module";
@@ -30631,8 +30631,8 @@ var SessionProjectionRegistry = class extends Service {
 // package.json
 var package_default = {
   name: "dsh-compact-pi",
-  version: "0.2.3-b5",
-  dcpVersion: "0.2.3b5",
+  version: "0.2.3-b6",
+  dcpVersion: "0.2.3b6",
   type: "module",
   description: "DeepSeek Harness context compaction for pi: upstream engine, policy, token meter and pruner",
   repository: {
@@ -35106,7 +35106,7 @@ function usageToDsh(usage) {
     totalTokens: Number(usage.totalTokens ?? 0)
   };
 }
-function createLlm(host, images) {
+function createLlm(host, images, summaryPrompt) {
   return {
     imageRequestPricing: () => void 0,
     async *stream(options) {
@@ -35114,14 +35114,25 @@ function createLlm(host, images) {
       if (!model)
         throw new Error("dcp: no pi model available for summarization");
       options.signal?.throwIfAborted();
+      let requestMessages = options.messages ?? [];
+      if (options.purpose === "compaction" && summaryPrompt && summaryPrompt.mode !== "native") {
+        const directive = requestMessages.at(-1);
+        if (directive?.role !== "user" || !Array.isArray(directive.content) || directive.content.length !== 1 || directive.content[0]?.type !== "text" || typeof directive.content[0].text !== "string")
+          throw new Error("dcp: unexpected DSH compaction directive format");
+        const text2 = summaryPrompt.mode === "append" ? directive.content[0].text + "\n\n" + summaryPrompt.text : summaryPrompt.text;
+        requestMessages = [
+          ...requestMessages.slice(0, -1),
+          { ...directive, content: [{ type: "text", text: text2 }] }
+        ];
+      }
       const imageToPi = images ? await images.requestMapper(
-        options.messages ?? [],
+        requestMessages,
         model,
         options.signal
       ) : void 0;
       const messages = [];
       const systemPrompts = [];
-      for (const message of options.messages ?? []) {
+      for (const message of requestMessages) {
         if (message.role === "system") {
           systemPrompts.push(textOf(message.content));
           continue;
@@ -35365,7 +35376,7 @@ var ImageBridge = class {
 // src/dsh/engine.ts
 import { homedir as homedir2 } from "node:os";
 import path from "node:path";
-async function createEngine(host, config2 = {}) {
+async function createEngine(host, config2 = {}, summaryPrompt) {
   const ctx = new Context();
   try {
     if (host.notify)
@@ -35386,7 +35397,7 @@ async function createEngine(host, config2 = {}) {
     ctx.provide("agents", /* @__PURE__ */ new Map());
     await ctx.plugin({
       name: "pi-compaction-llm",
-      apply: (service) => service.provide("llm", createLlm(host, images))
+      apply: (service) => service.provide("llm", createLlm(host, images, summaryPrompt))
     });
     await ctx.plugin(SessionStore);
     await ctx.plugin(SessionProjectionRegistry);
@@ -35527,6 +35538,7 @@ function assertCompatible(model, messages, instructions) {
 // src/config.ts
 import { randomUUID as randomUUID5 } from "node:crypto";
 import { mkdir as mkdir3, readFile as readFile3, rename as rename2, rm as rm2, writeFile as writeFile2 } from "node:fs/promises";
+import { homedir as homedir3 } from "node:os";
 import path2 from "node:path";
 async function readConfig(cwd) {
   for (const file2 of ["dcp.json", "zcp.json"]) {
@@ -35543,7 +35555,7 @@ function validateConfig(value) {
     throw new Error("dcp.json must be an object");
   const record2 = value;
   for (const key of Object.keys(record2))
-    if (!["policy", "audit"].includes(key))
+    if (!["policy", "audit", "summaryPrompt", "dshBackends"].includes(key))
       throw new Error(`dcp.json: unknown setting ${key}`);
   if (record2.audit !== void 0 && typeof record2.audit !== "boolean")
     throw new Error("dcp.json: audit must be boolean");
@@ -35551,11 +35563,52 @@ function validateConfig(value) {
     throw new Error("dcp.json: policy must be an object");
   const policy = record2.policy ?? {};
   resolveConfig2(policy);
+  if (record2.summaryPrompt !== void 0) {
+    const value2 = record2.summaryPrompt;
+    if (!value2 || typeof value2 !== "object" || Array.isArray(value2))
+      throw new Error("dcp.json: summaryPrompt must be an object");
+    const prompt = value2;
+    for (const key of Object.keys(prompt))
+      if (!["mode", "text"].includes(key))
+        throw new Error(`dcp.json: unknown summaryPrompt setting ${key}`);
+    if (prompt.mode === "native") {
+      if (prompt.text !== void 0)
+        throw new Error("dcp.json: summaryPrompt.text is only used with override or append");
+    } else {
+      if (prompt.mode !== "override" && prompt.mode !== "append")
+        throw new Error("dcp.json: summaryPrompt.mode must be native, override, or append");
+      if (typeof prompt.text !== "string" || !prompt.text.trim())
+        throw new Error("dcp.json: summaryPrompt.text must be a non-empty string");
+    }
+  }
+  if (record2.dshBackends !== void 0) {
+    const backends = record2.dshBackends;
+    if (!backends || typeof backends !== "object" || Array.isArray(backends))
+      throw new Error("dcp.json: dshBackends must be an object of named local backends");
+    for (const [name2, backend] of Object.entries(backends)) {
+      if (!name2.trim() || !backend || typeof backend !== "object" || Array.isArray(backend) || Object.keys(backend).some((key) => key !== "home" && key !== "sessionRoot") || typeof backend.home !== "string" || !path2.isAbsolute(backend.home) || backend.sessionRoot !== void 0 && (typeof backend.sessionRoot !== "string" || !path2.isAbsolute(backend.sessionRoot)))
+        throw new Error(`dcp.json: dshBackends.${name2} requires an absolute local home and optional absolute sessionRoot`);
+    }
+  }
   return record2;
 }
-async function loadConfig(cwd) {
-  const { policy = {}, audit = true } = validateConfig(await readConfig(cwd));
-  return { policy, audit };
+async function loadConfig(cwd, agentDir) {
+  const config2 = { policy: {}, audit: true, ...validateConfig(await readConfig(cwd)) };
+  if (agentDir && !config2.summaryPrompt) {
+    const file2 = path2.join(agentDir, "dcp.json");
+    try {
+      const userConfig = validateConfig(JSON.parse(await readFile3(file2, "utf8")));
+      if (userConfig.summaryPrompt) config2.summaryPrompt = userConfig.summaryPrompt;
+    } catch (error62) {
+      if (error62.code !== "ENOENT")
+        throw new Error(`${file2}: ${error62.message}`, { cause: error62 });
+    }
+  }
+  return config2;
+}
+function loadCompactionConfig(cwd) {
+  const agentDir = process.env.PI_CODING_AGENT_DIR || path2.join(homedir3(), ".pi", "agent");
+  return loadConfig(cwd, agentDir.replace(/^~(?=[/\\]|$)/, homedir3()));
 }
 function summaryModelLabel(policy) {
   return policy.summarizationProvider && policy.summarizationModel ? `${policy.summarizationProvider}/${policy.summarizationModel}` : "Auto (last model that answered, then current request model)";
@@ -35750,7 +35803,7 @@ var DshBridge = class {
   host() {
     return {
       attachmentHome: () => path3.join(
-        this.ctx.sessionManager.getSessionFile() ? path3.dirname(this.ctx.sessionManager.getSessionFile()) : process.env.PI_CODING_AGENT_DIR ?? path3.join(homedir3(), ".pi/agent"),
+        this.ctx.sessionManager.getSessionFile() ? path3.dirname(this.ctx.sessionManager.getSessionFile()) : process.env.PI_CODING_AGENT_DIR ?? path3.join(homedir4(), ".pi/agent"),
         ".dcp-assets"
       ),
       notify: (message, level) => this.ctx.ui.notify(message, level),
@@ -35777,7 +35830,8 @@ var DshBridge = class {
     const host = this.host();
     const bundle = await (this.bundle ??= createEngine(
       host,
-      this.config.policy
+      this.config.policy,
+      this.config.summaryPrompt
     ).catch((error62) => {
       this.running = false;
       this.bundle = void 0;
@@ -36203,6 +36257,7 @@ var DshBridge = class {
 checkpoints=${this.records().length}; tokens~${this.lastTokens}
 ${policy}
 ${this.summaryModelStatus()}
+Summary prompt: ${this.config.summaryPrompt?.mode ?? "native"}
 Compatibility: fixed model; text/tools/images; no input during compaction
 Host: real Cordis plugins, unmodified source snapshot
 Persistence: pi append-only log (current branch)`;
@@ -36228,7 +36283,7 @@ function dcp(pi) {
     bridge = void 0;
     displayContext = ctx;
     try {
-      bridge = new DshBridge(pi, ctx, await loadConfig(ctx.cwd));
+      bridge = new DshBridge(pi, ctx, await loadCompactionConfig(ctx.cwd));
     } catch (error62) {
       ctx.ui.notify(`dcp: initialization failed: ${String(error62)}`, "error");
     }

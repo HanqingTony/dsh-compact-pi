@@ -37,18 +37,18 @@ const piEntryTypes = new Set([
   'context_edit', 'compaction', 'branch_summary', 'session_info', 'label',
 ])
 
-function absolute(value: string | undefined, label: string): string {
+export function absolute(value: string | undefined, label: string): string {
   if (!value || !path.isAbsolute(value)) throw new Error(`${label} must be an absolute path on this host`)
   return path.resolve(value)
 }
 
-async function directory(value: string | undefined, label: string): Promise<string> {
+export async function directory(value: string | undefined, label: string): Promise<string> {
   const dir = absolute(value, label)
   if (!(await fs.stat(dir)).isDirectory()) throw new Error(`${label} must be a directory: ${dir}`)
   return fs.realpath(dir)
 }
 
-async function targetRoot(value: string | undefined): Promise<string> {
+export async function targetRoot(value: string | undefined): Promise<string> {
   const root = absolute(value, 'Target session root')
   const remaining: string[] = []
   for (let current = root;; current = path.dirname(current)) {
@@ -61,7 +61,7 @@ async function targetRoot(value: string | undefined): Promise<string> {
   }
 }
 
-function digest(value: string | Buffer): string {
+export function digest(value: string | Buffer): string {
   return createHash('sha256').update(value).digest('hex')
 }
 

@@ -2,7 +2,7 @@
 
 // src/dsh/convert.ts
 import { promises as fs2 } from "node:fs";
-import * as path2 from "node:path";
+import * as path3 from "node:path";
 
 // vendor/dsh-runtime.mjs
 import { createRequire } from "node:module";
@@ -629,8 +629,8 @@ var ValidationError = class _ValidationError extends TypeError {
    * @param path — the standard-schema issue path; segments may be `{ key }` objects.
    * @returns the property keys, or an empty array when the issue has no path.
    */
-  static normalizePath(path6 = []) {
-    return path6.map((segment) => typeof segment === "object" ? segment.key : segment);
+  static normalizePath(path9 = []) {
+    return path9.map((segment) => typeof segment === "object" ? segment.key : segment);
   }
   /**
    * Format an issue path as a dotted string.
@@ -638,8 +638,8 @@ var ValidationError = class _ValidationError extends TypeError {
    * @param path — the standard-schema issue path.
    * @returns the keys joined with `.`.
    */
-  static formatPath(path6) {
-    return _ValidationError.normalizePath(path6).map(String).join(".");
+  static formatPath(path9) {
+    return _ValidationError.normalizePath(path9).map(String).join(".");
   }
 };
 Object.defineProperty(ValidationError.prototype, kValidationError, {
@@ -3328,10 +3328,10 @@ var EXCEEDS_MODEL_CONTEXT = new RegExp(
   "i"
 );
 function errorChain(value) {
-  const path6 = /* @__PURE__ */ new Set();
+  const path9 = /* @__PURE__ */ new Set();
   const render = (current) => {
-    if (path6.has(current)) return "<circular cause>";
-    path6.add(current);
+    if (path9.has(current)) return "<circular cause>";
+    path9.add(current);
     try {
       if (!(current instanceof Error)) {
         if (typeof current === "object" && current !== null) {
@@ -3350,7 +3350,7 @@ function errorChain(value) {
     } catch {
       return "<unrenderable value>";
     } finally {
-      path6.delete(current);
+      path9.delete(current);
     }
   };
   return render(value);
@@ -3656,25 +3656,25 @@ Schema.prototype.volatile = function volatile() {
 };
 var resolvers = {};
 var checkedVolatile = /* @__PURE__ */ Symbol("checked-volatile-schema");
-function validateVolatileSchema(schema, path6 = [], blocked = false, seen = /* @__PURE__ */ new Map()) {
+function validateVolatileSchema(schema, path9 = [], blocked = false, seen = /* @__PURE__ */ new Map()) {
   const states = seen.get(schema) ?? /* @__PURE__ */ new Set();
   if (states.has(blocked)) return;
   states.add(blocked);
   seen.set(schema, states);
   if (schema.meta?.volatile && blocked) {
-    throw new ValidationError2("volatile fields require a fixed object path without an enclosing volatile field", { path: path6 });
+    throw new ValidationError2("volatile fields require a fixed object path without an enclosing volatile field", { path: path9 });
   }
   const nested = blocked || !!schema.meta?.volatile;
   if (schema.dict) {
-    for (const [key, child] of Object.entries(schema.dict)) validateVolatileSchema(child, [...path6, key], nested, seen);
+    for (const [key, child] of Object.entries(schema.dict)) validateVolatileSchema(child, [...path9, key], nested, seen);
   }
-  if (schema.sKey) validateVolatileSchema(schema.sKey, [...path6, "<key>"], true, seen);
+  if (schema.sKey) validateVolatileSchema(schema.sKey, [...path9, "<key>"], true, seen);
   if (schema.inner && (schema.type !== "lazy" || schema.inner[kSchema])) {
-    validateVolatileSchema(schema.inner, [...path6, "*"], true, seen);
+    validateVolatileSchema(schema.inner, [...path9, "*"], true, seen);
   }
   if (schema.list) {
     for (let index = 0; index < schema.list.length; index++) {
-      validateVolatileSchema(schema.list[index], [...path6, String(index)], true, seen);
+      validateVolatileSchema(schema.list[index], [...path9, String(index)], true, seen);
     }
   }
 }
@@ -4137,71 +4137,71 @@ var ALWAYS_POLICY_KEYS = /* @__PURE__ */ new Set([
   "backoff"
 ]);
 var BACKOFF_KEYS = /* @__PURE__ */ new Set(["initialDelayMs", "maxDelayMs", "jitterRatio"]);
-function validateKeys(value, allowed, path6) {
+function validateKeys(value, allowed, path9) {
   for (const key of Object.keys(value)) {
-    if (!allowed.has(key)) throw new Error(`${path6}: unknown key "${key}"`);
+    if (!allowed.has(key)) throw new Error(`${path9}: unknown key "${key}"`);
   }
 }
-function resolveBackoff(config2, path6) {
-  if (config2 !== void 0) validateKeys(config2, BACKOFF_KEYS, path6);
+function resolveBackoff(config2, path9) {
+  if (config2 !== void 0) validateKeys(config2, BACKOFF_KEYS, path9);
   const initialDelayMs = config2?.initialDelayMs ?? DEFAULT_INITIAL_DELAY_MS;
   const maxDelayMs = config2?.maxDelayMs ?? DEFAULT_MAX_DELAY_MS;
   const jitterRatio = config2?.jitterRatio ?? DEFAULT_JITTER_RATIO;
   if (!Number.isFinite(initialDelayMs) || initialDelayMs <= 0 || initialDelayMs > MAX_TIMER_DELAY_MS) {
-    throw new Error(`${path6}.initialDelayMs must be a positive finite number no greater than ${MAX_TIMER_DELAY_MS}`);
+    throw new Error(`${path9}.initialDelayMs must be a positive finite number no greater than ${MAX_TIMER_DELAY_MS}`);
   }
   if (!Number.isFinite(maxDelayMs) || maxDelayMs <= 0 || maxDelayMs > MAX_TIMER_DELAY_MS) {
-    throw new Error(`${path6}.maxDelayMs must be a positive finite number no greater than ${MAX_TIMER_DELAY_MS}`);
+    throw new Error(`${path9}.maxDelayMs must be a positive finite number no greater than ${MAX_TIMER_DELAY_MS}`);
   }
   if (initialDelayMs > maxDelayMs) {
-    throw new Error(`${path6}.initialDelayMs must be less than or equal to maxDelayMs`);
+    throw new Error(`${path9}.initialDelayMs must be less than or equal to maxDelayMs`);
   }
   if (!Number.isFinite(jitterRatio) || jitterRatio < 0 || jitterRatio > 1) {
-    throw new Error(`${path6}.jitterRatio must be between 0 and 1`);
+    throw new Error(`${path9}.jitterRatio must be between 0 and 1`);
   }
   return Object.freeze({ initialDelayMs, maxDelayMs, jitterRatio });
 }
-function resolveRetryPolicy(config2, path6) {
+function resolveRetryPolicy(config2, path9) {
   if (config2 === void 0) {
     return Object.freeze({
       mode: "normal",
       maxRetries: DEFAULT_MAX_RETRIES,
       retryableCodes: DEFAULT_RETRYABLE_CODES,
-      ...resolveBackoff(void 0, `${path6}.backoff`)
+      ...resolveBackoff(void 0, `${path9}.backoff`)
     });
   }
   switch (config2.mode) {
     case "normal": {
-      validateKeys(config2, NORMAL_POLICY_KEYS, path6);
+      validateKeys(config2, NORMAL_POLICY_KEYS, path9);
       const maxRetries = config2.maxRetries ?? DEFAULT_MAX_RETRIES;
       const retryableCodes = config2.retryableCodes ?? [...DEFAULT_RETRYABLE_CODES];
       if (!Number.isSafeInteger(maxRetries) || maxRetries < 0) {
-        throw new Error(`${path6}.maxRetries must be a non-negative safe integer`);
+        throw new Error(`${path9}.maxRetries must be a non-negative safe integer`);
       }
       if (retryableCodes.length === 0) {
-        throw new Error(`${path6}.retryableCodes must not be empty`);
+        throw new Error(`${path9}.retryableCodes must not be empty`);
       }
       if (retryableCodes.some((code) => typeof code !== "string" || code.length === 0)) {
-        throw new Error(`${path6}.retryableCodes must contain only non-empty strings`);
+        throw new Error(`${path9}.retryableCodes must contain only non-empty strings`);
       }
       if (new Set(retryableCodes).size !== retryableCodes.length) {
-        throw new Error(`${path6}.retryableCodes must not contain duplicates`);
+        throw new Error(`${path9}.retryableCodes must not contain duplicates`);
       }
       return Object.freeze({
         mode: "normal",
         maxRetries,
         retryableCodes: Object.freeze([...retryableCodes]),
-        ...resolveBackoff(config2.backoff, `${path6}.backoff`)
+        ...resolveBackoff(config2.backoff, `${path9}.backoff`)
       });
     }
     case "always":
-      validateKeys(config2, ALWAYS_POLICY_KEYS, path6);
+      validateKeys(config2, ALWAYS_POLICY_KEYS, path9);
       return Object.freeze({
         mode: "always",
-        ...resolveBackoff(config2.backoff, `${path6}.backoff`)
+        ...resolveBackoff(config2.backoff, `${path9}.backoff`)
       });
     default:
-      throw new Error(`${path6}.mode must be "normal" or "always"`);
+      throw new Error(`${path9}.mode must be "normal" or "always"`);
   }
 }
 function callConfigEquals(a, b) {
@@ -5245,8 +5245,8 @@ var LlmRuntime = class extends (_a = TypertRemoteService, _listProviders_dec = [
       return void 0;
     }
     if (hostPath === void 0) return void 0;
-    const fs7 = this.ctx.get("fs");
-    return fs7?.processPathFromHostPath(hostPath);
+    const fs10 = this.ctx.get("fs");
+    return fs10?.processPathFromHostPath(hostPath);
   }
   /**
    * Final adapter boundary. Adapter selection, dispatch, iterator construction,
@@ -5649,10 +5649,10 @@ var DEFAULT_AGENTS_HOME_DISPLAY = `~/${AGENTS_HOME_DIR_NAME}`;
 function defaultDshHome() {
   return join(homedir(), DSH_HOME_DIR_NAME);
 }
-function expandHomePath(path6) {
-  if (path6 === "~") return homedir();
-  if (path6.startsWith("~/") || path6.startsWith("~\\")) return join(homedir(), path6.slice(2));
-  return path6;
+function expandHomePath(path9) {
+  if (path9 === "~") return homedir();
+  if (path9.startsWith("~/") || path9.startsWith("~\\")) return join(homedir(), path9.slice(2));
+  return path9;
 }
 function resolveRoot(configured, env, envName, fallback) {
   const fromEnv = env[envName];
@@ -5910,17 +5910,17 @@ async function prepareImageFile(input2, limits, policy) {
     }
   };
 }
-async function syncDirectory(path6) {
+async function syncDirectory(path9) {
   if (process.platform === "win32") return;
-  const handle = await open(path6, constants.O_RDONLY);
+  const handle = await open(path9, constants.O_RDONLY);
   try {
     await handle.sync();
   } finally {
     await handle.close();
   }
 }
-async function ensureDurableDirectory(path6, boundary) {
-  const target = resolve3(path6);
+async function ensureDurableDirectory(path9, boundary) {
+  const target = resolve3(path9);
   const stop = resolve3(boundary);
   await mkdir(target, { recursive: true, mode: 448 });
   await chmod(target, 448);
@@ -5932,8 +5932,8 @@ async function ensureDurableDirectory(path6, boundary) {
     level = parent;
   }
 }
-async function ensureDurableHome(path6) {
-  const home = resolve3(path6);
+async function ensureDurableHome(path9) {
+  const home = resolve3(path9);
   if (!durableHomes.has(home)) {
     await ensureDurableDirectory(home, parse(home).root);
     durableHomes.add(home);
@@ -6053,13 +6053,13 @@ async function publishStagedObject(root, target, staged) {
     throw new AttachmentError("Unable to persist attachment.", "ATTACHMENT_WRITE_FAILED", { cause: error62 });
   }
 }
-async function digestFile(path6) {
+async function digestFile(path9) {
   const hash2 = createHash("sha256");
-  for await (const chunk of createReadStream(path6)) hash2.update(chunk);
+  for await (const chunk of createReadStream(path9)) hash2.update(chunk);
   return hash2.digest("hex");
 }
-async function removeTemporary(path6) {
-  await unlink(path6).catch(
+async function removeTemporary(path9) {
+  await unlink(path9).catch(
     /* v8 ignore next -- Cleanup can observe a staging name already removed after successful linking. */
     (cleanupError) => {
       if (!(cleanupError instanceof Error && "code" in cleanupError && cleanupError.code === "ENOENT")) throw cleanupError;
@@ -6278,9 +6278,9 @@ async function createRequestImage(attachment, target, hasAlpha, policy, signal) 
 function cachePath(root, hash2) {
   return join4(root, "request-images", hash2.slice(0, 2), hash2);
 }
-async function readCached(path6, target, expectedAlpha, signal) {
+async function readCached(path9, target, expectedAlpha, signal) {
   try {
-    const data = new Uint8Array(await readFile2(path6, { signal }));
+    const data = new Uint8Array(await readFile2(path9, { signal }));
     if (data.byteLength > target.maxImageBytes) return void 0;
     const detected = await probeImage(data);
     if (detected.depth !== "uchar" || detected.space !== "srgb" || detected.width > target.width || detected.height > target.height || !encodedAlphaIsCompatible(expectedAlpha, detected)) return void 0;
@@ -6301,12 +6301,12 @@ async function verifyRequestImage(image, expectedAlpha) {
   }
   return { ...image, hasAlpha: detected.hasAlpha };
 }
-async function writeCached(path6, data) {
-  await mkdir2(dirname3(path6), { recursive: true, mode: 448 });
-  const temporary = `${path6}.${randomUUID3()}.tmp`;
+async function writeCached(path9, data) {
+  await mkdir2(dirname3(path9), { recursive: true, mode: 448 });
+  const temporary = `${path9}.${randomUUID3()}.tmp`;
   try {
     await writeFile(temporary, data, { mode: 384, flag: "wx" });
-    await rename(temporary, path6);
+    await rename(temporary, path9);
   } finally {
     await rm(temporary, { force: true });
   }
@@ -6317,12 +6317,12 @@ async function readRequestImageFile(root, attachment, target, policy, signal) {
   const source = await probeImage(attachment.data);
   const variantId = requestImageVariantId(attachment.ref, target, policy);
   const hash2 = String(variantId).slice("sha256:".length);
-  const path6 = cachePath(root, hash2);
-  const cached2 = await readCached(path6, target, source.hasAlpha, signal);
+  const path9 = cachePath(root, hash2);
+  const cached2 = await readCached(path9, target, source.hasAlpha, signal);
   const created = cached2 ?? await createRequestImage(attachment, target, source.hasAlpha, policy, signal);
   const version3 = cached2 ?? (created.data === attachment.data ? { ...created, hasAlpha: source.hasAlpha } : await verifyRequestImage(created, source.hasAlpha));
   signal?.throwIfAborted();
-  if (cached2 === void 0 && version3.data !== attachment.data) await writeCached(path6, version3.data);
+  if (cached2 === void 0 && version3.data !== attachment.data) await writeCached(path9, version3.data);
   return {
     variantId,
     attachment: attachment.ref,
@@ -7547,10 +7547,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path6) {
-  if (!path6)
+function getElementAtPath(obj, path9) {
+  if (!path9)
     return obj;
-  return path6.reduce((acc, key) => acc?.[key], obj);
+  return path9.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -7890,11 +7890,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path6, issues) {
+function prefixIssues(path9, issues) {
   return issues.map((iss) => {
     var _a4;
     (_a4 = iss).path ?? (_a4.path = []);
-    iss.path.unshift(path6);
+    iss.path.unshift(path9);
     return iss;
   });
 }
@@ -8352,16 +8352,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path6 = []) => {
+  const processError = (error63, path9 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path6, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path9, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else {
-        const fullpath = [...path6, ...issue2.path];
+        const fullpath = [...path9, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -8400,17 +8400,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path6 = []) => {
+  const processError = (error63, path9 = []) => {
     var _a4;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path6, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path9, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else {
-        const fullpath = [...path6, ...issue2.path];
+        const fullpath = [...path9, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -8449,8 +8449,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path6 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path6) {
+  const path9 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path9) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -25416,13 +25416,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path6 = ref.slice(1).split("/").filter(Boolean);
-  if (path6.length === 0) {
+  const path9 = ref.slice(1).split("/").filter(Boolean);
+  if (path9.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path6[0] === defsKey) {
-    const key = path6[1] === void 0 ? void 0 : decodeJSONPointerSegment(path6[1]);
+  if (path9[0] === defsKey) {
+    const key = path9[1] === void 0 ? void 0 : decodeJSONPointerSegment(path9[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -30123,19 +30123,23 @@ function projectSurface(session, imageToPi) {
 }
 
 // src/dsh/store.ts
-import { execFileSync } from "node:child_process";
 import { promises as fs } from "node:fs";
+import { promisify } from "node:util";
+import { zstdDecompress } from "node:zlib";
+var decompress = promisify(zstdDecompress);
 async function readDshFile(file2) {
-  let text;
+  let bytes;
   try {
-    text = file2.endsWith(".zstd") ? execFileSync("zstd", ["-dc", file2], {
-      encoding: "utf8",
-      maxBuffer: 512 * 1024 * 1024
-    }) : await fs.readFile(file2, "utf8");
+    bytes = await fs.readFile(file2);
   } catch (error62) {
     if (error62?.code === "ENOENT") return void 0;
     throw error62;
   }
+  return parseDshFile(file2, bytes);
+}
+async function parseDshFile(file2, bytes) {
+  const decoded = file2.endsWith(".zstd") ? await decompress(bytes, { maxOutputLength: 512 * 1024 * 1024 }) : bytes;
+  const text = decoded.toString("utf8");
   const rows = text.split("\n").filter((line) => line.trim().length > 0);
   if (rows.length === 0) return void 0;
   const headerRow = JSON.parse(rows[0]);
@@ -30168,7 +30172,7 @@ import {
   mkdirSync,
   appendFileSync
 } from "node:fs";
-import path from "node:path";
+import path2 from "node:path";
 
 // vendor/pi-messages.mjs
 var COMPACTION_SUMMARY_PREFIX = `The conversation history before this point was compacted into the following summary:
@@ -30301,19 +30305,19 @@ function buildSessionPath(entries, leafId, byId) {
   if (!leaf) {
     return [];
   }
-  const path6 = [];
+  const path9 = [];
   let current = leaf;
   while (current) {
-    path6.push(current);
+    path9.push(current);
     current = current.parentId ? index.get(current.parentId) : void 0;
   }
-  path6.reverse();
-  return path6;
+  path9.reverse();
+  return path9;
 }
-function getSessionContextSettings(path6) {
+function getSessionContextSettings(path9) {
   let thinkingLevel = "off";
   let model = null;
-  for (const entry of path6) {
+  for (const entry of path9) {
     if (entry.type === "thinking_level_change") {
       thinkingLevel = entry.thinkingLevel;
     } else if (entry.type === "model_change") {
@@ -30349,24 +30353,24 @@ function sessionEntryToContextMessages(entry) {
   return [];
 }
 function buildContextEntries(entries, leafId, byId) {
-  const path6 = buildSessionPath(entries, leafId, byId);
+  const path9 = buildSessionPath(entries, leafId, byId);
   let compaction = null;
-  for (const entry of path6) {
+  for (const entry of path9) {
     if (entry.type === "compaction") {
       compaction = entry;
     }
   }
   if (!compaction) {
-    return path6;
+    return path9;
   }
-  const compactionIdx = path6.findIndex((entry) => entry.id === compaction.id);
+  const compactionIdx = path9.findIndex((entry) => entry.id === compaction.id);
   if (compactionIdx < 0) {
-    return path6;
+    return path9;
   }
   const contextEntries = [compaction];
   let foundFirstKept = false;
   for (let i = 0; i < compactionIdx; i++) {
-    const entry = path6[i];
+    const entry = path9[i];
     if (entry.id === compaction.firstKeptEntryId) {
       foundFirstKept = true;
     }
@@ -30374,7 +30378,7 @@ function buildContextEntries(entries, leafId, byId) {
       contextEntries.push(entry);
     }
   }
-  contextEntries.push(...path6.slice(compactionIdx + 1));
+  contextEntries.push(...path9.slice(compactionIdx + 1));
   return contextEntries;
 }
 function projectContextEntry(entry, edit) {
@@ -30393,8 +30397,8 @@ function projectContextEntry(entry, edit) {
   });
 }
 function buildSessionProjection(entries, leafId, byId) {
-  const path6 = buildSessionPath(entries, leafId, byId);
-  const { thinkingLevel, model } = getSessionContextSettings(path6);
+  const path9 = buildSessionPath(entries, leafId, byId);
+  const { thinkingLevel, model } = getSessionContextSettings(path9);
   const contextEntries = buildContextEntries(entries, leafId, byId);
   const edits = /* @__PURE__ */ new Map();
   for (const entry of contextEntries) {
@@ -30418,6 +30422,78 @@ function buildSessionProjection(entries, leafId, byId) {
 
 // src/bridge.ts
 import { createHash as createHash5 } from "node:crypto";
+
+// src/config.ts
+import { mkdir as mkdir3, readFile as readFile3, rename as rename2, rm as rm2, writeFile as writeFile2 } from "node:fs/promises";
+import path from "node:path";
+async function readConfig(cwd) {
+  for (const file2 of ["dcp.json", "zcp.json"]) {
+    try {
+      return JSON.parse(await readFile3(path.join(cwd, ".pi", file2), "utf8"));
+    } catch (error62) {
+      if (error62.code !== "ENOENT") throw error62;
+    }
+  }
+  return {};
+}
+function validateConfig(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw new Error("dcp.json must be an object");
+  const record2 = value;
+  for (const key of Object.keys(record2))
+    if (!["policy", "audit", "summaryPrompt", "dshBackends"].includes(key))
+      throw new Error(`dcp.json: unknown setting ${key}`);
+  if (record2.audit !== void 0 && typeof record2.audit !== "boolean")
+    throw new Error("dcp.json: audit must be boolean");
+  if (record2.policy !== void 0 && (!record2.policy || typeof record2.policy !== "object" || Array.isArray(record2.policy)))
+    throw new Error("dcp.json: policy must be an object");
+  const policy = record2.policy ?? {};
+  resolveConfig2(policy);
+  if (record2.summaryPrompt !== void 0) {
+    const value2 = record2.summaryPrompt;
+    if (!value2 || typeof value2 !== "object" || Array.isArray(value2))
+      throw new Error("dcp.json: summaryPrompt must be an object");
+    const prompt = value2;
+    for (const key of Object.keys(prompt))
+      if (!["mode", "text"].includes(key))
+        throw new Error(`dcp.json: unknown summaryPrompt setting ${key}`);
+    if (prompt.mode === "native") {
+      if (prompt.text !== void 0)
+        throw new Error("dcp.json: summaryPrompt.text is only used with override or append");
+    } else {
+      if (prompt.mode !== "override" && prompt.mode !== "append")
+        throw new Error("dcp.json: summaryPrompt.mode must be native, override, or append");
+      if (typeof prompt.text !== "string" || !prompt.text.trim())
+        throw new Error("dcp.json: summaryPrompt.text must be a non-empty string");
+    }
+  }
+  if (record2.dshBackends !== void 0) {
+    const backends = record2.dshBackends;
+    if (!backends || typeof backends !== "object" || Array.isArray(backends))
+      throw new Error("dcp.json: dshBackends must be an object of named local backends");
+    for (const [name2, backend] of Object.entries(backends)) {
+      if (!name2.trim() || !backend || typeof backend !== "object" || Array.isArray(backend) || Object.keys(backend).some((key) => key !== "home" && key !== "sessionRoot") || typeof backend.home !== "string" || !path.isAbsolute(backend.home) || backend.sessionRoot !== void 0 && (typeof backend.sessionRoot !== "string" || !path.isAbsolute(backend.sessionRoot)))
+        throw new Error(`dcp.json: dshBackends.${name2} requires an absolute local home and optional absolute sessionRoot`);
+    }
+  }
+  return record2;
+}
+async function loadConfig(cwd, agentDir) {
+  const config2 = { policy: {}, audit: true, ...validateConfig(await readConfig(cwd)) };
+  if (agentDir && !config2.summaryPrompt) {
+    const file2 = path.join(agentDir, "dcp.json");
+    try {
+      const userConfig = validateConfig(JSON.parse(await readFile3(file2, "utf8")));
+      if (userConfig.summaryPrompt) config2.summaryPrompt = userConfig.summaryPrompt;
+    } catch (error62) {
+      if (error62.code !== "ENOENT")
+        throw new Error(`${file2}: ${error62.message}`, { cause: error62 });
+    }
+  }
+  return config2;
+}
+
+// src/bridge.ts
 var JOURNAL = "dcp/transaction-v1";
 function canonical(value) {
   if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
@@ -30558,7 +30634,7 @@ function dshRowsFromPi(pi, entries, _file2, imageToDsh, projected = projectPiFor
   ].join("\n") + "\n";
 }
 function writeDshFromPi(file2, header, entries, imageToDsh, projected, destination) {
-  mkdirSync(path.dirname(file2), { recursive: true });
+  mkdirSync(path2.dirname(file2), { recursive: true });
   const body = dshRowsFromPi(header, entries, file2, imageToDsh, projected, destination);
   const tmp = `${file2}.${process.pid}.tmp`;
   writeFileSync(tmp, body);
@@ -30577,13 +30653,13 @@ async function readPiSession(file2) {
   return { header, entries: rows };
 }
 async function writePiSession(file2, header, entries) {
-  const dir = path2.dirname(file2);
+  const dir = path3.dirname(file2);
   await fs2.mkdir(dir, { recursive: true });
   const body = [
     JSON.stringify(header),
     ...entries.map((entry) => JSON.stringify(entry))
   ].join("\n") + "\n";
-  const tmp = path2.join(dir, `.${path2.basename(file2)}.${process.pid}.tmp`);
+  const tmp = path3.join(dir, `.${path3.basename(file2)}.${process.pid}.tmp`);
   await fs2.writeFile(tmp, body, "utf8");
   await fs2.rename(tmp, file2);
 }
@@ -30621,7 +30697,7 @@ function messageEntry(id, parentId, time3, message) {
   return { ...base, message: { ...message, timestamp: time3 } };
 }
 async function piToDsh(input2, output2) {
-  if (path2.resolve(input2) === path2.resolve(output2))
+  if (path3.resolve(input2) === path3.resolve(output2))
     throw new Error("Choose a separate output file for session conversion");
   const pi = await readPiSession(input2);
   return { input: input2, output: output2, ...await exportPiSession(pi, output2) };
@@ -30644,22 +30720,24 @@ async function exportPiSession(pi, output2, options = {}) {
   };
 }
 async function dshToPi(input2, output2) {
-  if (path2.resolve(input2) === path2.resolve(output2))
+  if (path3.resolve(input2) === path3.resolve(output2))
     throw new Error("Choose a separate output file for session conversion");
   const dsh = await readDshFile(input2);
   if (!dsh) throw new Error(`${input2}: not a DSH session file`);
+  const { header, entries } = await convertDshSession(dsh);
+  await writePiSession(output2, header, entries);
+  return {
+    input: input2,
+    output: output2,
+    messages: entries.filter((entry) => entry.type === "message").length,
+    events: dsh.events.length
+  };
+}
+async function convertDshSession(dsh, dshHome) {
   const archived = archivedPi(dsh.header, dsh.events);
-  if (archived) {
-    await writePiSession(output2, archived.header, archived.entries);
-    return {
-      input: input2,
-      output: output2,
-      messages: archived.entries.filter((entry) => entry.type === "message").length,
-      events: dsh.events.length
-    };
-  }
+  if (archived) return archived;
   const session = restoreSession(dsh.header, dsh.events);
-  const carrier = await openImageBridge();
+  const carrier = await openImageBridge(dshHome);
   let messages;
   try {
     await carrier.images.hydrate(
@@ -30685,17 +30763,16 @@ async function dshToPi(input2, output2) {
     );
     parentId = id;
   }
-  await writePiSession(output2, header, entries);
-  return { input: input2, output: output2, messages: messages.length, events: dsh.events.length };
+  return { header, entries };
 }
 
 // src/dsh/import.ts
 import { promises as fs3 } from "node:fs";
 import { homedir as homedir2, tmpdir } from "node:os";
-import * as path3 from "node:path";
-import { promisify } from "node:util";
+import * as path4 from "node:path";
+import { promisify as promisify2 } from "node:util";
 import { constants as constants2, zstdCompress } from "node:zlib";
-var compress = promisify(zstdCompress);
+var compress = promisify2(zstdCompress);
 var zstdOptions = { params: { [constants2.ZSTD_c_checksumFlag]: 1 } };
 function escapeSegment(value) {
   return value.replace(
@@ -30712,16 +30789,16 @@ async function nativeDestination(root, sessionId, cwd, plaintext) {
     if (error62.code !== "ENOENT") throw error62;
   }
   const id = sessionId === "." || sessionId === ".." ? sessionId.replaceAll(".", "~002E") : escapeSegment(sessionId);
-  const project = path3.join(root, projectKey(cwd));
-  const destination = path3.join(project, id);
-  const output2 = path3.join(destination, `session.v${DSH_FORMAT_VERSION}.jsonl${plaintext ? "" : ".zstd"}`);
+  const project = path4.join(root, projectKey(cwd));
+  const destination = path4.join(project, id);
+  const output2 = path4.join(destination, `session.v${DSH_FORMAT_VERSION}.jsonl${plaintext ? "" : ".zstd"}`);
   let conflict;
   for await (const existing of fs3.glob("*/*/session{,.v*}.jsonl{,.zstd}", { cwd: root })) {
-    const filename = path3.basename(existing);
+    const filename = path4.basename(existing);
     if (!/^session(?:\.v[1-9]\d*)?\.jsonl(?:\.zstd)?$/.test(filename)) continue;
     if (filename.endsWith(".zstd") === plaintext)
       throw new Error(`DSH session root uses a different encoding: ${root}`);
-    if (path3.basename(path3.dirname(existing)) === id) conflict = path3.join(root, existing);
+    if (path4.basename(path4.dirname(existing)) === id) conflict = path4.join(root, existing);
   }
   try {
     await fs3.lstat(destination);
@@ -30737,18 +30814,18 @@ function projectKey(cwd) {
   const readable = escapeSegment(cwd.replace(/[/\\:]+/g, "-")).replace(/^-+/, "");
   return `--${(readable || "root").slice(0, 251)}--`;
 }
-async function importPiToDsh(input2, root = path3.join(process.env.DSH_HOME || path3.join(homedir2(), ".dsh"), "sessions"), plaintext = false, options = {}) {
-  root = path3.resolve(root);
+async function importPiToDsh(input2, root = path4.join(process.env.DSH_HOME || path4.join(homedir2(), ".dsh"), "sessions"), plaintext = false, options = {}) {
+  root = path4.resolve(root);
   const pi = options.pi ?? await readPiSession(input2);
   const sessionId = options.sessionId ?? pi.header.id;
   const cwd = options.cwd ?? pi.header.cwd;
-  if (!sessionId || !cwd || !path3.isAbsolute(cwd))
+  if (!sessionId || !cwd || !path4.isAbsolute(cwd))
     throw new Error("Import requires a native pi session with an ID and an absolute local project path");
   const output2 = await nativeDestination(root, sessionId, cwd, plaintext);
-  const destination = path3.dirname(output2);
-  const stage = await fs3.mkdtemp(path3.join(tmpdir(), "dcp-import-"));
+  const destination = path4.dirname(output2);
+  const stage = await fs3.mkdtemp(path4.join(tmpdir(), "dcp-import-"));
   try {
-    const raw = path3.join(stage, "session.jsonl");
+    const raw = path4.join(stage, "session.jsonl");
     const report = await exportPiSession(pi, raw, {
       dshHome: options.dshHome,
       destination: options.sessionId !== void 0 || options.cwd !== void 0 ? { id: sessionId, cwd } : void 0
@@ -30759,7 +30836,7 @@ async function importPiToDsh(input2, root = path3.join(process.env.DSH_HOME || p
       compress(bytes.subarray(0, headerEnd), zstdOptions),
       compress(bytes.subarray(headerEnd), zstdOptions)
     ]));
-    await fs3.mkdir(path3.dirname(destination), { recursive: true, mode: 448 });
+    await fs3.mkdir(path4.dirname(destination), { recursive: true, mode: 448 });
     try {
       await fs3.mkdir(destination, { mode: 448 });
     } catch (error62) {
@@ -30767,7 +30844,7 @@ async function importPiToDsh(input2, root = path3.join(process.env.DSH_HOME || p
         throw new DestinationConflict(`DSH session already exists: ${sessionId} (${destination})`);
       throw error62;
     }
-    const pending = path3.join(destination, ".dcp-import.tmp");
+    const pending = path4.join(destination, ".dcp-import.tmp");
     try {
       await fs3.writeFile(pending, stored, { flag: "wx", mode: 384 });
       await fs3.rename(pending, output2);
@@ -30785,20 +30862,20 @@ async function importPiToDsh(input2, root = path3.join(process.env.DSH_HOME || p
 // src/dsh/migration-cli.ts
 import { promises as fs6 } from "node:fs";
 import { createInterface } from "node:readline/promises";
-import path5 from "node:path";
+import path6 from "node:path";
 import { parseArgs } from "node:util";
 
 // src/dsh/migration.ts
 import { createHash as createHash6, randomUUID as randomUUID5 } from "node:crypto";
 import { promises as fs4 } from "node:fs";
 import { homedir as homedir3, hostname as hostname3 } from "node:os";
-import path4 from "node:path";
+import path5 from "node:path";
 var migrationTargets = ["portable", "windows-desktop", "linux-desktop", "web", "tui"];
 var dshVersions = ["0.2.2-rc.1", "0.2.2-rc.5", "0.2.3-alpha.2"];
 function migrationEnvironment() {
-  const piHome = path4.resolve(process.env.PI_CODING_AGENT_DIR ?? path4.join(homedir3(), ".pi", "agent"));
-  const dshHome = path4.resolve(process.env.DSH_HOME ?? path4.join(homedir3(), ".dsh"));
-  return { host: hostname3(), platform: process.platform, piHome, suggestedDshHome: dshHome, suggestedSessionRoot: path4.join(dshHome, "sessions") };
+  const piHome = path5.resolve(process.env.PI_CODING_AGENT_DIR ?? path5.join(homedir3(), ".pi", "agent"));
+  const dshHome = path5.resolve(process.env.DSH_HOME ?? path5.join(homedir3(), ".dsh"));
+  return { host: hostname3(), platform: process.platform, piHome, suggestedDshHome: dshHome, suggestedSessionRoot: path5.join(dshHome, "sessions") };
 }
 var MixedSession = class extends Error {
 };
@@ -30815,8 +30892,8 @@ var piEntryTypes = /* @__PURE__ */ new Set([
   "label"
 ]);
 function absolute(value, label) {
-  if (!value || !path4.isAbsolute(value)) throw new Error(`${label} must be an absolute path on this host`);
-  return path4.resolve(value);
+  if (!value || !path5.isAbsolute(value)) throw new Error(`${label} must be an absolute path on this host`);
+  return path5.resolve(value);
 }
 async function directory(value, label) {
   const dir = absolute(value, label);
@@ -30826,12 +30903,12 @@ async function directory(value, label) {
 async function targetRoot(value) {
   const root = absolute(value, "Target session root");
   const remaining = [];
-  for (let current = root; ; current = path4.dirname(current)) {
+  for (let current = root; ; current = path5.dirname(current)) {
     try {
-      return path4.join(await directory(current, "Target session root"), ...remaining);
+      return path5.join(await directory(current, "Target session root"), ...remaining);
     } catch (error62) {
-      if (error62.code !== "ENOENT" || current === path4.dirname(current)) throw error62;
-      remaining.unshift(path4.basename(current));
+      if (error62.code !== "ENOENT" || current === path5.dirname(current)) throw error62;
+      remaining.unshift(path5.basename(current));
     }
   }
 }
@@ -30840,10 +30917,10 @@ function digest3(value) {
 }
 async function findPiSources({ piHome, cwd, id }) {
   if (!cwd && !id) throw new Error("Pass --cwd or --id to select Pi sessions");
-  const root = path4.join(absolute(piHome ?? process.env.PI_CODING_AGENT_DIR ?? path4.join(homedir3(), ".pi", "agent"), "Pi agent directory"), "sessions");
+  const root = path5.join(absolute(piHome ?? process.env.PI_CODING_AGENT_DIR ?? path5.join(homedir3(), ".pi", "agent"), "Pi agent directory"), "sessions");
   const matches = [];
   for await (const file2 of fs4.glob("*/*.jsonl", { cwd: root })) {
-    const input2 = path4.join(root, file2);
+    const input2 = path5.join(root, file2);
     const handle = await fs4.open(input2, "r");
     try {
       const buffer = Buffer.alloc(65536);
@@ -30893,14 +30970,14 @@ async function loadSource(input2, recover) {
   return { pi, sha256: digest3(bytes), mirrorRows: mirrors.length };
 }
 async function portableOutput(dir, sessionId) {
-  const folder = path4.join(dir, "dcp-" + escapeSegment(sessionId));
+  const folder = path5.join(dir, "dcp-" + escapeSegment(sessionId));
   try {
     await fs4.lstat(folder);
     throw new DestinationConflict(`Export directory already exists: ${folder}`);
   } catch (error62) {
     if (error62.code !== "ENOENT") throw error62;
   }
-  return path4.join(folder, "session.dsh.jsonl");
+  return path5.join(folder, "session.dsh.jsonl");
 }
 async function prepare(options, copyId) {
   const { target, dshVersion, profile, encoding } = options;
@@ -30958,7 +31035,7 @@ async function prepare(options, copyId) {
     cwd,
     output: output2,
     conflict,
-    attachmentHome: dshHome ?? path4.dirname(output2)
+    attachmentHome: dshHome ?? path5.dirname(output2)
   };
   return { pi, plan };
 }
@@ -30978,7 +31055,7 @@ async function applyMigration(saved, confirmation) {
     const report = await importPiToDsh(source, sessionRoot, encoding === "plain", { pi, sessionId, cwd, dshHome });
     return { ...report, target: plan.target, attachmentHome: plan.attachmentHome, status: "written", verification: "open-and-check-target-history" };
   }
-  const folder = path4.dirname(output2);
+  const folder = path5.dirname(output2);
   await fs4.mkdir(folder, { mode: 448 });
   try {
     const report = await exportPiSession(pi, output2, { dshHome: folder, destination });
@@ -31087,7 +31164,7 @@ async function interactive(source) {
     }
     console.log(`Session ${plan.sourceSessionId} \u2192 ${plan.target} on ${plan.host}`);
     console.log(`Output: ${plan.output}`);
-    if (plan.attachmentHome !== path5.dirname(plan.output))
+    if (plan.attachmentHome !== path6.dirname(plan.output))
       console.log(`Attachments: ${plan.attachmentHome}`);
     if (plan.sessionId !== plan.sourceSessionId)
       console.log(`New session ID: ${plan.sessionId}`);
@@ -31179,9 +31256,385 @@ async function runMigration(args) {
   }
 }
 
-// bin/dcp-session.ts
+// src/dsh/reverse-migration-cli.ts
+import { promises as fs9 } from "node:fs";
+import { parseArgs as parseArgs2 } from "node:util";
+
+// src/dsh/pi-destination.ts
+import { promises as fs7 } from "node:fs";
+import { homedir as homedir4 } from "node:os";
+import path7 from "node:path";
+import { pathToFileURL } from "node:url";
+var piPackage = "@earendil-works/pi-coding-agent";
+async function installedPi() {
+  for (const folder of (process.env.PATH ?? "").split(path7.delimiter).filter(Boolean)) {
+    const command = path7.resolve(folder, "pi");
+    const entrypoints = [path7.join(folder, "node_modules", piPackage, "dist", "index.js")];
+    try {
+      const real = await fs7.realpath(command);
+      const dist = path7.dirname(real);
+      if (real.endsWith(".js")) entrypoints.push(path7.join(dist, "index.js"), path7.join(dist, "..", "index.js"));
+      else {
+        const handle = await fs7.open(real, "r");
+        try {
+          const buffer = Buffer.alloc(16384);
+          const { bytesRead } = await handle.read(buffer);
+          const target = /^# cmd-shim-target=(.+)$/m.exec(buffer.subarray(0, bytesRead).toString())?.[1]?.trim();
+          if (target && path7.isAbsolute(target))
+            entrypoints.unshift(path7.join(path7.dirname(target), "..", "index.js"), path7.join(path7.dirname(target), "index.js"));
+        } finally {
+          await handle.close();
+        }
+      }
+    } catch (error62) {
+      if (error62.code !== "ENOENT") throw error62;
+    }
+    for (const file2 of entrypoints) {
+      try {
+        if (!(await fs7.stat(file2)).isFile()) continue;
+      } catch (error62) {
+        if (error62.code === "ENOENT") continue;
+        throw error62;
+      }
+      const sdk2 = await import(pathToFileURL(file2).href);
+      if (sdk2.SessionManager && sdk2.SettingsManager) return sdk2;
+    }
+  }
+  const sdk = await import(piPackage).catch(() => void 0);
+  if (sdk) return sdk;
+  throw new Error("Cannot load the local Pi session manager. Run with Pi installed on this host and on PATH.");
+}
+async function resolvePiDestination(options) {
+  const workspace = await directory(options.workspace, "Pi workspace");
+  const sdk = await installedPi();
+  const piHome = absolute(options.piHome ?? sdk.getAgentDir(), "Pi agent home");
+  const sessionDirectory = options.sessionDir ?? (process.env.PI_CODING_AGENT_SESSION_DIR || sdk.SettingsManager.create(workspace, piHome).getSessionDir());
+  const key = `--${workspace.replace(/^[/\\]/, "").replace(/[/\\:]/g, "-")}--`;
+  const configuredDir = sessionDirectory && !options.sessionDir ? path7.resolve(workspace, sessionDirectory.replace(/^~(?=[/\\]|$)/, homedir4())) : sessionDirectory;
+  const sessionDir = await targetRoot(configuredDir ?? path7.join(piHome, "sessions", key));
+  let parent = sessionDir;
+  for (; ; ) {
+    try {
+      await fs7.access(parent, fs7.constants.W_OK | fs7.constants.X_OK);
+      break;
+    } catch (error62) {
+      if (error62.code !== "ENOENT" || parent === path7.dirname(parent)) throw error62;
+      parent = path7.dirname(parent);
+    }
+  }
+  const launchArgs = options.sessionDir ? ["--session-dir", sessionDir] : [];
+  return { workspace, piHome, sessionDir, sessionDirSource: options.sessionDir ? "explicit" : configuredDir ? "configured" : "project", launchArgs, sdk };
+}
+
+// src/dsh/reverse-migration.ts
+import { randomUUID as randomUUID7 } from "node:crypto";
+import { createReadStream as createReadStream3, promises as fs8 } from "node:fs";
+import { homedir as homedir5, hostname as hostname4 } from "node:os";
+import path8 from "node:path";
+import { createZstdDecompress } from "node:zlib";
+async function checkBackend(name2, backend, origin) {
+  const sessionRoot = backend.sessionRoot ?? path8.join(backend.home, "sessions");
+  const details = { name: name2, origin, home: backend.home, sessionRoot };
+  try {
+    const home = await directory(backend.home, "DSH home");
+    const root = await directory(sessionRoot, "DSH session root");
+    await fs8.access(home, fs8.constants.R_OK | fs8.constants.X_OK);
+    await fs8.access(root, fs8.constants.R_OK | fs8.constants.X_OK);
+    return { ...details, home, sessionRoot: root, available: true };
+  } catch (error62) {
+    return { ...details, available: false, reason: error62.message };
+  }
+}
+async function probeDshBackends(project) {
+  const { dshBackends = {} } = await loadConfig(await directory(project, "Current project"));
+  const recorded = await Promise.all(Object.entries(dshBackends).map(([name2, backend]) => checkBackend(name2, backend, "config")));
+  const defaultHome = path8.join(homedir5(), ".dsh");
+  const suggestions = [
+    ...process.env.DSH_HOME ? [await checkBackend("environment", { home: path8.resolve(process.env.DSH_HOME) }, "environment")] : [],
+    await checkBackend("default", { home: defaultHome }, "default")
+  ];
+  const backendKey = (backend) => JSON.stringify([backend.home, backend.sessionRoot]);
+  const seen = new Set(recorded.filter((backend) => backend.available).map(backendKey));
+  return {
+    host: hostname4(),
+    platform: process.platform,
+    status: recorded.length ? "configured" : "no-configured-backend",
+    recorded,
+    suggestions: suggestions.filter((backend) => {
+      const key = backendKey(backend);
+      if (seen.has(key) || Object.hasOwn(dshBackends, backend.name)) return false;
+      seen.add(key);
+      return true;
+    })
+  };
+}
+async function selectBackend(options) {
+  const { backend: name2, dshHome, sessionRoot } = options;
+  let backend;
+  if (dshHome) {
+    if (name2) throw new Error("Choose a named backend or pass a custom DSH home");
+    backend = await checkBackend("custom", {
+      home: absolute(dshHome, "DSH home"),
+      sessionRoot: sessionRoot && absolute(sessionRoot, "DSH session root")
+    }, "custom");
+  } else {
+    if (!name2 || sessionRoot) throw new Error("Select --backend or pass --dsh-home with an optional --session-root");
+    const { recorded, suggestions } = await probeDshBackends(options.project);
+    backend = [...recorded, ...suggestions].find((value) => value.name === name2);
+    if (!backend) throw new Error(`Unknown DSH backend: ${name2}. Run probe and confirm a backend.`);
+  }
+  if (!backend.available) throw new Error(`DSH backend ${backend.name} is unavailable: ${backend.reason}`);
+  return backend;
+}
+async function readHeader(file2) {
+  const input2 = createReadStream3(file2);
+  const decoder = file2.endsWith(".zstd") ? createZstdDecompress() : void 0;
+  if (decoder) input2.on("error", (error62) => decoder.destroy(error62));
+  const stream = decoder ? input2.pipe(decoder) : input2;
+  try {
+    let header = Buffer.alloc(0);
+    for await (const chunk of stream) {
+      const bytes = Buffer.from(chunk);
+      const newline = bytes.indexOf(10);
+      const prefix = newline === -1 ? bytes : bytes.subarray(0, newline);
+      if (header.length + prefix.length > 65536) throw new Error("DSH session header is too large");
+      header = Buffer.concat([header, prefix]);
+      if (newline !== -1) return JSON.parse(header.toString("utf8"));
+    }
+    throw new Error("Missing DSH session header");
+  } finally {
+    stream.destroy();
+    input2.destroy();
+  }
+}
+var logFilename = /^session(?:\.v([1-9]\d*))?\.jsonl(\.zstd)?$/;
+async function scanDshSessions(root) {
+  const generations = /* @__PURE__ */ new Map();
+  for await (const file2 of fs8.glob("*/*/session*.jsonl{,.zstd}", { cwd: root })) {
+    const match = logFilename.exec(path8.basename(file2));
+    if (!match) continue;
+    const generation = Number(match[1] ?? 1);
+    const folder = path8.dirname(file2);
+    const latest = generations.get(folder);
+    const encodings = latest?.encodings ?? /* @__PURE__ */ new Set();
+    encodings.add(Boolean(match[2]));
+    if (!latest || generation > latest.version) generations.set(folder, { version: generation, file: file2, encodings });
+  }
+  const sessions = [];
+  const skipped = [];
+  for (const { file: relative, version: version3, encodings } of generations.values()) {
+    const file2 = path8.join(root, relative);
+    if (encodings.size > 1 || version3 !== DSH_FORMAT_VERSION) {
+      skipped.push({ file: file2, reason: encodings.size > 1 ? "ambiguous encoding" : `unsupported generation v${version3}` });
+      continue;
+    }
+    try {
+      const realFile = await fs8.realpath(file2);
+      if (realFile !== file2) throw new Error("session log is a symlink");
+      const header = await readHeader(file2);
+      if (header?.type !== "session" || header.version !== DSH_FORMAT_VERSION || typeof header.id !== "string" || !header.id || !Number.isFinite(header.createdAt))
+        throw new Error("invalid DSH v4 session header");
+      const updated = (await fs8.stat(file2)).mtimeMs;
+      sessions.push({ id: header.id, cwd: header.cwd, createdAt: header.createdAt, updated, file: file2 });
+    } catch (error62) {
+      skipped.push({ file: file2, reason: error62.message });
+    }
+  }
+  sessions.sort((a, b) => b.updated - a.updated || a.id.localeCompare(b.id));
+  const counts = /* @__PURE__ */ new Map();
+  for (const session of sessions) counts.set(session.id, (counts.get(session.id) ?? 0) + 1);
+  return {
+    sessions: sessions.filter((session) => counts.get(session.id) === 1),
+    skipped: [...skipped, ...sessions.filter((session) => counts.get(session.id) > 1).map(({ file: file2 }) => ({ file: file2, reason: "duplicate DSH session ID" }))]
+  };
+}
+async function listDshSessions(options) {
+  const backend = await selectBackend(options);
+  const { sessions, skipped } = await scanDshSessions(backend.sessionRoot);
+  const selected = options.cwd ? sessions.filter((session) => session.cwd === options.cwd) : sessions;
+  const offset = options.offset ?? 0;
+  const limit = options.limit ?? 20;
+  if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100)
+    throw new Error("Use a non-negative offset and a limit between 1 and 100");
+  return { backend, total: selected.length, skipped: skipped.length, offset, sessions: selected.slice(offset, offset + limit) };
+}
+async function prepare2(options, copyId) {
+  if (!options.id) throw new Error("Confirm the DSH session ID");
+  if (options.onConflict && options.onConflict !== "copy") throw new Error("Use --on-conflict copy or choose another session");
+  const backend = await selectBackend(options);
+  const { sessions } = await scanDshSessions(backend.sessionRoot);
+  const selected = sessions.find((session) => session.id === options.id);
+  if (!selected) throw new Error("The selected DSH session is no longer uniquely available. Refresh the list.");
+  const raw = await fs8.readFile(selected.file);
+  const { sdk, ...destination } = await resolvePiDestination(options);
+  const timestamp = new Date(selected.createdAt).toISOString().replace(/[:.]/g, "-");
+  const outputFor = (id) => path8.join(destination.sessionDir, `${timestamp}_${id}.jsonl`);
+  const available = async (id) => {
+    if (sdk.SessionManager.findById(destination.workspace, id, destination.sessionDir)) return false;
+    try {
+      await fs8.lstat(outputFor(id));
+      return false;
+    } catch (error62) {
+      if (error62.code === "ENOENT") return true;
+      throw error62;
+    }
+  };
+  let sessionId = selected.id;
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(sessionId))
+    throw new Error("Unsupported DSH session ID for Pi import");
+  const conflict = !await available(sessionId);
+  if (conflict) {
+    if (options.onConflict !== "copy") throw new DestinationConflict(`Pi already has session ${sessionId} at the selected destination; ask whether to import a copy with a new ID.`);
+    sessionId = copyId ?? randomUUID7();
+    if (!/^[0-9a-f-]{36}$/i.test(sessionId) || sessionId === selected.id || !await available(sessionId))
+      throw new DestinationConflict("The copy ID is unavailable. Generate and approve a new plan.");
+  }
+  const plan = {
+    host: hostname4(),
+    platform: process.platform,
+    backend,
+    source: selected.file,
+    sourceSessionId: selected.id,
+    sourceCwd: selected.cwd,
+    sha256: digest3(raw),
+    ...destination,
+    output: outputFor(sessionId),
+    sessionId,
+    conflict
+  };
+  return { sdk, raw, plan };
+}
+async function planReverseMigration(options) {
+  const { plan } = await prepare2(options);
+  return { schema: 1, options, ...plan, confirmation: digest3(JSON.stringify(plan)).slice(0, 12) };
+}
+async function applyReverseMigration(saved, confirmation) {
+  if (saved.schema !== 1 || !confirmation || confirmation !== saved.confirmation)
+    throw new Error("Apply requires the confirmation code from the approved plan");
+  const { plan, sdk, raw } = await prepare2(saved.options, saved.sessionId);
+  if (digest3(JSON.stringify(plan)).slice(0, 12) !== confirmation)
+    throw new Error("The source or destination changed. Generate and confirm a new plan.");
+  const dsh = await parseDshFile(plan.source, raw);
+  if (!dsh || dsh.header.id !== plan.sourceSessionId) throw new Error("The selected DSH session changed");
+  const { header, entries } = await convertDshSession(dsh, plan.backend.home);
+  await fs8.mkdir(plan.sessionDir, { recursive: true, mode: 448 });
+  if (await fs8.realpath(plan.sessionDir) !== plan.sessionDir)
+    throw new Error("Pi session directory changed. Generate and confirm a new plan.");
+  const stage = await fs8.mkdtemp(path8.join(plan.sessionDir, ".dcp-import-"));
+  try {
+    const staged = path8.join(stage, "session.jsonl");
+    await writePiSession(staged, { ...header, id: plan.sessionId, cwd: plan.workspace }, entries);
+    if (process.platform !== "win32") await fs8.chmod(staged, 384);
+    const pi = await readPiSession(staged);
+    const messages = sdk.SessionManager.open(staged, stage, plan.workspace).buildSessionProjection().messages.length;
+    if (pi.header.id !== plan.sessionId || pi.header.cwd !== plan.workspace || !messages)
+      throw new Error("Converted history could not be opened by Pi");
+    if (sdk.SessionManager.findById(plan.workspace, plan.sessionId, plan.sessionDir))
+      throw new DestinationConflict("The destination session ID was taken after approval");
+    await fs8.link(staged, plan.output);
+    const row = (await sdk.SessionManager.list(plan.workspace, plan.sessionDir)).find((item) => item.id === plan.sessionId && path8.resolve(item.path) === plan.output);
+    if (!row?.messageCount)
+      throw new Error(`Written to ${plan.output}, but Pi could not list the imported history`);
+    return {
+      status: "verified",
+      checks: ["pi-history", "pi-session-list"],
+      output: plan.output,
+      workspace: plan.workspace,
+      piHome: plan.piHome,
+      sessionDir: plan.sessionDir,
+      sessionId: plan.sessionId,
+      messages: row.messageCount,
+      resumeArgs: [...plan.launchArgs, "--session", plan.output]
+    };
+  } finally {
+    await fs8.rm(stage, { force: true, recursive: true });
+  }
+}
+
+// src/dsh/reverse-migration-cli.ts
 var help2 = `Usage:
+  dcp-session import-dsh probe [--project <dir>]
+  dcp-session import-dsh sessions [--project <dir>] <backend> [--cwd <source-project>] [--limit <n>] [--offset <n>]
+  dcp-session import-dsh destination [--workspace <dir>] [--pi-home <dir>] [--session-dir <dir>]
+  dcp-session import-dsh plan [--project <dir>] <backend> --id <session-id> --workspace <dir> --plan-file <file>
+                              [--pi-home <dir>] [--session-dir <dir>] [--on-conflict copy]
+  dcp-session import-dsh apply --plan-file <file> --confirm <code>
+
+Backend: --backend <name> from probe, or --dsh-home <dir> [--session-root <dir>].
+Use native paths on the host that runs Pi. Only apply writes a Pi session.
+Confirm the selected workspace, session directory and exact output before apply.`;
+var string4 = { type: "string" };
+var backendOptions = { project: string4, backend: string4, "dsh-home": string4, "session-root": string4 };
+var destinationOptions = { workspace: string4, "pi-home": string4, "session-dir": string4 };
+var print2 = (value) => console.log(JSON.stringify(value, null, 2));
+async function runReverseMigration([command, ...args]) {
+  if (!command || command === "--help" || command === "-h") {
+    console.log(help2);
+    return;
+  }
+  if (command === "probe") {
+    const { values } = parseArgs2({ args, options: { project: string4 } });
+    print2(await probeDshBackends(values.project ?? process.cwd()));
+  } else if (command === "sessions") {
+    const { values } = parseArgs2({ args, options: {
+      ...backendOptions,
+      cwd: string4,
+      limit: string4,
+      offset: string4
+    } });
+    print2(await listDshSessions({
+      project: values.project ?? process.cwd(),
+      backend: values.backend,
+      dshHome: values["dsh-home"],
+      sessionRoot: values["session-root"],
+      cwd: values.cwd,
+      limit: values.limit === void 0 ? void 0 : Number(values.limit),
+      offset: values.offset === void 0 ? void 0 : Number(values.offset)
+    }));
+  } else if (command === "destination") {
+    const { values } = parseArgs2({ args, options: destinationOptions });
+    const { workspace, piHome, sessionDir, sessionDirSource } = await resolvePiDestination({
+      workspace: values.workspace ?? process.cwd(),
+      piHome: values["pi-home"],
+      sessionDir: values["session-dir"]
+    });
+    print2({ workspace, piHome, sessionDir, sessionDirSource });
+  } else if (command === "plan") {
+    const { values } = parseArgs2({ args, options: {
+      ...backendOptions,
+      ...destinationOptions,
+      id: string4,
+      "plan-file": string4,
+      "on-conflict": string4
+    } });
+    if (!values.id || !values.workspace || !values["plan-file"])
+      throw new Error("Pass the selected --id, --workspace and a fresh --plan-file");
+    const plan = await planReverseMigration({
+      project: values.project ?? process.cwd(),
+      backend: values.backend,
+      dshHome: values["dsh-home"],
+      sessionRoot: values["session-root"],
+      id: values.id,
+      workspace: values.workspace,
+      piHome: values["pi-home"],
+      sessionDir: values["session-dir"],
+      onConflict: values["on-conflict"]
+    });
+    await fs9.writeFile(values["plan-file"], JSON.stringify(plan, null, 2) + "\n", { mode: 384, flag: "wx" });
+    print2(plan);
+  } else if (command === "apply") {
+    const { values } = parseArgs2({ args, options: { "plan-file": string4, confirm: string4 } });
+    if (!values["plan-file"] || !values.confirm) throw new Error("Pass --plan-file and the approved --confirm code");
+    print2(await applyReverseMigration(JSON.parse(await fs9.readFile(values["plan-file"], "utf8")), values.confirm));
+  } else {
+    throw new Error(help2);
+  }
+}
+
+// bin/dcp-session.ts
+var help3 = `Usage:
   dcp-session migrate --help
+  dcp-session import-dsh --help
   dcp-session pi2dsh <pi-session.jsonl> <out.dsh.jsonl>
   dcp-session pi2dsh-import <pi-session.jsonl> [dsh-session-root] [--plain]
   dcp-session dsh2pi <dsh-session.jsonl> <out.pi.jsonl>
@@ -31194,21 +31647,22 @@ configured with plaintext session storage.
 dsh2pi restores those entries from an unchanged export. For a native or
 continued DSH session it imports the active DSH context.
 
-Use a separate output path. DSH input may be .jsonl or .zstd (requires zstd).
+Use a separate output path. DSH input may be .jsonl or .zstd.
 Image references are resolved under DSH_HOME (default ~/.dsh).`;
 async function main([command, input2, ...args]) {
   if (command === "--help" || command === "-h") {
-    console.log(help2);
+    console.log(help3);
     return;
   }
   if (command === "migrate") return runMigration(input2 === void 0 ? [] : [input2, ...args]);
+  if (command === "import-dsh") return runReverseMigration(input2 === void 0 ? [] : [input2, ...args]);
   const importing = command === "pi2dsh-import";
   const plain = importing && args.at(-1) === "--plain";
   if (plain) args.pop();
   const [output2, ...extra2] = args;
   const valid = importing ? !output2?.startsWith("--") : (command === "pi2dsh" || command === "dsh2pi") && output2;
   if (!input2 || !valid || extra2.length) {
-    console.error(help2);
+    console.error(help3);
     process.exitCode = 2;
     return;
   }

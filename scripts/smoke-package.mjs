@@ -142,6 +142,10 @@ try {
   await loader.reload()
   assert.deepEqual(loader.getExtensions().errors, [])
   assert.equal(loader.getExtensions().extensions.length, 1)
+  assert.ok(existsSync(path.join(installed, 'skills/dcp-import-from-dsh/SKILL.md')))
+  const reverseCli = path.join(installed, 'dist/dcp-session.mjs')
+  const probe = JSON.parse(execFileSync(process.execPath, [reverseCli, 'import-dsh', 'probe'], { cwd: dir, encoding: 'utf8' }))
+  assert.equal(probe.status, 'no-configured-backend')
   execFileSync(
     process.execPath,
     [

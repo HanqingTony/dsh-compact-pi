@@ -5,6 +5,9 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { applyMigration, findPiSources, planMigration, type MigrationOptions } from '../src/dsh/migration.ts'
 import { readDshFile } from '../src/dsh/store.ts'
+import { importPiToDsh } from '../src/dsh/import.ts'
+import { applyReverseMigration, listDshSessions, planReverseMigration, probeDshBackends } from '../src/dsh/reverse-migration.ts'
+import { resolvePiDestination } from '../src/dsh/pi-destination.ts'
 
 test('plan and apply require explicit paths and preserve conflicts and source changes', async () => {
   const temp = await fs.mkdtemp(path.join(tmpdir(), 'dcp-migration-test-'))
@@ -67,6 +70,76 @@ test('plan and apply require explicit paths and preserve conflicts and source ch
     assert.equal(exported.attachmentHome, path.dirname(exported.output))
     assert.equal(await fs.readFile(hybrid, 'utf8'), hybridRows)
   } finally {
+    await fs.rm(temp, { recursive: true, force: true, maxRetries: 5 })
+  }
+})
+
+test('DSH import validates profiles and opens the approved workspace history in Pi', async () => {
+  const temp = await fs.realpath(await fs.mkdtemp(path.join(tmpdir(), 'dcp-reverse-test-')))
+  const previousPiHome = process.env.PI_CODING_AGENT_DIR
+  const previousSessionDir = process.env.PI_CODING_AGENT_SESSION_DIR
+  delete process.env.PI_CODING_AGENT_SESSION_DIR
+  try {
+    const sourceWorkspace = path.join(temp, 'DSH project 中文')
+    const workspace = path.join(temp, 'Pi project 中文')
+    const piHome = path.join(temp, 'profile')
+    process.env.PI_CODING_AGENT_DIR = piHome
+    const dshHome = path.join(temp, 'dsh')
+    const sessionRoot = path.join(temp, 'custom-store')
+    for (const dir of [sourceWorkspace, path.join(workspace, '.pi'), piHome, dshHome])
+      await fs.mkdir(dir, { recursive: true })
+    assert.equal((await probeDshBackends(workspace)).status, 'no-configured-backend')
+    await fs.writeFile(path.join(workspace, '.pi', 'dcp.json'), JSON.stringify({
+      dshBackends: { desktop: { home: dshHome, sessionRoot }, missing: { home: path.join(temp, 'missing') } },
+    }))
+    assert.deepEqual((await probeDshBackends(workspace)).recorded.map(row => row.available), [false, false])
+    await assert.rejects(listDshSessions({ project: workspace, backend: 'missing' }), /unavailable/)
+    const source = path.join(temp, 'original.pi.jsonl')
+    const timestamp = '2026-10-15T06:02:22.493Z'
+    const header = { type: 'session', version: 3, id: 'dsh-source-id', cwd: sourceWorkspace, timestamp }
+    const message = {
+      type: 'message', id: 'u', parentId: null, timestamp,
+      message: { role: 'user', content: 'Only the destination Pi project should list this migration' },
+    }
+    await fs.writeFile(source, JSON.stringify(header) + '\n' + JSON.stringify(message) + '\n')
+    const exportReceipt = await importPiToDsh(source, sessionRoot, false, { dshHome })
+    const original = await fs.readFile(exportReceipt.output)
+    const store = { project: workspace, backend: 'desktop' }
+    assert.deepEqual((await probeDshBackends(workspace)).recorded.map(row => row.available), [true, false])
+    const listed = await listDshSessions({ ...store, cwd: sourceWorkspace })
+    assert.equal(listed.total, 1)
+    assert.equal(listed.sessions[0]?.id, header.id)
+    assert.equal((await listDshSessions({ ...store, offset: 1 })).sessions.length, 0)
+    assert.equal((await listDshSessions({ project: workspace, dshHome, sessionRoot })).total, 1)
+    const options = { ...store, id: header.id, workspace, piHome }
+    const { sdk, sessionDir } = await resolvePiDestination(options)
+    const plan = await planReverseMigration(options)
+    assert.equal(plan.workspace, workspace)
+    assert.equal(path.dirname(plan.output), sessionDir)
+    await assert.rejects(fs.stat(sessionDir), { code: 'ENOENT' })
+    await assert.rejects(applyReverseMigration(plan, 'wrong'), /confirmation code/)
+    await fs.appendFile(exportReceipt.output, Buffer.from([0]))
+    await assert.rejects(applyReverseMigration(plan, plan.confirmation), /changed/)
+    await assert.rejects(fs.stat(sessionDir), { code: 'ENOENT' })
+    await fs.writeFile(exportReceipt.output, original)
+    const receipt = await applyReverseMigration(plan, plan.confirmation)
+    assert.equal(receipt.status, 'verified')
+    assert.equal(receipt.messages, 1)
+    const before = await fs.readFile(receipt.output)
+    assert.equal(JSON.parse(before.toString().split('\n', 1)[0]!).cwd, workspace)
+    assert.equal(sdk.SessionManager.open(receipt.output).buildSessionProjection().messages[0]?.content, message.message.content)
+    assert.ok((await sdk.SessionManager.list(workspace)).some(item => item.id === header.id))
+    assert.ok(!(await sdk.SessionManager.list(sourceWorkspace)).some(item => item.id === header.id))
+    await assert.rejects(planReverseMigration(options), /already has session/)
+    const copy = await planReverseMigration({ ...options, onConflict: 'copy' })
+    assert.notEqual(copy.sessionId, receipt.sessionId)
+    assert.equal((await applyReverseMigration(copy, copy.confirmation)).status, 'verified')
+    assert.deepEqual(await fs.readFile(receipt.output), before)
+    assert.deepEqual(await fs.readFile(exportReceipt.output), original)
+  } finally {
+    if (previousPiHome === undefined) delete process.env.PI_CODING_AGENT_DIR
+    else process.env.PI_CODING_AGENT_DIR = previousPiHome
+    if (previousSessionDir !== undefined) process.env.PI_CODING_AGENT_SESSION_DIR = previousSessionDir
     await fs.rm(temp, { recursive: true, force: true, maxRetries: 5 })
   }
 })
