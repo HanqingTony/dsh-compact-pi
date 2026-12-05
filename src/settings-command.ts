@@ -1,8 +1,8 @@
 import type { ExtensionCommandContext } from '@earendil-works/pi-coding-agent'
 import { truncateToWidth } from '@earendil-works/pi-tui/dist/utils.js'
 import {
-  loadCompactionConfig, readCompactionSettings, saveCompactionSettings,
-  type CompactionSettings, type SettingScope, type SummaryPrompt,
+  loadCompactionConfig, readCompactionSettings, readSummaryPromptDraft, saveCompactionSettings,
+  type CompactionSettings, type CustomSummaryPrompt, type SettingScope, type SummaryPrompt,
 } from './config.ts'
 import { engineInfo, engineVersions, type EngineSelection } from './dsh/engines.ts'
 
@@ -21,9 +21,13 @@ interface Row {
 const editPromptLabel = 'Edit custom summary prompt'
 const check = (selected: boolean) => selected ? '[✓]' : '[ ]'
 const rowKey = (choice: Choice) => JSON.stringify(choice)
-const promptForScope = (scope: SettingScope, current: CompactionSettings, scoped: CompactionSettings) => {
-  const prompt = scoped.summaryPrompt ?? (scope === 'workspace' ? current.summaryPrompt : undefined)
-  return prompt?.mode === 'native' ? undefined : prompt
+
+async function promptForScope(scope: SettingScope, cwd: string, current: CompactionSettings, scoped: CompactionSettings) {
+  if (scoped.summaryPrompt && scoped.summaryPrompt.mode !== 'native') return scoped.summaryPrompt
+  const draft = await readSummaryPromptDraft(cwd, scope)
+  if (draft) return draft
+  if (scope === 'workspace' && !scoped.summaryPrompt && current.summaryPrompt?.mode !== 'native')
+    return current.summaryPrompt
 }
 
 function settingsRows(
@@ -31,6 +35,7 @@ function settingsRows(
   scoped: CompactionSettings,
   scope: SettingScope,
   saved: boolean,
+  previous?: CustomSummaryPrompt,
 ): Row[] {
   const mode = current.summaryPrompt?.mode ?? 'native'
   const global = scope === 'global'
@@ -52,7 +57,7 @@ function settingsRows(
     rows.push({ label: `  ${check(scope === value)} ${value === 'workspace' ? 'Workspace' : 'Global'}`, choice: { kind: 'scope', value } })
   rows.push({ label: '' }, { label: 'Custom summary prompt' })
   rows.push({
-    label: promptForScope(scope, current, scoped) ? `  ${editPromptLabel}` : `  ${editPromptLabel} (external)`,
+    label: previous ? `  ${editPromptLabel}` : `  ${editPromptLabel} (external)`,
     choice: { kind: 'edit-prompt' },
   })
   if (!global)
@@ -157,7 +162,8 @@ export async function configureCompaction(args: string, ctx: ExtensionCommandCon
     while (idle()) {
       const scoped = await readCompactionSettings(ctx.cwd, scope)
       const current = await loadCompactionConfig(ctx.cwd)
-      const choice = await pickSetting(ctx, settingsRows(current, scoped, scope, saved), focus)
+      const previous = await promptForScope(scope, ctx.cwd, current, scoped)
+      const choice = await pickSetting(ctx, settingsRows(current, scoped, scope, saved, previous), focus)
       if (!choice || choice.kind === 'close') break
       focus = choice
       if (choice.kind === 'scope') {
@@ -169,7 +175,6 @@ export async function configureCompaction(args: string, ctx: ExtensionCommandCon
       else if (choice.kind === 'prompt' && !choice.value) changes = { summaryPrompt: undefined }
       else if (choice.kind === 'prompt' && choice.value === 'native') changes = { summaryPrompt: { mode: 'native' } }
       else {
-        const previous = promptForScope(scope, current, scoped)
         const mode = choice.kind === 'edit-prompt' ? previous?.mode ?? 'override' : choice.value
         if (mode !== 'override' && mode !== 'append') continue
         const text = choice.kind === 'edit-prompt' || !previous

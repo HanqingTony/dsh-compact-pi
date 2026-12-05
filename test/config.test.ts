@@ -245,7 +245,8 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
       && frame.includes('Prompt modified: override') && frame.includes('Prompt: A factual summary')))
     assert.equal((await loadConfig(dir, agentDir)).compactionEngine, '0.2.3-alpha.4')
     assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'override', text: prompt })
-    prompt = 'Preserve exact decisions'
+    const workspacePrompt = 'Preserve exact decisions\n\nRecord their scope.\n'
+    prompt = workspacePrompt
     choices.push('0.2.3-alpha.2', 'append', 'Edit custom summary prompt', 'Close')
     await run('engine', ctx)
     assert.deepEqual(await loadConfig(dir, agentDir), {
@@ -274,12 +275,30 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     assert.equal((await loadConfig(dir, agentDir)).compactionEngine, '0.2.3-alpha.2')
     assert.equal(reloads, 4)
     prompt = undefined
-    choices.push('Edit custom summary prompt (external)', 'Close')
+    choices.push('Edit custom summary prompt', 'Close')
     await run('prompt', ctx)
     assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'native' })
+    assert.equal(editorInputs.at(-1), workspacePrompt)
+    assert.equal(reloads, 4)
+    choices.push('append', 'Close')
+    await run('prompt', ctx)
+    assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'append', text: workspacePrompt })
+    choices.push('Custom summary prompt / Inherit global', 'Close')
+    terminalRows = 32
+    await run('prompt', ctx)
+    assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'override', text: 'A factual summary' })
+    choices.push('Global', 'dsh native', 'Close')
+    await run('', ctx)
+    assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'native' })
+    choices.push('Global', 'override', 'Close')
+    await run('', ctx)
+    assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'override', text: 'A factual summary' })
+    choices.push('append', 'Close')
+    await run('prompt', ctx)
+    assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'append', text: workspacePrompt })
     idle = false
     await run('engine', ctx)
-    assert.equal(reloads, 4)
+    assert.equal(reloads, 9)
   } finally {
     if (previous === undefined) delete process.env.PI_CODING_AGENT_DIR
     else process.env.PI_CODING_AGENT_DIR = previous

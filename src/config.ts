@@ -1,5 +1,5 @@
 /** Project-local settings for the DSH policy. */
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
@@ -16,9 +16,8 @@ export interface DshBackend {
   home: string
   sessionRoot?: string
 }
-export type SummaryPrompt =
-  | { mode: 'native' }
-  | { mode: 'override' | 'append'; text: string }
+export type CustomSummaryPrompt = { mode: 'override' | 'append'; text: string }
+export type SummaryPrompt = { mode: 'native' } | CustomSummaryPrompt
 
 type SummaryModel = { provider: string; id: string }
 
@@ -123,13 +122,34 @@ export function readCompactionSettings(cwd: string, scope: SettingScope): Promis
   return scope === 'global' ? readUserConfig(piAgentDir()) : readConfig(cwd).then(validateConfig)
 }
 
+function promptDraftFile(cwd: string, scope: SettingScope) {
+  const key = scope === 'global' ? 'global' : createHash('sha256').update(path.resolve(cwd)).digest('hex')
+  return path.join(piAgentDir(), 'dcp-prompt-drafts', `${key}.json`)
+}
+
+export async function readSummaryPromptDraft(cwd: string, scope: SettingScope) {
+  const file = promptDraftFile(cwd, scope)
+  try {
+    const { summaryPrompt } = validateConfig(JSON.parse(await readFile(file, 'utf8')))
+    return summaryPrompt?.mode === 'native' ? undefined : summaryPrompt
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+  }
+}
+
 export async function saveCompactionSettings(cwd: string, scope: SettingScope, changes: CompactionSettings) {
   const dir = scope === 'global' ? piAgentDir() : path.join(cwd, '.pi')
-  const config = { ...await readCompactionSettings(cwd, scope), ...changes }
+  const previous = await readCompactionSettings(cwd, scope)
+  const config = { ...previous, ...changes }
   if (!config.summaryPrompt) delete config.summaryPrompt
   if (!config.compactionEngine) delete config.compactionEngine
   validateConfig(config)
-  await writeConfig(dir, config)
+  const oldPrompt = previous.summaryPrompt
+  const newPrompt = config.summaryPrompt
+  if (oldPrompt && oldPrompt.mode !== 'native' &&
+    (!newPrompt || newPrompt.mode === 'native' || newPrompt.text !== oldPrompt.text))
+    await writeConfig(promptDraftFile(cwd, scope), { summaryPrompt: oldPrompt })
+  await writeConfig(path.join(dir, 'dcp.json'), config)
 }
 
 export function summaryModelLabel(policy: Policy): string {
@@ -151,10 +171,11 @@ export async function saveSummaryModel(cwd: string, model?: SummaryModel): Promi
     delete policy.summarizationModel
   }
   resolveConfig(policy)
-  await writeConfig(path.join(cwd, '.pi'), { ...config, policy })
+  await writeConfig(path.join(cwd, '.pi', 'dcp.json'), { ...config, policy })
 }
 
-async function writeConfig(dir: string, config: Partial<DcpConfig>) {
+async function writeConfig(file: string, config: Partial<DcpConfig>) {
+  const dir = path.dirname(file)
   await mkdir(dir, { recursive: true })
   const temp = path.join(dir, `.dcp-${randomUUID()}.tmp`)
   try {
@@ -162,7 +183,7 @@ async function writeConfig(dir: string, config: Partial<DcpConfig>) {
       flag: 'wx',
       mode: 0o600,
     })
-    await rename(temp, path.join(dir, 'dcp.json'))
+    await rename(temp, file)
   } finally {
     await rm(temp, { force: true })
   }

@@ -5,7 +5,7 @@ var __export = (target, all) => {
 };
 
 // src/bridge.ts
-import { createHash as createHash6 } from "node:crypto";
+import { createHash as createHash7 } from "node:crypto";
 import path3 from "node:path";
 import { homedir as homedir5 } from "node:os";
 
@@ -70241,7 +70241,7 @@ function assertCompatible(model, messages, instructions) {
 }
 
 // src/config.ts
-import { randomUUID as randomUUID6 } from "node:crypto";
+import { createHash as createHash6, randomUUID as randomUUID6 } from "node:crypto";
 import { mkdir as mkdir4, readFile as readFile4, rename as rename3, rm as rm3, writeFile as writeFile3 } from "node:fs/promises";
 import { homedir as homedir4 } from "node:os";
 import path2 from "node:path";
@@ -70327,13 +70327,31 @@ function loadCompactionConfig(cwd) {
 function readCompactionSettings(cwd, scope) {
   return scope === "global" ? readUserConfig(piAgentDir()) : readConfig(cwd).then(validateConfig);
 }
+function promptDraftFile(cwd, scope) {
+  const key = scope === "global" ? "global" : createHash6("sha256").update(path2.resolve(cwd)).digest("hex");
+  return path2.join(piAgentDir(), "dcp-prompt-drafts", `${key}.json`);
+}
+async function readSummaryPromptDraft(cwd, scope) {
+  const file3 = promptDraftFile(cwd, scope);
+  try {
+    const { summaryPrompt } = validateConfig(JSON.parse(await readFile4(file3, "utf8")));
+    return summaryPrompt?.mode === "native" ? void 0 : summaryPrompt;
+  } catch (error64) {
+    if (error64.code !== "ENOENT") throw error64;
+  }
+}
 async function saveCompactionSettings(cwd, scope, changes) {
   const dir = scope === "global" ? piAgentDir() : path2.join(cwd, ".pi");
-  const config3 = { ...await readCompactionSettings(cwd, scope), ...changes };
+  const previous = await readCompactionSettings(cwd, scope);
+  const config3 = { ...previous, ...changes };
   if (!config3.summaryPrompt) delete config3.summaryPrompt;
   if (!config3.compactionEngine) delete config3.compactionEngine;
   validateConfig(config3);
-  await writeConfig(dir, config3);
+  const oldPrompt = previous.summaryPrompt;
+  const newPrompt = config3.summaryPrompt;
+  if (oldPrompt && oldPrompt.mode !== "native" && (!newPrompt || newPrompt.mode === "native" || newPrompt.text !== oldPrompt.text))
+    await writeConfig(promptDraftFile(cwd, scope), { summaryPrompt: oldPrompt });
+  await writeConfig(path2.join(dir, "dcp.json"), config3);
 }
 function summaryModelLabel(policy) {
   return policy.summarizationProvider && policy.summarizationModel ? `${policy.summarizationProvider}/${policy.summarizationModel}` : "Auto (last model that answered, then current request model)";
@@ -70350,9 +70368,10 @@ async function saveSummaryModel(cwd, model) {
     delete policy.summarizationModel;
   }
   resolveConfig2(policy);
-  await writeConfig(path2.join(cwd, ".pi"), { ...config3, policy });
+  await writeConfig(path2.join(cwd, ".pi", "dcp.json"), { ...config3, policy });
 }
-async function writeConfig(dir, config3) {
+async function writeConfig(file3, config3) {
+  const dir = path2.dirname(file3);
   await mkdir4(dir, { recursive: true });
   const temp = path2.join(dir, `.dcp-${randomUUID6()}.tmp`);
   try {
@@ -70360,7 +70379,7 @@ async function writeConfig(dir, config3) {
       flag: "wx",
       mode: 384
     });
-    await rename3(temp, path2.join(dir, "dcp.json"));
+    await rename3(temp, file3);
   } finally {
     await rm3(temp, { force: true });
   }
@@ -70460,7 +70479,7 @@ function canonical(value) {
   return JSON.stringify(value) ?? "null";
 }
 function fingerprint(message) {
-  return createHash6("sha256").update(canonical(message)).digest("hex");
+  return createHash7("sha256").update(canonical(message)).digest("hex");
 }
 function replay(messages, records) {
   return replayWithTransactions(messages, records).messages;
@@ -71713,11 +71732,14 @@ var pooledStyleTracker = new AnsiCodeTracker();
 var editPromptLabel = "Edit custom summary prompt";
 var check3 = (selected) => selected ? "[\u2713]" : "[ ]";
 var rowKey = (choice) => JSON.stringify(choice);
-var promptForScope = (scope, current, scoped) => {
-  const prompt = scoped.summaryPrompt ?? (scope === "workspace" ? current.summaryPrompt : void 0);
-  return prompt?.mode === "native" ? void 0 : prompt;
-};
-function settingsRows(current, scoped, scope, saved) {
+async function promptForScope(scope, cwd, current, scoped) {
+  if (scoped.summaryPrompt && scoped.summaryPrompt.mode !== "native") return scoped.summaryPrompt;
+  const draft = await readSummaryPromptDraft(cwd, scope);
+  if (draft) return draft;
+  if (scope === "workspace" && !scoped.summaryPrompt && current.summaryPrompt?.mode !== "native")
+    return current.summaryPrompt;
+}
+function settingsRows(current, scoped, scope, saved, previous) {
   const mode = current.summaryPrompt?.mode ?? "native";
   const global = scope === "global";
   const scopedMode = scoped.summaryPrompt?.mode ?? (global ? "native" : void 0);
@@ -71737,7 +71759,7 @@ function settingsRows(current, scoped, scope, saved) {
     rows.push({ label: `  ${check3(scope === value)} ${value === "workspace" ? "Workspace" : "Global"}`, choice: { kind: "scope", value } });
   rows.push({ label: "" }, { label: "Custom summary prompt" });
   rows.push({
-    label: promptForScope(scope, current, scoped) ? `  ${editPromptLabel}` : `  ${editPromptLabel} (external)`,
+    label: previous ? `  ${editPromptLabel}` : `  ${editPromptLabel} (external)`,
     choice: { kind: "edit-prompt" }
   });
   if (!global)
@@ -71835,7 +71857,8 @@ async function configureCompaction(args, ctx, idle) {
     while (idle()) {
       const scoped = await readCompactionSettings(ctx.cwd, scope);
       const current = await loadCompactionConfig(ctx.cwd);
-      const choice = await pickSetting(ctx, settingsRows(current, scoped, scope, saved), focus);
+      const previous = await promptForScope(scope, ctx.cwd, current, scoped);
+      const choice = await pickSetting(ctx, settingsRows(current, scoped, scope, saved, previous), focus);
       if (!choice || choice.kind === "close") break;
       focus = choice;
       if (choice.kind === "scope") {
@@ -71847,7 +71870,6 @@ async function configureCompaction(args, ctx, idle) {
       else if (choice.kind === "prompt" && !choice.value) changes = { summaryPrompt: void 0 };
       else if (choice.kind === "prompt" && choice.value === "native") changes = { summaryPrompt: { mode: "native" } };
       else {
-        const previous = promptForScope(scope, current, scoped);
         const mode = choice.kind === "edit-prompt" ? previous?.mode ?? "override" : choice.value;
         if (mode !== "override" && mode !== "append") continue;
         const text = choice.kind === "edit-prompt" || !previous ? await ctx.ui.editor(editPromptLabel, previous?.text) : previous.text;
