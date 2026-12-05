@@ -33,7 +33,7 @@ If a historical summary model is unavailable in pi, use the picker to select an 
 
 ### Configure the prompt and engine in Pi
 
-Run `/dcp-setting` while Pi is idle. Choose `prompt` or `engine` and save to the workspace or to your user-wide configuration. You can open a panel directly with `/dcp-setting prompt` or `/dcp-setting engine`. The prompt editor accepts multiple lines. The workspace scope can override or inherit the user setting.
+Run `/dcp-setting` while Pi is idle. The top of the menu shows the effective engine and summary prompt. Select **Workspace** or **Global** under **Save settings for**, then edit either setting. The selected scope applies to subsequent edits in that menu. A checkmark shows the saved choice in each group. Closing the menu reloads Pi after edits. Use `/dcp-setting prompt` or `/dcp-setting engine` to start in a specific group. The prompt editor accepts multiple lines, and the workspace can override or inherit user settings.
 
 Choose `latest` for the newest validated engine bundled in DCP, or pin one of the displayed DSH versions. Confirm the effective engine and prompt mode with `/dcp-status`. The selected engine supplies the upstream instruction for `native` and `append`. The `override` text is used with either engine.
 

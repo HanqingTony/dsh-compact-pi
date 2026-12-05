@@ -1,15 +1,98 @@
 import type { ExtensionCommandContext } from '@earendil-works/pi-coding-agent'
 import {
   loadCompactionConfig, readCompactionSettings, saveCompactionSettings,
-  type CompactionSettings, type SettingScope,
+  type CompactionSettings, type SettingScope, type SummaryPrompt,
 } from './config.ts'
-import { engineInfo, engineVersions, isEngineSelection } from './dsh/engines.ts'
+import { engineInfo, engineVersions, type EngineSelection } from './dsh/engines.ts'
 
-export async function configureCompaction(
-  args: string,
-  ctx: ExtensionCommandContext,
-  idle: () => boolean,
-) {
+type Choice =
+  | { kind: 'scope'; value: SettingScope }
+  | { kind: 'prompt'; value: SummaryPrompt['mode'] | undefined }
+  | { kind: 'engine'; value: EngineSelection | undefined }
+  | { kind: 'close' }
+
+interface Row {
+  label: string
+  choice?: Choice
+}
+
+const check = (selected: boolean) => selected ? '[✓]' : '[ ]'
+const rowKey = (choice: Choice) => JSON.stringify(choice)
+
+function settingsRows(
+  current: CompactionSettings,
+  scoped: CompactionSettings,
+  scope: SettingScope,
+  saved: boolean,
+): Row[] {
+  const mode = current.summaryPrompt?.mode ?? 'native'
+  const inherit = scope === 'global' ? 'Use default' : 'Inherit global'
+  const rows: Row[] = [
+    { label: saved ? 'Effective configuration after closing' : 'Effective configuration' },
+    { label: `  DSH engine: ${engineInfo(current.compactionEngine).version}${!current.compactionEngine || current.compactionEngine === 'latest' ? ' (latest)' : ' (pinned)'}` },
+    { label: `  Summary prompt: ${mode}` },
+  ]
+  if (current.summaryPrompt && current.summaryPrompt.mode !== 'native') {
+    const preview = current.summaryPrompt.text.split(/\r?\n/, 1)[0]!
+      .replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ').trim()
+    const letters = Array.from(preview)
+    rows.push({ label: `  Prompt: ${letters.slice(0, 42).join('')}${letters.length > 42 || /\r?\n/.test(current.summaryPrompt.text) ? '…' : ''}` })
+  }
+  rows.push({ label: '' }, { label: 'Save settings for' })
+  for (const value of ['workspace', 'global'] as const)
+    rows.push({ label: `  ${check(scope === value)} ${value === 'workspace' ? 'Workspace' : 'Global'}`, choice: { kind: 'scope', value } })
+  rows.push({ label: '' }, { label: 'Summary prompt mode' })
+  for (const value of [undefined, 'native', 'override', 'append'] as const)
+    rows.push({ label: `  ${check(scoped.summaryPrompt?.mode === value)} ${value ?? inherit}`, choice: { kind: 'prompt', value } })
+  rows.push({ label: '' }, { label: 'DSH compression engine' })
+  for (const value of [undefined, 'latest', ...engineVersions] as const)
+    rows.push({ label: `  ${check(scoped.compactionEngine === value)} ${value ?? inherit}`, choice: { kind: 'engine', value } })
+  rows.push({ label: '' }, { label: '  Close', choice: { kind: 'close' } })
+  return rows
+}
+
+async function pickSetting(ctx: ExtensionCommandContext, rows: Row[], focus?: Choice) {
+  const choices = rows.filter((row): row is Row & { choice: Choice } => row.choice !== undefined)
+  const title = rows.slice(0, rows.findIndex(row => row.label === '')).map(row => row.label).join('\n')
+  if (ctx.mode !== 'tui') {
+    const labels = choices.map(({ choice, label }) => {
+      const group = { scope: 'Save settings for', prompt: 'Prompt', engine: 'Engine', close: '' }[choice.kind]
+      return group ? `${group}  ${label.trim()}` : label.trim()
+    })
+    const answer = await ctx.ui.select(title, labels)
+    return choices[labels.indexOf(answer ?? '')]?.choice
+  }
+  return ctx.ui.custom<Choice | undefined>((tui, theme, keys, done) => {
+    let index = focus ? Math.max(0, choices.findIndex(row => rowKey(row.choice) === rowKey(focus))) : 0
+    return {
+      invalidate() {},
+      render(width) {
+        const selected = choices[index]
+        return [
+          ...rows.map(row => {
+            // Only the prompt preview can contain wide or user-supplied characters.
+            const columns = row.label.startsWith('  Prompt: ') ? Math.floor(width / 2) : width
+            const chars = Array.from(row.label)
+            const line = chars.length <= columns ? row.label : chars.slice(0, Math.max(0, columns - 1)).join('') + '…'
+            if (row === selected) return theme.inverse(line)
+            return row.choice || !line ? line : theme.bold(line)
+          }),
+          theme.fg('dim', 'Use your selection keys to move. Enter to choose. Esc to close.'.slice(0, width)),
+        ]
+      },
+      handleInput(data) {
+        if (keys.matches(data, 'tui.select.cancel')) return done(undefined)
+        if (keys.matches(data, 'tui.select.confirm')) return done(choices[index]?.choice)
+        if (keys.matches(data, 'tui.select.up')) index = (index + choices.length - 1) % choices.length
+        else if (keys.matches(data, 'tui.select.down')) index = (index + 1) % choices.length
+        else return
+        tui.requestRender()
+      },
+    }
+  })
+}
+
+export async function configureCompaction(args: string, ctx: ExtensionCommandContext, idle: () => boolean) {
   const option = args.trim()
   if (option && option !== 'prompt' && option !== 'engine') {
     ctx.ui.notify('Usage: /dcp-setting [prompt|engine]', 'warning')
@@ -19,50 +102,48 @@ export async function configureCompaction(
     ctx.ui.notify('dcp: open settings in an interactive, idle Pi session', 'warning')
     return
   }
-  const action = option || await ctx.ui.select('DCP settings', ['prompt', 'engine'])
-  if (!action) return
-  const scope = await ctx.ui.select('Save settings for', ['workspace', 'global']) as SettingScope | undefined
-  if (!scope) return
+  let scope: SettingScope = 'workspace'
+  let focus: Choice | undefined = option === 'prompt' || option === 'engine' ? { kind: option, value: undefined } : undefined
+  let saved = false
   try {
-    const scoped = await readCompactionSettings(ctx.cwd, scope)
-    const current = await loadCompactionConfig(ctx.cwd)
-    const inherit = scope === 'global' ? 'clear (use default)' : 'inherit global'
-    let changes: CompactionSettings
-    if (action === 'prompt') {
-      const mode = await ctx.ui.select(
-        `Summary prompt (effective: ${current.summaryPrompt?.mode ?? 'native'})`,
-        ['native', 'override', 'append', inherit],
-      )
-      if (mode === undefined) return
-      if (mode === inherit) changes = { summaryPrompt: undefined }
-      else if (mode === 'native') changes = { summaryPrompt: { mode } }
-      else if (mode === 'override' || mode === 'append') {
+    while (idle()) {
+      const scoped = await readCompactionSettings(ctx.cwd, scope)
+      const current = await loadCompactionConfig(ctx.cwd)
+      const choice = await pickSetting(ctx, settingsRows(current, scoped, scope, saved), focus)
+      if (!choice || choice.kind === 'close') break
+      focus = choice
+      if (choice.kind === 'scope') {
+        scope = choice.value
+        continue
+      }
+      let changes: CompactionSettings
+      if (choice.kind === 'engine') changes = { compactionEngine: choice.value }
+      else if (!choice.value) changes = { summaryPrompt: undefined }
+      else if (choice.value === 'native') changes = { summaryPrompt: { mode: 'native' } }
+      else {
         const previous = scoped.summaryPrompt ?? current.summaryPrompt
         const text = await ctx.ui.editor('Summary prompt', previous?.mode === 'native' ? undefined : previous?.text)
-        if (text === undefined) return
+        if (text === undefined) continue
         if (!text.trim()) {
           ctx.ui.notify('dcp: a custom summary prompt needs text', 'warning')
-          return
+          continue
         }
-        changes = { summaryPrompt: { mode, text } }
-      } else return
-    } else {
-      const selection = await ctx.ui.select(
-        `DSH compression engine (effective: ${engineInfo(current.compactionEngine).version})`,
-        ['latest', ...engineVersions, inherit],
-      )
-      if (selection === inherit) changes = { compactionEngine: undefined }
-      else if (isEngineSelection(selection)) changes = { compactionEngine: selection }
-      else return
+        changes = { summaryPrompt: { mode: choice.value, text } }
+      }
+      if (!idle()) {
+        ctx.ui.notify('dcp: the session changed while settings were open', 'warning')
+        break
+      }
+      await saveCompactionSettings(ctx.cwd, scope, changes)
+      saved = true
     }
-    if (!idle()) {
-      ctx.ui.notify('dcp: the session changed while settings were open', 'warning')
-      return
+    if (saved) {
+      if (idle()) await ctx.reload()
+      else ctx.ui.notify('dcp: settings saved. Use /reload while Pi is idle to apply them.', 'info')
     }
-    await saveCompactionSettings(ctx.cwd, scope, changes)
-    ctx.ui.notify(`dcp: saved ${scope} settings`, 'info')
-    if (idle()) await ctx.reload()
   } catch (error) {
     ctx.ui.notify(`dcp: could not apply settings: ${String(error)}`, 'error')
+    if (saved && idle())
+      ctx.ui.notify('dcp: earlier changes were saved. Use /reload to apply them.', 'info')
   }
 }

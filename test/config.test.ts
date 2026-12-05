@@ -154,18 +154,42 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
       on: (name: string, handler: unknown) => events.set(name, handler),
     } as any)
     const choices: (string | undefined)[] = []
+    const frames: string[] = []
     let prompt = 'A factual summary'
     let idle = true
     let reloads = 0
     const ctx = {
-      cwd: dir, hasUI: true, isIdle: () => idle,
+      cwd: dir, mode: 'tui', hasUI: true, isIdle: () => idle,
       sessionManager: { getBranch: () => [] },
       ui: {
         notify() {},
-        select: async (_title: string, options: string[]) => {
+        custom: async (factory: any) => {
+          let result: unknown
+          const panel = factory(
+            { requestRender() {} },
+            { bold: (line: string) => line, inverse: (line: string) => 'FOCUS ' + line, fg: (_color: string, line: string) => line },
+            { matches: (data: string, key: string) => data === key },
+            (value: unknown) => { result = value },
+          )
+          const render = () => panel.render(100) as string[]
+          frames.push(render().join('\n'))
           const choice = choices.shift()
-          if (choice) assert.ok(options.includes(choice))
-          return choice
+          if (choice === undefined) panel.handleInput('tui.select.cancel')
+          else {
+            const [section, label] = choice.includes(' / ') ? choice.split(' / ') : ['', choice]
+            for (let i = 0; i < 16; i++) {
+              const rows = render()
+              const focused = rows.findIndex(row => row.startsWith('FOCUS '))
+              const text = rows[focused]!.replace(/^FOCUS\s+(?:\[[✓ ]\] )?/, '')
+              if (text === label && (!section || rows.lastIndexOf(section, focused) > rows.lastIndexOf('', focused))) {
+                panel.handleInput('tui.select.confirm')
+                return result
+              }
+              panel.handleInput('tui.select.down')
+            }
+            assert.fail('Menu option not found: ' + choice)
+          }
+          return result
         },
         editor: async () => prompt,
       },
@@ -173,34 +197,34 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     }
     await events.get('session_start')({}, ctx)
     const run = commands.get('dcp-setting').handler
-    choices.push('prompt', 'global', 'override')
+    choices.push('Global', 'override', '0.2.3-alpha.4', 'Close')
     await run('', ctx)
-    choices.push('workspace', '0.2.3-alpha.2')
+    assert.equal(reloads, 1)
+    assert.match(frames[0]!, /^Effective configuration\n  DSH engine: 0\.2\.3-alpha\.4 \(latest\)\n  Summary prompt: native/)
+    assert.ok(frames[0]!.indexOf('Save settings for') < frames[0]!.indexOf('Summary prompt mode'))
+    assert.match(frames[0]!, /\[✓\] Workspace/)
+    assert.ok(frames.some(frame => frame.includes('[✓] Global') && frame.includes('[✓] override')
+      && frame.includes('Prompt: A factual summary')))
+    assert.equal((await loadConfig(dir, agentDir)).compactionEngine, '0.2.3-alpha.4')
+    assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'override', text: prompt })
+    prompt = 'Preserve exact decisions'
+    choices.push('0.2.3-alpha.2', 'append', 'Close')
     await run('engine', ctx)
     assert.deepEqual(await loadConfig(dir, agentDir), {
       audit: true, policy: { retainTokens: 123 },
       compactionEngine: '0.2.3-alpha.2',
-      summaryPrompt: { mode: 'override', text: prompt },
+      summaryPrompt: { mode: 'append', text: prompt },
     })
-    choices.push('global', '0.2.3-alpha.4')
-    await run('engine', ctx)
-    assert.equal((await loadConfig(dir, agentDir)).compactionEngine, '0.2.3-alpha.2')
-    prompt = 'Preserve exact decisions'
-    choices.push('workspace', 'append')
+    choices.push('DSH compression engine / Inherit global', 'native', 'Close')
     await run('prompt', ctx)
-    assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'append', text: prompt })
-    choices.push('workspace', 'inherit global')
-    await run('engine', ctx)
     assert.equal((await loadConfig(dir, agentDir)).compactionEngine, '0.2.3-alpha.4')
-    choices.push('workspace', 'native')
-    await run('prompt', ctx)
     assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'native' })
-    choices.push('workspace', undefined)
+    assert.equal(reloads, 3)
+    assert.deepEqual(choices, [])
     await run('prompt', ctx)
-    assert.equal(reloads, 6)
     idle = false
     await run('engine', ctx)
-    assert.equal(reloads, 6)
+    assert.equal(reloads, 3)
   } finally {
     if (previous === undefined) delete process.env.PI_CODING_AGENT_DIR
     else process.env.PI_CODING_AGENT_DIR = previous

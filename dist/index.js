@@ -70993,6 +70993,73 @@ Persistence: pi append-only log (current branch)`;
 };
 
 // src/settings-command.ts
+var check3 = (selected) => selected ? "[\u2713]" : "[ ]";
+var rowKey = (choice) => JSON.stringify(choice);
+function settingsRows(current, scoped, scope, saved) {
+  const mode = current.summaryPrompt?.mode ?? "native";
+  const inherit = scope === "global" ? "Use default" : "Inherit global";
+  const rows = [
+    { label: saved ? "Effective configuration after closing" : "Effective configuration" },
+    { label: `  DSH engine: ${engineInfo(current.compactionEngine).version}${!current.compactionEngine || current.compactionEngine === "latest" ? " (latest)" : " (pinned)"}` },
+    { label: `  Summary prompt: ${mode}` }
+  ];
+  if (current.summaryPrompt && current.summaryPrompt.mode !== "native") {
+    const preview = current.summaryPrompt.text.split(/\r?\n/, 1)[0].replace(/[\u0000-\u001f\u007f-\u009f]/g, " ").trim();
+    const letters = Array.from(preview);
+    rows.push({ label: `  Prompt: ${letters.slice(0, 42).join("")}${letters.length > 42 || /\r?\n/.test(current.summaryPrompt.text) ? "\u2026" : ""}` });
+  }
+  rows.push({ label: "" }, { label: "Save settings for" });
+  for (const value of ["workspace", "global"])
+    rows.push({ label: `  ${check3(scope === value)} ${value === "workspace" ? "Workspace" : "Global"}`, choice: { kind: "scope", value } });
+  rows.push({ label: "" }, { label: "Summary prompt mode" });
+  for (const value of [void 0, "native", "override", "append"])
+    rows.push({ label: `  ${check3(scoped.summaryPrompt?.mode === value)} ${value ?? inherit}`, choice: { kind: "prompt", value } });
+  rows.push({ label: "" }, { label: "DSH compression engine" });
+  for (const value of [void 0, "latest", ...engineVersions])
+    rows.push({ label: `  ${check3(scoped.compactionEngine === value)} ${value ?? inherit}`, choice: { kind: "engine", value } });
+  rows.push({ label: "" }, { label: "  Close", choice: { kind: "close" } });
+  return rows;
+}
+async function pickSetting(ctx, rows, focus) {
+  const choices = rows.filter((row) => row.choice !== void 0);
+  const title = rows.slice(0, rows.findIndex((row) => row.label === "")).map((row) => row.label).join("\n");
+  if (ctx.mode !== "tui") {
+    const labels = choices.map(({ choice, label }) => {
+      const group = { scope: "Save settings for", prompt: "Prompt", engine: "Engine", close: "" }[choice.kind];
+      return group ? `${group}  ${label.trim()}` : label.trim();
+    });
+    const answer = await ctx.ui.select(title, labels);
+    return choices[labels.indexOf(answer ?? "")]?.choice;
+  }
+  return ctx.ui.custom((tui, theme, keys, done) => {
+    let index = focus ? Math.max(0, choices.findIndex((row) => rowKey(row.choice) === rowKey(focus))) : 0;
+    return {
+      invalidate() {
+      },
+      render(width) {
+        const selected = choices[index];
+        return [
+          ...rows.map((row) => {
+            const columns = row.label.startsWith("  Prompt: ") ? Math.floor(width / 2) : width;
+            const chars = Array.from(row.label);
+            const line = chars.length <= columns ? row.label : chars.slice(0, Math.max(0, columns - 1)).join("") + "\u2026";
+            if (row === selected) return theme.inverse(line);
+            return row.choice || !line ? line : theme.bold(line);
+          }),
+          theme.fg("dim", "Use your selection keys to move. Enter to choose. Esc to close.".slice(0, width))
+        ];
+      },
+      handleInput(data) {
+        if (keys.matches(data, "tui.select.cancel")) return done(void 0);
+        if (keys.matches(data, "tui.select.confirm")) return done(choices[index]?.choice);
+        if (keys.matches(data, "tui.select.up")) index = (index + choices.length - 1) % choices.length;
+        else if (keys.matches(data, "tui.select.down")) index = (index + 1) % choices.length;
+        else return;
+        tui.requestRender();
+      }
+    };
+  });
+}
 async function configureCompaction(args, ctx, idle) {
   const option = args.trim();
   if (option && option !== "prompt" && option !== "engine") {
@@ -71003,51 +71070,49 @@ async function configureCompaction(args, ctx, idle) {
     ctx.ui.notify("dcp: open settings in an interactive, idle Pi session", "warning");
     return;
   }
-  const action = option || await ctx.ui.select("DCP settings", ["prompt", "engine"]);
-  if (!action) return;
-  const scope = await ctx.ui.select("Save settings for", ["workspace", "global"]);
-  if (!scope) return;
+  let scope = "workspace";
+  let focus = option === "prompt" || option === "engine" ? { kind: option, value: void 0 } : void 0;
+  let saved = false;
   try {
-    const scoped = await readCompactionSettings(ctx.cwd, scope);
-    const current = await loadCompactionConfig(ctx.cwd);
-    const inherit = scope === "global" ? "clear (use default)" : "inherit global";
-    let changes;
-    if (action === "prompt") {
-      const mode = await ctx.ui.select(
-        `Summary prompt (effective: ${current.summaryPrompt?.mode ?? "native"})`,
-        ["native", "override", "append", inherit]
-      );
-      if (mode === void 0) return;
-      if (mode === inherit) changes = { summaryPrompt: void 0 };
-      else if (mode === "native") changes = { summaryPrompt: { mode } };
-      else if (mode === "override" || mode === "append") {
+    while (idle()) {
+      const scoped = await readCompactionSettings(ctx.cwd, scope);
+      const current = await loadCompactionConfig(ctx.cwd);
+      const choice = await pickSetting(ctx, settingsRows(current, scoped, scope, saved), focus);
+      if (!choice || choice.kind === "close") break;
+      focus = choice;
+      if (choice.kind === "scope") {
+        scope = choice.value;
+        continue;
+      }
+      let changes;
+      if (choice.kind === "engine") changes = { compactionEngine: choice.value };
+      else if (!choice.value) changes = { summaryPrompt: void 0 };
+      else if (choice.value === "native") changes = { summaryPrompt: { mode: "native" } };
+      else {
         const previous = scoped.summaryPrompt ?? current.summaryPrompt;
         const text = await ctx.ui.editor("Summary prompt", previous?.mode === "native" ? void 0 : previous?.text);
-        if (text === void 0) return;
+        if (text === void 0) continue;
         if (!text.trim()) {
           ctx.ui.notify("dcp: a custom summary prompt needs text", "warning");
-          return;
+          continue;
         }
-        changes = { summaryPrompt: { mode, text } };
-      } else return;
-    } else {
-      const selection = await ctx.ui.select(
-        `DSH compression engine (effective: ${engineInfo(current.compactionEngine).version})`,
-        ["latest", ...engineVersions, inherit]
-      );
-      if (selection === inherit) changes = { compactionEngine: void 0 };
-      else if (isEngineSelection(selection)) changes = { compactionEngine: selection };
-      else return;
+        changes = { summaryPrompt: { mode: choice.value, text } };
+      }
+      if (!idle()) {
+        ctx.ui.notify("dcp: the session changed while settings were open", "warning");
+        break;
+      }
+      await saveCompactionSettings(ctx.cwd, scope, changes);
+      saved = true;
     }
-    if (!idle()) {
-      ctx.ui.notify("dcp: the session changed while settings were open", "warning");
-      return;
+    if (saved) {
+      if (idle()) await ctx.reload();
+      else ctx.ui.notify("dcp: settings saved. Use /reload while Pi is idle to apply them.", "info");
     }
-    await saveCompactionSettings(ctx.cwd, scope, changes);
-    ctx.ui.notify(`dcp: saved ${scope} settings`, "info");
-    if (idle()) await ctx.reload();
   } catch (error64) {
     ctx.ui.notify(`dcp: could not apply settings: ${String(error64)}`, "error");
+    if (saved && idle())
+      ctx.ui.notify("dcp: earlier changes were saved. Use /reload to apply them.", "info");
   }
 }
 
