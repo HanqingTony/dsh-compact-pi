@@ -51,6 +51,7 @@ try {
       '--dsh-version', version, '--encoding', encoding, '--dsh-home', dshHome, '--session-root', sessionRoot,
       '--workspace', workspace, '--plan-file', outgoing)
     run('migrate', 'apply', '--plan-file', outgoing, '--confirm', plan.confirmation)
+    console.log(`DSH ${version} ${encoding}: export written, opening with the official backend`)
 
     const ctx = new Context()
     try {
@@ -61,6 +62,7 @@ try {
       try {
         const { events } = await handle.read()
         assert.ok(events.some(event => event.data?.content?.some(block => block.type === 'image')))
+        console.log(`DSH ${version} ${encoding}: backend listed and opened the export with its image`)
         const importArgs = ['import-dsh', 'plan', '--dsh-home', dshHome, '--id', id, '--workspace', workspace, '--pi-home', piHome]
         const exactFile = path.join(workspace, 'exact.json')
         const exact = run(...importArgs, '--plan-file', exactFile)
