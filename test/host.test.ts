@@ -130,7 +130,7 @@ test('configured summary prompt changes only the final compaction request messag
   const text = 'Record corrections together with the task they apply to.'
   for (const summaryPrompt of [
     undefined,
-    { mode: 'native' },
+    { mode: 'native', text: 'Inactive custom text must not reach the model' },
     { mode: 'override', text },
     { mode: 'append', text },
   ]) {

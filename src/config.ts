@@ -18,6 +18,8 @@ export interface DshBackend {
 }
 export type CustomSummaryPrompt = { mode: 'override' | 'append'; text: string }
 export type SummaryPrompt = { mode: 'native' } | CustomSummaryPrompt
+type StoredSummaryPrompt = { mode?: SummaryPrompt['mode']; text?: string }
+type StoredConfig = Partial<Omit<DcpConfig, 'summaryPrompt'>> & { summaryPrompt?: StoredSummaryPrompt }
 
 type SummaryModel = { provider: string; id: string }
 
@@ -32,7 +34,7 @@ async function readConfig(cwd: string): Promise<unknown> {
   return {}
 }
 
-function validateConfig(value: unknown): Partial<DcpConfig> {
+function validateConfig(value: unknown): StoredConfig {
   if (!value || typeof value !== 'object' || Array.isArray(value))
     throw new Error('dcp.json must be an object')
   const record = value as Record<string, unknown>
@@ -60,15 +62,11 @@ function validateConfig(value: unknown): Partial<DcpConfig> {
     for (const key of Object.keys(prompt))
       if (!['mode', 'text'].includes(key))
         throw new Error(`dcp.json: unknown summaryPrompt setting ${key}`)
-    if (prompt.mode === 'native') {
-      if (prompt.text !== undefined)
-        throw new Error('dcp.json: summaryPrompt.text is only used with override or append')
-    } else {
-      if (prompt.mode !== 'override' && prompt.mode !== 'append')
-        throw new Error('dcp.json: summaryPrompt.mode must be native, override, or append')
-      if (typeof prompt.text !== 'string' || !prompt.text.trim())
-        throw new Error('dcp.json: summaryPrompt.text must be a non-empty string')
-    }
+    if (prompt.mode !== undefined && prompt.mode !== 'native' && prompt.mode !== 'override' && prompt.mode !== 'append')
+      throw new Error('dcp.json: summaryPrompt.mode must be native, override, or append')
+    if ((prompt.mode === 'override' || prompt.mode === 'append' || prompt.text !== undefined) &&
+        (typeof prompt.text !== 'string' || !prompt.text.trim()))
+      throw new Error('dcp.json: summaryPrompt.text must be a non-empty string')
   }
   if (record.dshBackends !== undefined) {
     const backends = record.dshBackends
@@ -83,17 +81,25 @@ function validateConfig(value: unknown): Partial<DcpConfig> {
         throw new Error(`dcp.json: dshBackends.${name} requires an absolute local home and optional absolute sessionRoot`)
     }
   }
-  return record as Partial<DcpConfig>
+  return record as StoredConfig
 }
 
 export async function loadConfig(cwd: string, agentDir?: string): Promise<DcpConfig> {
-  const config = { policy: {}, audit: true, ...validateConfig(await readConfig(cwd)) }
-  if (agentDir && (!config.summaryPrompt || !config.compactionEngine)) {
+  const { summaryPrompt, ...settings } = validateConfig(await readConfig(cwd))
+  const config: DcpConfig = { policy: {}, audit: true, ...settings }
+  let effectivePrompt = activeSummaryPrompt(summaryPrompt)
+  if (agentDir && (!effectivePrompt || !config.compactionEngine)) {
     const userConfig = await readUserConfig(agentDir)
-    if (!config.summaryPrompt && userConfig.summaryPrompt) config.summaryPrompt = userConfig.summaryPrompt
+    effectivePrompt ??= activeSummaryPrompt(userConfig.summaryPrompt)
     if (!config.compactionEngine && userConfig.compactionEngine) config.compactionEngine = userConfig.compactionEngine
   }
+  if (effectivePrompt) config.summaryPrompt = effectivePrompt
   return config
+}
+
+function activeSummaryPrompt(prompt?: StoredSummaryPrompt): SummaryPrompt | undefined {
+  if (prompt?.mode === 'native') return { mode: 'native' }
+  if (prompt?.mode && prompt.text !== undefined) return { mode: prompt.mode, text: prompt.text }
 }
 
 function piAgentDir(): string {
@@ -101,7 +107,7 @@ function piAgentDir(): string {
   return agentDir.replace(/^~(?=[/\\]|$)/, homedir())
 }
 
-async function readUserConfig(dir: string): Promise<Partial<DcpConfig>> {
+async function readUserConfig(dir: string): Promise<StoredConfig> {
   const file = path.join(dir, 'dcp.json')
   try {
     return validateConfig(JSON.parse(await readFile(file, 'utf8')))
@@ -116,9 +122,9 @@ export function loadCompactionConfig(cwd: string): Promise<DcpConfig> {
 }
 
 export type SettingScope = 'workspace' | 'global'
-export type CompactionSettings = Pick<DcpConfig, 'summaryPrompt' | 'compactionEngine'>
+export type CompactionSettings = Pick<StoredConfig, 'summaryPrompt' | 'compactionEngine'>
 
-export function readCompactionSettings(cwd: string, scope: SettingScope): Promise<Partial<DcpConfig>> {
+export function readCompactionSettings(cwd: string, scope: SettingScope): Promise<StoredConfig> {
   return scope === 'global' ? readUserConfig(piAgentDir()) : readConfig(cwd).then(validateConfig)
 }
 
@@ -127,11 +133,12 @@ function promptDraftFile(cwd: string, scope: SettingScope) {
   return path.join(piAgentDir(), 'dcp-prompt-drafts', `${key}.json`)
 }
 
-export async function readSummaryPromptDraft(cwd: string, scope: SettingScope) {
+/** Recover text written by the earlier settings menu's draft storage. */
+export async function readLegacySummaryPromptText(cwd: string, scope: SettingScope) {
   const file = promptDraftFile(cwd, scope)
   try {
     const { summaryPrompt } = validateConfig(JSON.parse(await readFile(file, 'utf8')))
-    return summaryPrompt?.mode === 'native' ? undefined : summaryPrompt
+    return summaryPrompt?.text
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
   }
@@ -141,14 +148,15 @@ export async function saveCompactionSettings(cwd: string, scope: SettingScope, c
   const dir = scope === 'global' ? piAgentDir() : path.join(cwd, '.pi')
   const previous = await readCompactionSettings(cwd, scope)
   const config = { ...previous, ...changes }
+  if (Object.hasOwn(changes, 'summaryPrompt')) {
+    const mode = changes.summaryPrompt?.mode
+    const text = changes.summaryPrompt?.text ?? previous.summaryPrompt?.text ??
+      await readLegacySummaryPromptText(cwd, scope)
+    config.summaryPrompt = mode || text ? { mode, text } : undefined
+  }
   if (!config.summaryPrompt) delete config.summaryPrompt
   if (!config.compactionEngine) delete config.compactionEngine
   validateConfig(config)
-  const oldPrompt = previous.summaryPrompt
-  const newPrompt = config.summaryPrompt
-  if (oldPrompt && oldPrompt.mode !== 'native' &&
-    (!newPrompt || newPrompt.mode === 'native' || newPrompt.text !== oldPrompt.text))
-    await writeConfig(promptDraftFile(cwd, scope), { summaryPrompt: oldPrompt })
   await writeConfig(path.join(dir, 'dcp.json'), config)
 }
 
@@ -174,7 +182,7 @@ export async function saveSummaryModel(cwd: string, model?: SummaryModel): Promi
   await writeConfig(path.join(cwd, '.pi', 'dcp.json'), { ...config, policy })
 }
 
-async function writeConfig(file: string, config: Partial<DcpConfig>) {
+async function writeConfig(file: string, config: StoredConfig) {
   const dir = path.dirname(file)
   await mkdir(dir, { recursive: true })
   const temp = path.join(dir, `.dcp-${randomUUID()}.tmp`)

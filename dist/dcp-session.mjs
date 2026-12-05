@@ -60170,15 +60170,10 @@ function validateConfig(value) {
     for (const key of Object.keys(prompt))
       if (!["mode", "text"].includes(key))
         throw new Error(`dcp.json: unknown summaryPrompt setting ${key}`);
-    if (prompt.mode === "native") {
-      if (prompt.text !== void 0)
-        throw new Error("dcp.json: summaryPrompt.text is only used with override or append");
-    } else {
-      if (prompt.mode !== "override" && prompt.mode !== "append")
-        throw new Error("dcp.json: summaryPrompt.mode must be native, override, or append");
-      if (typeof prompt.text !== "string" || !prompt.text.trim())
-        throw new Error("dcp.json: summaryPrompt.text must be a non-empty string");
-    }
+    if (prompt.mode !== void 0 && prompt.mode !== "native" && prompt.mode !== "override" && prompt.mode !== "append")
+      throw new Error("dcp.json: summaryPrompt.mode must be native, override, or append");
+    if ((prompt.mode === "override" || prompt.mode === "append" || prompt.text !== void 0) && (typeof prompt.text !== "string" || !prompt.text.trim()))
+      throw new Error("dcp.json: summaryPrompt.text must be a non-empty string");
   }
   if (record3.dshBackends !== void 0) {
     const backends = record3.dshBackends;
@@ -60192,13 +60187,20 @@ function validateConfig(value) {
   return record3;
 }
 async function loadConfig(cwd, agentDir) {
-  const config3 = { policy: {}, audit: true, ...validateConfig(await readConfig(cwd)) };
-  if (agentDir && (!config3.summaryPrompt || !config3.compactionEngine)) {
+  const { summaryPrompt, ...settings } = validateConfig(await readConfig(cwd));
+  const config3 = { policy: {}, audit: true, ...settings };
+  let effectivePrompt = activeSummaryPrompt(summaryPrompt);
+  if (agentDir && (!effectivePrompt || !config3.compactionEngine)) {
     const userConfig = await readUserConfig(agentDir);
-    if (!config3.summaryPrompt && userConfig.summaryPrompt) config3.summaryPrompt = userConfig.summaryPrompt;
+    effectivePrompt ??= activeSummaryPrompt(userConfig.summaryPrompt);
     if (!config3.compactionEngine && userConfig.compactionEngine) config3.compactionEngine = userConfig.compactionEngine;
   }
+  if (effectivePrompt) config3.summaryPrompt = effectivePrompt;
   return config3;
+}
+function activeSummaryPrompt(prompt) {
+  if (prompt?.mode === "native") return { mode: "native" };
+  if (prompt?.mode && prompt.text !== void 0) return { mode: prompt.mode, text: prompt.text };
 }
 async function readUserConfig(dir) {
   const file3 = path.join(dir, "dcp.json");

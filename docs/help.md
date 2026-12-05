@@ -35,7 +35,7 @@ If a historical summary model is unavailable in pi, use the picker to select an 
 
 Run `/dcp-setting` while Pi is idle. The top of the menu shows the effective engine and summary prompt. Select **Workspace** or **Global** under **Save settings for**, then edit either setting. The selected scope applies to subsequent edits in that menu. A checkmark shows the saved choice in each group. Closing the menu reloads Pi after edits. Use `/dcp-setting prompt` to focus **Edit custom summary prompt** or `/dcp-setting engine` to start in the engine group.
 
-DCP stores the custom text in its configuration and applies it when requesting a summary. The edit action opens a multiline editor prefilled with the current custom text for that scope, or the last saved draft for that scope. Switching to **dsh native** or **Inherit global** keeps the previous custom text in the Pi agent directory, ready to reuse by selecting append or override. If the scope has no custom text or saved draft, **Edit custom summary prompt (external)** enables override mode when you save the new text.
+DCP stores the custom text and its mode separately in the same configuration entry. The multiline editor changes only the text. Choose **override** or **append** to use it. Switching to **dsh native** or **Inherit global** keeps the text in that scope's configuration. Text from a previous settings-menu draft can still be recovered by editing or selecting a mode.
 
 Choose `latest` for the newest validated engine bundled in DCP, or pin one of the displayed DSH versions. Confirm the effective engine and prompt mode with `/dcp-status`. The selected engine supplies the upstream instruction for `native` and `append`. The `override` text is used with either engine.
 
@@ -50,13 +50,13 @@ Set `summaryPrompt` in the project's `.pi/dcp.json` or set a user-wide default i
 ```json
 {
   "summaryPrompt": {
-    "mode": "append",
+    "mode": "native",
     "text": "Record factual information needed to resume work. For each decision, include the task, circumstances and scope in which it applies."
   }
 }
 ```
 
-`override` and `append` require non-empty text. The setting applies to new manual and automatic summaries. Run `/reload` while idle and check the active mode with `/dcp-status`.
+`native` leaves any saved `text` inactive. Omit `mode` at workspace scope to inherit the global selection while keeping workspace text. Older DCP versions that reject text in native mode require an upgrade to read this configuration. The setting applies to new manual and automatic summaries. Run `/reload` while idle and check the active mode with `/dcp-status`.
 
 ### Compaction policy
 

@@ -70278,15 +70278,10 @@ function validateConfig(value) {
     for (const key of Object.keys(prompt))
       if (!["mode", "text"].includes(key))
         throw new Error(`dcp.json: unknown summaryPrompt setting ${key}`);
-    if (prompt.mode === "native") {
-      if (prompt.text !== void 0)
-        throw new Error("dcp.json: summaryPrompt.text is only used with override or append");
-    } else {
-      if (prompt.mode !== "override" && prompt.mode !== "append")
-        throw new Error("dcp.json: summaryPrompt.mode must be native, override, or append");
-      if (typeof prompt.text !== "string" || !prompt.text.trim())
-        throw new Error("dcp.json: summaryPrompt.text must be a non-empty string");
-    }
+    if (prompt.mode !== void 0 && prompt.mode !== "native" && prompt.mode !== "override" && prompt.mode !== "append")
+      throw new Error("dcp.json: summaryPrompt.mode must be native, override, or append");
+    if ((prompt.mode === "override" || prompt.mode === "append" || prompt.text !== void 0) && (typeof prompt.text !== "string" || !prompt.text.trim()))
+      throw new Error("dcp.json: summaryPrompt.text must be a non-empty string");
   }
   if (record3.dshBackends !== void 0) {
     const backends = record3.dshBackends;
@@ -70300,13 +70295,20 @@ function validateConfig(value) {
   return record3;
 }
 async function loadConfig(cwd, agentDir) {
-  const config3 = { policy: {}, audit: true, ...validateConfig(await readConfig(cwd)) };
-  if (agentDir && (!config3.summaryPrompt || !config3.compactionEngine)) {
+  const { summaryPrompt, ...settings } = validateConfig(await readConfig(cwd));
+  const config3 = { policy: {}, audit: true, ...settings };
+  let effectivePrompt = activeSummaryPrompt(summaryPrompt);
+  if (agentDir && (!effectivePrompt || !config3.compactionEngine)) {
     const userConfig = await readUserConfig(agentDir);
-    if (!config3.summaryPrompt && userConfig.summaryPrompt) config3.summaryPrompt = userConfig.summaryPrompt;
+    effectivePrompt ??= activeSummaryPrompt(userConfig.summaryPrompt);
     if (!config3.compactionEngine && userConfig.compactionEngine) config3.compactionEngine = userConfig.compactionEngine;
   }
+  if (effectivePrompt) config3.summaryPrompt = effectivePrompt;
   return config3;
+}
+function activeSummaryPrompt(prompt) {
+  if (prompt?.mode === "native") return { mode: "native" };
+  if (prompt?.mode && prompt.text !== void 0) return { mode: prompt.mode, text: prompt.text };
 }
 function piAgentDir() {
   const agentDir = process.env.PI_CODING_AGENT_DIR || path2.join(homedir4(), ".pi", "agent");
@@ -70331,11 +70333,11 @@ function promptDraftFile(cwd, scope) {
   const key = scope === "global" ? "global" : createHash6("sha256").update(path2.resolve(cwd)).digest("hex");
   return path2.join(piAgentDir(), "dcp-prompt-drafts", `${key}.json`);
 }
-async function readSummaryPromptDraft(cwd, scope) {
+async function readLegacySummaryPromptText(cwd, scope) {
   const file3 = promptDraftFile(cwd, scope);
   try {
     const { summaryPrompt } = validateConfig(JSON.parse(await readFile4(file3, "utf8")));
-    return summaryPrompt?.mode === "native" ? void 0 : summaryPrompt;
+    return summaryPrompt?.text;
   } catch (error64) {
     if (error64.code !== "ENOENT") throw error64;
   }
@@ -70344,13 +70346,14 @@ async function saveCompactionSettings(cwd, scope, changes) {
   const dir = scope === "global" ? piAgentDir() : path2.join(cwd, ".pi");
   const previous = await readCompactionSettings(cwd, scope);
   const config3 = { ...previous, ...changes };
+  if (Object.hasOwn(changes, "summaryPrompt")) {
+    const mode = changes.summaryPrompt?.mode;
+    const text = changes.summaryPrompt?.text ?? previous.summaryPrompt?.text ?? await readLegacySummaryPromptText(cwd, scope);
+    config3.summaryPrompt = mode || text ? { mode, text } : void 0;
+  }
   if (!config3.summaryPrompt) delete config3.summaryPrompt;
   if (!config3.compactionEngine) delete config3.compactionEngine;
   validateConfig(config3);
-  const oldPrompt = previous.summaryPrompt;
-  const newPrompt = config3.summaryPrompt;
-  if (oldPrompt && oldPrompt.mode !== "native" && (!newPrompt || newPrompt.mode === "native" || newPrompt.text !== oldPrompt.text))
-    await writeConfig(promptDraftFile(cwd, scope), { summaryPrompt: oldPrompt });
   await writeConfig(path2.join(dir, "dcp.json"), config3);
 }
 function summaryModelLabel(policy) {
@@ -71732,14 +71735,13 @@ var pooledStyleTracker = new AnsiCodeTracker();
 var editPromptLabel = "Edit custom summary prompt";
 var check3 = (selected) => selected ? "[\u2713]" : "[ ]";
 var rowKey = (choice) => JSON.stringify(choice);
-async function promptForScope(scope, cwd, current, scoped) {
-  if (scoped.summaryPrompt && scoped.summaryPrompt.mode !== "native") return scoped.summaryPrompt;
-  const draft = await readSummaryPromptDraft(cwd, scope);
-  if (draft) return draft;
-  if (scope === "workspace" && !scoped.summaryPrompt && current.summaryPrompt?.mode !== "native")
-    return current.summaryPrompt;
+async function promptTextForScope(scope, cwd, current, scoped) {
+  const local = scoped.summaryPrompt?.text ?? await readLegacySummaryPromptText(cwd, scope);
+  if (local !== void 0) return local;
+  if (scope === "workspace" && !scoped.summaryPrompt?.mode && current.summaryPrompt?.mode !== "native")
+    return current.summaryPrompt?.text;
 }
-function settingsRows(current, scoped, scope, saved, previous) {
+function settingsRows(current, scoped, scope, saved, previousText) {
   const mode = current.summaryPrompt?.mode ?? "native";
   const global = scope === "global";
   const scopedMode = scoped.summaryPrompt?.mode ?? (global ? "native" : void 0);
@@ -71759,7 +71761,7 @@ function settingsRows(current, scoped, scope, saved, previous) {
     rows.push({ label: `  ${check3(scope === value)} ${value === "workspace" ? "Workspace" : "Global"}`, choice: { kind: "scope", value } });
   rows.push({ label: "" }, { label: "Custom summary prompt" });
   rows.push({
-    label: previous ? `  ${editPromptLabel}` : `  ${editPromptLabel} (external)`,
+    label: previousText ? `  ${editPromptLabel}` : `  ${editPromptLabel} (external)`,
     choice: { kind: "edit-prompt" }
   });
   if (!global)
@@ -71857,8 +71859,8 @@ async function configureCompaction(args, ctx, idle) {
     while (idle()) {
       const scoped = await readCompactionSettings(ctx.cwd, scope);
       const current = await loadCompactionConfig(ctx.cwd);
-      const previous = await promptForScope(scope, ctx.cwd, current, scoped);
-      const choice = await pickSetting(ctx, settingsRows(current, scoped, scope, saved, previous), focus);
+      const previousText = await promptTextForScope(scope, ctx.cwd, current, scoped);
+      const choice = await pickSetting(ctx, settingsRows(current, scoped, scope, saved, previousText), focus);
       if (!choice || choice.kind === "close") break;
       focus = choice;
       if (choice.kind === "scope") {
@@ -71870,9 +71872,8 @@ async function configureCompaction(args, ctx, idle) {
       else if (choice.kind === "prompt" && !choice.value) changes = { summaryPrompt: void 0 };
       else if (choice.kind === "prompt" && choice.value === "native") changes = { summaryPrompt: { mode: "native" } };
       else {
-        const mode = choice.kind === "edit-prompt" ? previous?.mode ?? "override" : choice.value;
-        if (mode !== "override" && mode !== "append") continue;
-        const text = choice.kind === "edit-prompt" || !previous ? await ctx.ui.editor(editPromptLabel, previous?.text) : previous.text;
+        const mode = choice.kind === "edit-prompt" ? scoped.summaryPrompt?.mode : choice.value;
+        const text = choice.kind === "edit-prompt" || !previousText ? await ctx.ui.editor(editPromptLabel, previousText) : previousText;
         if (text === void 0) continue;
         if (!text.trim()) {
           ctx.ui.notify("dcp: a custom summary prompt needs text", "warning");

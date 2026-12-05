@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
 import { loadConfig } from '../src/config.ts'
@@ -102,7 +102,7 @@ test('configuration validates upstream policy fields and exact model overrides',
       { audit: 'yes' },
       { summaryPrompt: null },
       { summaryPrompt: { mode: 'replace', text: 'text' } },
-      { summaryPrompt: { mode: 'native', text: 'unused' } },
+      { summaryPrompt: { mode: 'native', text: ' ' } },
       { summaryPrompt: { mode: 'override' } },
       { summaryPrompt: { mode: 'append', text: ' \n ' } },
       { summaryPrompt: { mode: 'append', text: 'text', typo: true } },
@@ -128,7 +128,7 @@ test('the user summary prompt is a fallback and the project can restore native m
     assert.deepEqual(await loadConfig(dir), { audit: true, policy: {} })
     mkdirSync(path.join(dir, '.pi'))
     writeFileSync(path.join(dir, '.pi/dcp.json'), JSON.stringify({
-      summaryPrompt: { mode: 'native' }, policy: { retainTokens: 123 },
+      summaryPrompt: { mode: 'native', text: 'Inactive workspace text' }, policy: { retainTokens: 123 },
     }))
     assert.deepEqual(await loadConfig(dir, agentDir), {
       summaryPrompt: { mode: 'native' }, audit: true, policy: { retainTokens: 123 },
@@ -230,7 +230,7 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     }
     await events.get('session_start')({}, ctx)
     const run = commands.get('dcp-setting').handler
-    choices.push('Global', 'Edit custom summary prompt (external)', '0.2.3-alpha.4', 'Close')
+    choices.push('Global', 'Edit custom summary prompt (external)', 'override', '0.2.3-alpha.4', 'Close')
     await run('', ctx)
     assert.equal(reloads, 1)
     assert.match(frames[0]!, /^Effective configuration\n  Compact engine: \(DSH\)0\.2\.3-alpha\.4 \(latest\)\n  Prompt: dsh native/)
@@ -266,6 +266,10 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     await run('prompt', ctx)
     assert.equal((await loadConfig(dir, agentDir)).compactionEngine, '0.2.3-alpha.4')
     assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'native' })
+    const readPrompt = (file: string) => JSON.parse(readFileSync(file, 'utf8')).summaryPrompt
+    const workspaceFile = path.join(dir, '.pi/dcp.json')
+    const globalFile = path.join(agentDir, 'dcp.json')
+    assert.deepEqual(readPrompt(workspaceFile), { mode: 'native', text: workspacePrompt })
     assert.equal(reloads, 3)
     assert.deepEqual(choices, [])
     terminalRows = 11
@@ -274,31 +278,34 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     assert.match(frames.at(-1)!, /of \d+ · Enter to choose/)
     assert.equal((await loadConfig(dir, agentDir)).compactionEngine, '0.2.3-alpha.2')
     assert.equal(reloads, 4)
-    prompt = undefined
+    prompt = workspacePrompt + 'Edited while inactive.'
     choices.push('Edit custom summary prompt', 'Close')
     await run('prompt', ctx)
     assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'native' })
     assert.equal(editorInputs.at(-1), workspacePrompt)
-    assert.equal(reloads, 4)
+    assert.deepEqual(readPrompt(workspaceFile), { mode: 'native', text: prompt })
+    assert.equal(reloads, 5)
     choices.push('append', 'Close')
     await run('prompt', ctx)
-    assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'append', text: workspacePrompt })
+    assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'append', text: prompt })
     choices.push('Custom summary prompt / Inherit global', 'Close')
     terminalRows = 32
     await run('prompt', ctx)
+    assert.deepEqual(readPrompt(workspaceFile), { text: prompt })
     assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'override', text: 'A factual summary' })
     choices.push('Global', 'dsh native', 'Close')
     await run('', ctx)
     assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'native' })
+    assert.deepEqual(readPrompt(globalFile), { mode: 'native', text: 'A factual summary' })
     choices.push('Global', 'override', 'Close')
     await run('', ctx)
     assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'override', text: 'A factual summary' })
     choices.push('append', 'Close')
     await run('prompt', ctx)
-    assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'append', text: workspacePrompt })
+    assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'append', text: prompt })
     idle = false
     await run('engine', ctx)
-    assert.equal(reloads, 9)
+    assert.equal(reloads, 10)
   } finally {
     if (previous === undefined) delete process.env.PI_CODING_AGENT_DIR
     else process.env.PI_CODING_AGENT_DIR = previous
