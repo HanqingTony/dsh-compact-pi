@@ -230,7 +230,7 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     }
     await events.get('session_start')({}, ctx)
     const run = commands.get('dcp-setting').handler
-    choices.push('Global', 'Edit custom summary prompt (enable override)', '0.2.3-alpha.4', 'Close')
+    choices.push('Global', 'Edit custom summary prompt (external)', '0.2.3-alpha.4', 'Close')
     await run('', ctx)
     assert.equal(reloads, 1)
     assert.match(frames[0]!, /^Effective configuration\n  Compact engine: \(DSH\)0\.2\.3-alpha\.4 \(latest\)\n  Prompt: native/)
@@ -270,7 +270,7 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     assert.equal((await loadConfig(dir, agentDir)).compactionEngine, '0.2.3-alpha.2')
     assert.equal(reloads, 4)
     prompt = undefined
-    choices.push('Edit custom summary prompt (enable override)', 'Close')
+    choices.push('Edit custom summary prompt (external)', 'Close')
     await run('prompt', ctx)
     assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'native' })
     idle = false

@@ -71735,7 +71735,7 @@ function settingsRows(current, scoped, scope, saved) {
     rows.push({ label: `  ${check3(scope === value)} ${value === "workspace" ? "Workspace" : "Global"}`, choice: { kind: "scope", value } });
   rows.push({ label: "" }, { label: "Custom summary prompt" });
   rows.push({
-    label: promptForScope(scope, current, scoped) ? `  ${editPromptLabel}` : `  ${editPromptLabel} (enable override)`,
+    label: promptForScope(scope, current, scoped) ? `  ${editPromptLabel}` : `  ${editPromptLabel} (external)`,
     choice: { kind: "edit-prompt" }
   });
   for (const value of [void 0, "native", "override", "append"])
