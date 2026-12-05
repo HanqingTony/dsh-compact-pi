@@ -12,17 +12,26 @@ import sharp from 'sharp'
 const version = '0.2.3-alpha.4'
 const backendPackage = '@deepseek-ai/dsh-session-persistence-jsonl'
 const cli = path.resolve(import.meta.dirname, '../dist/dcp-session.mjs')
-const root = await mkdtemp(path.join(tmpdir(), 'dcp-backend-'))
-const run = (command, ...args) => JSON.parse(execFileSync(process.execPath, [cli, command, ...args], {
-  cwd: root, encoding: 'utf8', env: { ...process.env, PI_CODING_AGENT_DIR: path.join(root, 'unused-pi-home') },
-}))
 const moduleAt = (file) => import(pathToFileURL(file).href)
 
-try {
-  const packages = path.join(root, 'upstream')
+async function runBackendTest() {
   if (!process.env.npm_execpath) throw new Error('Run with npm run test:dsh-backend')
-  execFileSync(process.execPath, [process.env.npm_execpath, 'install', '--prefix', packages,
-    '--ignore-scripts', '--no-audit', '--no-fund', `${backendPackage}@${version}`], { stdio: 'inherit' })
+  const root = await mkdtemp(path.join(tmpdir(), 'dcp-backend-'))
+  try {
+    execFileSync(process.execPath, [process.env.npm_execpath, 'install', '--prefix', path.join(root, 'upstream'),
+      '--ignore-scripts', '--no-audit', '--no-fund', `${backendPackage}@${version}`], { stdio: 'inherit' })
+    // Windows keeps the backend's native addon mapped until the process exits.
+    execFileSync(process.execPath, [import.meta.filename, root], { stdio: 'inherit' })
+  } finally {
+    await rm(root, { recursive: true, force: true, maxRetries: 5 })
+  }
+}
+
+async function exerciseBackend(root) {
+  const run = (command, ...args) => JSON.parse(execFileSync(process.execPath, [cli, command, ...args], {
+    cwd: root, encoding: 'utf8', env: { ...process.env, PI_CODING_AGENT_DIR: path.join(root, 'unused-pi-home') },
+  }))
+  const packages = path.join(root, 'upstream')
   const fromBackend = createRequire(path.join(packages, 'node_modules', backendPackage, 'package.json'))
   const { Context } = await moduleAt(fromBackend.resolve('@deepseek-ai/cordis'))
   const persistence = await moduleAt(fromBackend.resolve(backendPackage))
@@ -95,6 +104,8 @@ try {
     }
     console.log(`DSH ${version} ${encoding}: real backend listing, Pi archive round-trip, continuation, and retained image passed`)
   }
-} finally {
-  await rm(root, { recursive: true, force: true, maxRetries: 5 })
 }
+
+const fixtureRoot = process.argv[2]
+if (fixtureRoot) await exerciseBackend(fixtureRoot)
+else await runBackendTest()
