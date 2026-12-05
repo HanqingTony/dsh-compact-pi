@@ -233,13 +233,13 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     choices.push('Global', 'Edit custom summary prompt (external)', '0.2.3-alpha.4', 'Close')
     await run('', ctx)
     assert.equal(reloads, 1)
-    assert.match(frames[0]!, /^Effective configuration\n  Compact engine: \(DSH\)0\.2\.3-alpha\.4 \(latest\)\n  Prompt: native\(dsh\)/)
+    assert.match(frames[0]!, /^Effective configuration\n  Compact engine: \(DSH\)0\.2\.3-alpha\.4 \(latest\)\n  Prompt: dsh native/)
     assert.ok(frames[0]!.includes('Custom summary prompt'))
     assert.ok(frames[0]!.indexOf('Save settings for') < frames[0]!.indexOf('Custom summary prompt'))
     assert.match(frames[0]!, /\[✓\] Workspace/)
     const globalFrame = frames.find(frame => frame.includes('[✓] Global'))!
     assert.doesNotMatch(globalFrame, /Use default|Inherit global/)
-    assert.match(globalFrame, /\[✓\] native\(dsh\)/)
+    assert.match(globalFrame, /\[✓\] dsh native/)
     assert.match(globalFrame, /\[✓\] latest/)
     assert.ok(frames.some(frame => frame.includes('[✓] Global') && frame.includes('[✓] override')
       && frame.includes('Prompt modified: override') && frame.includes('Prompt: A factual summary')))
@@ -261,7 +261,7 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     assert.equal(scrollReturnChecked, true)
     checkScrollReturn = false
     terminalRows = 32
-    choices.push('DSH compression engine / Inherit global', 'native(dsh)', 'Close')
+    choices.push('DSH compression engine / Inherit global', 'dsh native', 'Close')
     await run('prompt', ctx)
     assert.equal((await loadConfig(dir, agentDir)).compactionEngine, '0.2.3-alpha.4')
     assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'native' })

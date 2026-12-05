@@ -71725,7 +71725,7 @@ function settingsRows(current, scoped, scope, saved) {
   const rows = [
     { label: saved ? "Effective configuration after closing" : "Effective configuration" },
     { label: `  Compact engine: (DSH)${engineInfo(current.compactionEngine).version}${!current.compactionEngine || current.compactionEngine === "latest" ? " (latest)" : " (pinned)"}` },
-    { label: mode === "native" ? "  Prompt: native(dsh)" : `  Prompt modified: ${mode}` }
+    { label: mode === "native" ? "  Prompt: dsh native" : `  Prompt modified: ${mode}` }
   ];
   if (current.summaryPrompt && current.summaryPrompt.mode !== "native") {
     const preview = current.summaryPrompt.text.split(/\r?\n/, 1)[0].replace(/[\u0000-\u001f\u007f-\u009f]/g, " ").trim();
@@ -71743,7 +71743,7 @@ function settingsRows(current, scoped, scope, saved) {
   if (!global)
     rows.push({ label: `  ${check3(scopedMode === void 0)} Inherit global`, choice: { kind: "prompt", value: void 0 } });
   for (const value of ["native", "override", "append"])
-    rows.push({ label: `  ${check3(scopedMode === value)} ${value === "native" ? "native(dsh)" : value}`, choice: { kind: "prompt", value } });
+    rows.push({ label: `  ${check3(scopedMode === value)} ${value === "native" ? "dsh native" : value}`, choice: { kind: "prompt", value } });
   rows.push({ label: "" }, { label: "DSH compression engine" });
   if (!global)
     rows.push({ label: `  ${check3(scopedEngine === void 0)} Inherit global`, choice: { kind: "engine", value: void 0 } });

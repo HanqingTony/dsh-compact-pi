@@ -39,7 +39,7 @@ function settingsRows(
   const rows: Row[] = [
     { label: saved ? 'Effective configuration after closing' : 'Effective configuration' },
     { label: `  Compact engine: (DSH)${engineInfo(current.compactionEngine).version}${!current.compactionEngine || current.compactionEngine === 'latest' ? ' (latest)' : ' (pinned)'}` },
-    { label: mode === 'native' ? '  Prompt: native(dsh)' : `  Prompt modified: ${mode}` },
+    { label: mode === 'native' ? '  Prompt: dsh native' : `  Prompt modified: ${mode}` },
   ]
   if (current.summaryPrompt && current.summaryPrompt.mode !== 'native') {
     const preview = current.summaryPrompt.text.split(/\r?\n/, 1)[0]!
@@ -58,7 +58,7 @@ function settingsRows(
   if (!global)
     rows.push({ label: `  ${check(scopedMode === undefined)} Inherit global`, choice: { kind: 'prompt', value: undefined } })
   for (const value of ['native', 'override', 'append'] as const)
-    rows.push({ label: `  ${check(scopedMode === value)} ${value === 'native' ? 'native(dsh)' : value}`, choice: { kind: 'prompt', value } })
+    rows.push({ label: `  ${check(scopedMode === value)} ${value === 'native' ? 'dsh native' : value}`, choice: { kind: 'prompt', value } })
   rows.push({ label: '' }, { label: 'DSH compression engine' })
   if (!global)
     rows.push({ label: `  ${check(scopedEngine === undefined)} Inherit global`, choice: { kind: 'engine', value: undefined } })
