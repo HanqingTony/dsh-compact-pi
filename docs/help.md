@@ -43,7 +43,7 @@ Choose `latest` for the newest validated engine bundled in DCP, or pin one of th
 
 Set `summaryPrompt` in the project's `.pi/dcp.json` or set a user-wide default in `~/.pi/agent/dcp.json` (or `$PI_CODING_AGENT_DIR/dcp.json`). The project setting takes precedence.
 
-- `native` uses the upstream instruction and is the default when both settings are absent.
+- `native` (shown as `native(dsh)` in the menu) uses DSH's upstream instruction and is the default when both settings are absent.
 - `override` sends your `text` in place of the original instruction. Include any desired summary structure in your text.
 - `append` adds your `text` after the original instruction.
 

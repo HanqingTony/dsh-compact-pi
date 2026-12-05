@@ -33,11 +33,13 @@ function settingsRows(
   saved: boolean,
 ): Row[] {
   const mode = current.summaryPrompt?.mode ?? 'native'
-  const inherit = scope === 'global' ? 'Use default' : 'Inherit global'
+  const global = scope === 'global'
+  const scopedMode = scoped.summaryPrompt?.mode ?? (global ? 'native' : undefined)
+  const scopedEngine = scoped.compactionEngine ?? (global ? 'latest' : undefined)
   const rows: Row[] = [
     { label: saved ? 'Effective configuration after closing' : 'Effective configuration' },
     { label: `  Compact engine: (DSH)${engineInfo(current.compactionEngine).version}${!current.compactionEngine || current.compactionEngine === 'latest' ? ' (latest)' : ' (pinned)'}` },
-    { label: mode === 'native' ? '  Prompt: native' : `  Prompt modified: ${mode}` },
+    { label: mode === 'native' ? '  Prompt: native(dsh)' : `  Prompt modified: ${mode}` },
   ]
   if (current.summaryPrompt && current.summaryPrompt.mode !== 'native') {
     const preview = current.summaryPrompt.text.split(/\r?\n/, 1)[0]!
@@ -53,11 +55,15 @@ function settingsRows(
     label: promptForScope(scope, current, scoped) ? `  ${editPromptLabel}` : `  ${editPromptLabel} (external)`,
     choice: { kind: 'edit-prompt' },
   })
-  for (const value of [undefined, 'native', 'override', 'append'] as const)
-    rows.push({ label: `  ${check(scoped.summaryPrompt?.mode === value)} ${value ?? inherit}`, choice: { kind: 'prompt', value } })
+  if (!global)
+    rows.push({ label: `  ${check(scopedMode === undefined)} Inherit global`, choice: { kind: 'prompt', value: undefined } })
+  for (const value of ['native', 'override', 'append'] as const)
+    rows.push({ label: `  ${check(scopedMode === value)} ${value === 'native' ? 'native(dsh)' : value}`, choice: { kind: 'prompt', value } })
   rows.push({ label: '' }, { label: 'DSH compression engine' })
-  for (const value of [undefined, 'latest', ...engineVersions] as const)
-    rows.push({ label: `  ${check(scoped.compactionEngine === value)} ${value ?? inherit}`, choice: { kind: 'engine', value } })
+  if (!global)
+    rows.push({ label: `  ${check(scopedEngine === undefined)} Inherit global`, choice: { kind: 'engine', value: undefined } })
+  for (const value of ['latest', ...engineVersions] as const)
+    rows.push({ label: `  ${check(scopedEngine === value)} ${value}`, choice: { kind: 'engine', value } })
   rows.push({ label: '' }, { label: '  Close', choice: { kind: 'close' } })
   return rows
 }
