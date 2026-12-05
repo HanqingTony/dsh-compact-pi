@@ -4,6 +4,7 @@
 
 - Target Pi 1.8.0 and bundle DSH alpha.4 as the default engine, with alpha.2 available as a pinned option.
 - Add `/dcp-setting` for summary prompts and engine selection at user or workspace scope.
+- Keep custom prompt text in configuration when switching to DSH native mode or inheriting global settings.
 - Extend guided JSONL migration to DSH alpha.4 and document the version support policy.
 
 ## [0.2.3-b6]
