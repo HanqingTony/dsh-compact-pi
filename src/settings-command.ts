@@ -8,6 +8,7 @@ import { engineInfo, engineVersions, type EngineSelection } from './dsh/engines.
 type Choice =
   | { kind: 'scope'; value: SettingScope }
   | { kind: 'prompt'; value: SummaryPrompt['mode'] | undefined }
+  | { kind: 'edit-prompt' }
   | { kind: 'engine'; value: EngineSelection | undefined }
   | { kind: 'close' }
 
@@ -18,6 +19,10 @@ interface Row {
 
 const check = (selected: boolean) => selected ? '[✓]' : '[ ]'
 const rowKey = (choice: Choice) => JSON.stringify(choice)
+const promptForScope = (scope: SettingScope, current: CompactionSettings, scoped: CompactionSettings) => {
+  const prompt = scoped.summaryPrompt ?? (scope === 'workspace' ? current.summaryPrompt : undefined)
+  return prompt?.mode === 'native' ? undefined : prompt
+}
 
 function settingsRows(
   current: CompactionSettings,
@@ -41,7 +46,11 @@ function settingsRows(
   rows.push({ label: '' }, { label: 'Save settings for' })
   for (const value of ['workspace', 'global'] as const)
     rows.push({ label: `  ${check(scope === value)} ${value === 'workspace' ? 'Workspace' : 'Global'}`, choice: { kind: 'scope', value } })
-  rows.push({ label: '' }, { label: 'Summary prompt mode' })
+  rows.push({ label: '' }, { label: '自定义摘要提示词' })
+  rows.push({
+    label: promptForScope(scope, current, scoped) ? '  编辑摘要提示词' : '  编辑摘要提示词（启用覆盖）',
+    choice: { kind: 'edit-prompt' },
+  })
   for (const value of [undefined, 'native', 'override', 'append'] as const)
     rows.push({ label: `  ${check(scoped.summaryPrompt?.mode === value)} ${value ?? inherit}`, choice: { kind: 'prompt', value } })
   rows.push({ label: '' }, { label: 'DSH compression engine' })
@@ -56,7 +65,7 @@ async function pickSetting(ctx: ExtensionCommandContext, rows: Row[], focus?: Ch
   const title = rows.slice(0, rows.findIndex(row => row.label === '')).map(row => row.label).join('\n')
   if (ctx.mode !== 'tui') {
     const labels = choices.map(({ choice, label }) => {
-      const group = { scope: 'Save settings for', prompt: 'Prompt', engine: 'Engine', close: '' }[choice.kind]
+      const group = { scope: 'Save settings for', prompt: '自定义摘要提示词', 'edit-prompt': '', engine: 'Engine', close: '' }[choice.kind]
       return group ? `${group}  ${label.trim()}` : label.trim()
     })
     const answer = await ctx.ui.select(title, labels)
@@ -86,8 +95,8 @@ async function pickSetting(ctx: ExtensionCommandContext, rows: Row[], focus?: Ch
           : 'Enter to choose · Esc to close'
         return [
           ...[...header, ...body.slice(offset, end)].map(row => {
-            // Only the prompt preview can contain wide or user-supplied characters.
-            const columns = row.label.startsWith('  Prompt: ') ? Math.floor(width / 2) : width
+            const wide = row.label.startsWith('  Prompt: ') || /[\u2e80-\uffef]/.test(row.label)
+            const columns = wide ? Math.floor(width / 2) : width
             const chars = Array.from(row.label)
             const line = chars.length <= columns ? row.label : chars.slice(0, Math.max(0, columns - 1)).join('') + '…'
             if (row === selected) return theme.inverse(line)
@@ -119,7 +128,8 @@ export async function configureCompaction(args: string, ctx: ExtensionCommandCon
     return
   }
   let scope: SettingScope = 'workspace'
-  let focus: Choice | undefined = option === 'prompt' || option === 'engine' ? { kind: option, value: undefined } : undefined
+  let focus: Choice | undefined = option === 'prompt' ? { kind: 'edit-prompt' }
+    : option === 'engine' ? { kind: 'engine', value: undefined } : undefined
   let saved = false
   try {
     while (idle()) {
@@ -134,17 +144,21 @@ export async function configureCompaction(args: string, ctx: ExtensionCommandCon
       }
       let changes: CompactionSettings
       if (choice.kind === 'engine') changes = { compactionEngine: choice.value }
-      else if (!choice.value) changes = { summaryPrompt: undefined }
-      else if (choice.value === 'native') changes = { summaryPrompt: { mode: 'native' } }
+      else if (choice.kind === 'prompt' && !choice.value) changes = { summaryPrompt: undefined }
+      else if (choice.kind === 'prompt' && choice.value === 'native') changes = { summaryPrompt: { mode: 'native' } }
       else {
-        const previous = scoped.summaryPrompt ?? current.summaryPrompt
-        const text = await ctx.ui.editor('Summary prompt', previous?.mode === 'native' ? undefined : previous?.text)
+        const previous = promptForScope(scope, current, scoped)
+        const mode = choice.kind === 'edit-prompt' ? previous?.mode ?? 'override' : choice.value
+        if (mode !== 'override' && mode !== 'append') continue
+        const text = choice.kind === 'edit-prompt' || !previous
+          ? await ctx.ui.editor('编辑摘要提示词', previous?.text)
+          : previous.text
         if (text === undefined) continue
         if (!text.trim()) {
           ctx.ui.notify('dcp: a custom summary prompt needs text', 'warning')
           continue
         }
-        changes = { summaryPrompt: { mode: choice.value, text } }
+        changes = { summaryPrompt: { mode, text } }
       }
       if (!idle()) {
         ctx.ui.notify('dcp: the session changed while settings were open', 'warning')

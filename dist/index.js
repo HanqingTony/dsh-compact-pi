@@ -70995,6 +70995,10 @@ Persistence: pi append-only log (current branch)`;
 // src/settings-command.ts
 var check3 = (selected) => selected ? "[\u2713]" : "[ ]";
 var rowKey = (choice) => JSON.stringify(choice);
+var promptForScope = (scope, current, scoped) => {
+  const prompt = scoped.summaryPrompt ?? (scope === "workspace" ? current.summaryPrompt : void 0);
+  return prompt?.mode === "native" ? void 0 : prompt;
+};
 function settingsRows(current, scoped, scope, saved) {
   const mode = current.summaryPrompt?.mode ?? "native";
   const inherit = scope === "global" ? "Use default" : "Inherit global";
@@ -71011,7 +71015,11 @@ function settingsRows(current, scoped, scope, saved) {
   rows.push({ label: "" }, { label: "Save settings for" });
   for (const value of ["workspace", "global"])
     rows.push({ label: `  ${check3(scope === value)} ${value === "workspace" ? "Workspace" : "Global"}`, choice: { kind: "scope", value } });
-  rows.push({ label: "" }, { label: "Summary prompt mode" });
+  rows.push({ label: "" }, { label: "\u81EA\u5B9A\u4E49\u6458\u8981\u63D0\u793A\u8BCD" });
+  rows.push({
+    label: promptForScope(scope, current, scoped) ? "  \u7F16\u8F91\u6458\u8981\u63D0\u793A\u8BCD" : "  \u7F16\u8F91\u6458\u8981\u63D0\u793A\u8BCD\uFF08\u542F\u7528\u8986\u76D6\uFF09",
+    choice: { kind: "edit-prompt" }
+  });
   for (const value of [void 0, "native", "override", "append"])
     rows.push({ label: `  ${check3(scoped.summaryPrompt?.mode === value)} ${value ?? inherit}`, choice: { kind: "prompt", value } });
   rows.push({ label: "" }, { label: "DSH compression engine" });
@@ -71025,7 +71033,7 @@ async function pickSetting(ctx, rows, focus) {
   const title = rows.slice(0, rows.findIndex((row) => row.label === "")).map((row) => row.label).join("\n");
   if (ctx.mode !== "tui") {
     const labels = choices.map(({ choice, label }) => {
-      const group = { scope: "Save settings for", prompt: "Prompt", engine: "Engine", close: "" }[choice.kind];
+      const group = { scope: "Save settings for", prompt: "\u81EA\u5B9A\u4E49\u6458\u8981\u63D0\u793A\u8BCD", "edit-prompt": "", engine: "Engine", close: "" }[choice.kind];
       return group ? `${group}  ${label.trim()}` : label.trim();
     });
     const answer = await ctx.ui.select(title, labels);
@@ -71053,7 +71061,8 @@ async function pickSetting(ctx, rows, focus) {
         const hint = more ? `${offset + 1}\u2013${end} of ${body.length} \xB7 Enter to choose \xB7 Esc to close` : "Enter to choose \xB7 Esc to close";
         return [
           ...[...header, ...body.slice(offset, end)].map((row) => {
-            const columns = row.label.startsWith("  Prompt: ") ? Math.floor(width / 2) : width;
+            const wide = row.label.startsWith("  Prompt: ") || /[\u2e80-\uffef]/.test(row.label);
+            const columns = wide ? Math.floor(width / 2) : width;
             const chars = Array.from(row.label);
             const line = chars.length <= columns ? row.label : chars.slice(0, Math.max(0, columns - 1)).join("") + "\u2026";
             if (row === selected) return theme.inverse(line);
@@ -71084,7 +71093,7 @@ async function configureCompaction(args, ctx, idle) {
     return;
   }
   let scope = "workspace";
-  let focus = option === "prompt" || option === "engine" ? { kind: option, value: void 0 } : void 0;
+  let focus = option === "prompt" ? { kind: "edit-prompt" } : option === "engine" ? { kind: "engine", value: void 0 } : void 0;
   let saved = false;
   try {
     while (idle()) {
@@ -71099,17 +71108,19 @@ async function configureCompaction(args, ctx, idle) {
       }
       let changes;
       if (choice.kind === "engine") changes = { compactionEngine: choice.value };
-      else if (!choice.value) changes = { summaryPrompt: void 0 };
-      else if (choice.value === "native") changes = { summaryPrompt: { mode: "native" } };
+      else if (choice.kind === "prompt" && !choice.value) changes = { summaryPrompt: void 0 };
+      else if (choice.kind === "prompt" && choice.value === "native") changes = { summaryPrompt: { mode: "native" } };
       else {
-        const previous = scoped.summaryPrompt ?? current.summaryPrompt;
-        const text = await ctx.ui.editor("Summary prompt", previous?.mode === "native" ? void 0 : previous?.text);
+        const previous = promptForScope(scope, current, scoped);
+        const mode = choice.kind === "edit-prompt" ? previous?.mode ?? "override" : choice.value;
+        if (mode !== "override" && mode !== "append") continue;
+        const text = choice.kind === "edit-prompt" || !previous ? await ctx.ui.editor("\u7F16\u8F91\u6458\u8981\u63D0\u793A\u8BCD", previous?.text) : previous.text;
         if (text === void 0) continue;
         if (!text.trim()) {
           ctx.ui.notify("dcp: a custom summary prompt needs text", "warning");
           continue;
         }
-        changes = { summaryPrompt: { mode: choice.value, text } };
+        changes = { summaryPrompt: { mode, text } };
       }
       if (!idle()) {
         ctx.ui.notify("dcp: the session changed while settings were open", "warning");

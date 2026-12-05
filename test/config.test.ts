@@ -155,7 +155,8 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     } as any)
     const choices: (string | undefined)[] = []
     const frames: string[] = []
-    let prompt = 'A factual summary'
+    let prompt: string | undefined = 'A factual summary'
+    const editorInputs: (string | undefined)[] = []
     let idle = true
     let reloads = 0
     let terminalRows = 32
@@ -197,30 +198,35 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
           }
           return result
         },
-        editor: async () => prompt,
+        editor: async (_title: string, prefill: string | undefined) => {
+          editorInputs.push(prefill)
+          return prompt
+        },
       },
       reload: async () => { reloads++ },
     }
     await events.get('session_start')({}, ctx)
     const run = commands.get('dcp-setting').handler
-    choices.push('Global', 'override', '0.2.3-alpha.4', 'Close')
+    choices.push('Global', '编辑摘要提示词（启用覆盖）', '0.2.3-alpha.4', 'Close')
     await run('', ctx)
     assert.equal(reloads, 1)
     assert.match(frames[0]!, /^Effective configuration\n  DSH engine: 0\.2\.3-alpha\.4 \(latest\)\n  Summary prompt: native/)
-    assert.ok(frames[0]!.indexOf('Save settings for') < frames[0]!.indexOf('Summary prompt mode'))
+    assert.ok(frames[0]!.includes('自定义摘要提示词'))
+    assert.ok(frames[0]!.indexOf('Save settings for') < frames[0]!.indexOf('自定义摘要提示词'))
     assert.match(frames[0]!, /\[✓\] Workspace/)
     assert.ok(frames.some(frame => frame.includes('[✓] Global') && frame.includes('[✓] override')
       && frame.includes('Prompt: A factual summary')))
     assert.equal((await loadConfig(dir, agentDir)).compactionEngine, '0.2.3-alpha.4')
     assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'override', text: prompt })
     prompt = 'Preserve exact decisions'
-    choices.push('0.2.3-alpha.2', 'append', 'Close')
+    choices.push('0.2.3-alpha.2', 'append', '编辑摘要提示词', 'Close')
     await run('engine', ctx)
     assert.deepEqual(await loadConfig(dir, agentDir), {
       audit: true, policy: { retainTokens: 123 },
       compactionEngine: '0.2.3-alpha.2',
       summaryPrompt: { mode: 'append', text: prompt },
     })
+    assert.deepEqual(editorInputs, [undefined, 'A factual summary'])
     choices.push('DSH compression engine / Inherit global', 'native', 'Close')
     await run('prompt', ctx)
     assert.equal((await loadConfig(dir, agentDir)).compactionEngine, '0.2.3-alpha.4')
@@ -233,7 +239,10 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     assert.match(frames.at(-1)!, /of \d+ · Enter to choose/)
     assert.equal((await loadConfig(dir, agentDir)).compactionEngine, '0.2.3-alpha.2')
     assert.equal(reloads, 4)
+    prompt = undefined
+    choices.push('编辑摘要提示词（启用覆盖）', 'Close')
     await run('prompt', ctx)
+    assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'native' })
     idle = false
     await run('engine', ctx)
     assert.equal(reloads, 4)
