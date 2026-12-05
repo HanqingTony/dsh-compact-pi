@@ -2,10 +2,29 @@
 
 ## [0.2.3-b7-a4]
 
-- Target Pi 1.8.0 and bundle DSH alpha.4 as the default engine, with alpha.2 available as a pinned option.
-- Add `/dcp-setting` for summary prompts and engine selection at user or workspace scope.
-- Keep custom prompt text in configuration when switching to DSH native mode or inheriting global settings.
-- Extend guided JSONL migration to DSH alpha.4 and document the version support policy.
+### Pi and compaction engines
+
+- Target Pi 1.8.0. DCP now maintains the latest validated Pi host and tests it on Linux and native Windows.
+- Bundle the unmodified DSH 0.2.3-alpha.4 compaction plugins and their Cordis services. The default follows the latest validated bundled engine. Pin 0.2.3-alpha.2 to keep using its compaction behavior.
+- Switching engines affects future compactions. Saved Pi checkpoints and DCP journals remain readable in either direction. New compaction cards identify the engine version that generated the checkpoint.
+
+### Settings and custom prompts
+
+- Use `/dcp-setting` to configure the engine and summary prompt. Choose Workspace or Global once per menu. Workspace settings take precedence, with an option to inherit global settings.
+- The settings window shows the effective engine and prompt mode, highlights saved choices with checkmarks, and scrolls with keyboard focus. The dedicated multiline prompt editor supports editing the saved text separately from mode selection.
+- Configuration keeps the custom text when you select `native` or inherit global settings. `override` replaces the summary instruction and `append` adds to the selected engine's native instruction. Switching modes and editing text are separate actions.
+- Use this release before saving a prompt that combines `native` mode with custom text. DCP 0.2.3-b6 rejects that combination.
+
+### Session migration
+
+- Support DSH 0.2.3-alpha.4 V4 JSONL migration in both directions, with plaintext and Zstandard storage. The existing version list remains available. See the [version support policy](docs/support.md) for the supported combinations.
+- An unchanged archive restores the original Pi entries. Migrating the live DSH context after continuation creates a linear Pi session, and the migration plan shows that distinction before writing. Existing sessions receive a new ID only if the user chooses to import a copy.
+- Validate Pi’s ability to list and open the migrated session in the selected workspace. The native DSH backend tests cover archive round trips, continued sessions, and retained images.
+
+### Validation
+
+- The regression suite has 79 cases, including independent differential tests against both upstream engines, same-session engine switching, prompt preservation, and settings navigation in short terminals.
+- Release checks exercise Pi 1.8.0 image compaction and resume, older native and journal-only checkpoints, both JSONL encodings with the official DSH backend, and installation from the packed npm artifact.
 
 ## [0.2.3-b6]
 
