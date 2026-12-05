@@ -160,6 +160,8 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     let idle = true
     let reloads = 0
     let terminalRows = 32
+    let checkScrollReturn = false
+    let scrollReturnChecked = false
     const ctx = {
       cwd: dir, mode: 'tui', hasUI: true, isIdle: () => idle,
       sessionManager: { getBranch: () => [] },
@@ -186,6 +188,20 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
             return rows
           }
           frames.push(render().join('\n'))
+          if (checkScrollReturn) {
+            const initial = render()
+            assert.ok(initial.includes('Effective configuration'))
+            assert.ok(initial.includes('Save settings for'))
+            panel.handleInput('tui.select.up')
+            assert.ok(render().some(row => row.startsWith('FOCUS ') && row.endsWith('Close')))
+            panel.handleInput('tui.select.down')
+            assert.deepEqual(render(), initial)
+            for (let i = 0; i < 7; i++) panel.handleInput('tui.select.down')
+            assert.notDeepEqual(render(), initial)
+            for (let i = 0; i < 7; i++) panel.handleInput('tui.select.up')
+            assert.deepEqual(render(), initial)
+            scrollReturnChecked = true
+          }
           const choice = choices.shift()
           if (choice === undefined) panel.handleInput('tui.select.cancel')
           else {
@@ -235,6 +251,12 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     })
     assert.deepEqual(editorInputs, [undefined, 'A factual summary'])
     assert.ok(frames.some(frame => frame.includes('Prompt modified: append')))
+    terminalRows = 11
+    checkScrollReturn = true
+    await run('', ctx)
+    assert.equal(scrollReturnChecked, true)
+    checkScrollReturn = false
+    terminalRows = 32
     choices.push('DSH compression engine / Inherit global', 'native', 'Close')
     await run('prompt', ctx)
     assert.equal((await loadConfig(dir, agentDir)).compactionEngine, '0.2.3-alpha.4')

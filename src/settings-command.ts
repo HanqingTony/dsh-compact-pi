@@ -85,13 +85,19 @@ async function pickSetting(ctx: ExtensionCommandContext, rows: Row[], focus?: Ch
         const inset = framed ? 2 : 0
         const columns = width - inset
         const height = Math.max(1, tui.terminal.rows - 2 - inset)
-        const header = height >= headerEnd + 4 ? rows.slice(0, headerEnd) : []
-        const body = header.length ? rows.slice(headerEnd) : rows
+        const headerSize = height >= headerEnd + 4 ? headerEnd : Number(height >= 3)
+        const header = rows.slice(0, headerSize)
+        const body = headerSize === headerEnd
+          ? rows.slice(headerSize)
+          : rows.slice(headerSize).filter(row => row.label)
         const footer = height >= 3
         const available = height - header.length - Number(footer)
         const selectedRow = body.indexOf(selected)
-        // Keep the focused option inside the viewport after navigation or a resize.
-        offset = Math.max(0, Math.min(offset, body.length - available, selectedRow))
+        const previous = body[selectedRow - 1]
+        const groupHeading = available > 1 && previous?.label && !previous.choice
+        const firstVisible = index === 0 ? 0 : selectedRow - Number(Boolean(groupHeading))
+        // Include the heading when returning to the first option of a group.
+        offset = Math.max(0, Math.min(offset, body.length - available, firstVisible))
         offset = Math.max(offset, selectedRow - available + 1)
         const end = Math.min(body.length, offset + available)
         const more = offset > 0 || end < body.length
