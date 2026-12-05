@@ -45,6 +45,7 @@ export function createLlm(
   host: PiHost,
   images?: ImageBridge,
   summaryPrompt?: SummaryPrompt,
+  ErrorType = LlmError,
 ): any {
   return {
     imageRequestPricing: () => undefined,
@@ -130,7 +131,7 @@ export function createLlm(
       }
 
       if (response?.content?.some((block: any) => block.type === 'image'))
-        throw new LlmError(
+        throw new ErrorType(
           'compaction summary cannot contain image output',
           'UNSUPPORTED_CONTENT',
         )

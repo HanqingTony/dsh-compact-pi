@@ -4,10 +4,12 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
 import { resolveConfig, type Policy } from '../vendor/dsh-runtime.mjs'
+import { isEngineSelection, type EngineSelection } from './dsh/engines.ts'
 export interface DcpConfig {
   policy: Policy
   audit: boolean
   summaryPrompt?: SummaryPrompt
+  compactionEngine?: EngineSelection
   dshBackends?: Record<string, DshBackend>
 }
 export interface DshBackend {
@@ -36,10 +38,12 @@ function validateConfig(value: unknown): Partial<DcpConfig> {
     throw new Error('dcp.json must be an object')
   const record = value as Record<string, unknown>
   for (const key of Object.keys(record))
-    if (!['policy', 'audit', 'summaryPrompt', 'dshBackends'].includes(key))
+    if (!['policy', 'audit', 'summaryPrompt', 'dshBackends', 'compactionEngine'].includes(key))
       throw new Error(`dcp.json: unknown setting ${key}`)
   if (record.audit !== undefined && typeof record.audit !== 'boolean')
     throw new Error('dcp.json: audit must be boolean')
+  if (record.compactionEngine !== undefined && !isEngineSelection(record.compactionEngine))
+    throw new Error('dcp.json: compactionEngine must be latest or a bundled DSH version')
   if (
     record.policy !== undefined &&
     (!record.policy ||
@@ -85,22 +89,47 @@ function validateConfig(value: unknown): Partial<DcpConfig> {
 
 export async function loadConfig(cwd: string, agentDir?: string): Promise<DcpConfig> {
   const config = { policy: {}, audit: true, ...validateConfig(await readConfig(cwd)) }
-  if (agentDir && !config.summaryPrompt) {
-    const file = path.join(agentDir, 'dcp.json')
-    try {
-      const userConfig = validateConfig(JSON.parse(await readFile(file, 'utf8')))
-      if (userConfig.summaryPrompt) config.summaryPrompt = userConfig.summaryPrompt
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
-        throw new Error(`${file}: ${(error as Error).message}`, { cause: error })
-    }
+  if (agentDir && (!config.summaryPrompt || !config.compactionEngine)) {
+    const userConfig = await readUserConfig(agentDir)
+    if (!config.summaryPrompt && userConfig.summaryPrompt) config.summaryPrompt = userConfig.summaryPrompt
+    if (!config.compactionEngine && userConfig.compactionEngine) config.compactionEngine = userConfig.compactionEngine
   }
   return config
 }
 
-export function loadCompactionConfig(cwd: string): Promise<DcpConfig> {
+function piAgentDir(): string {
   const agentDir = process.env.PI_CODING_AGENT_DIR || path.join(homedir(), '.pi', 'agent')
-  return loadConfig(cwd, agentDir.replace(/^~(?=[/\\]|$)/, homedir()))
+  return agentDir.replace(/^~(?=[/\\]|$)/, homedir())
+}
+
+async function readUserConfig(dir: string): Promise<Partial<DcpConfig>> {
+  const file = path.join(dir, 'dcp.json')
+  try {
+    return validateConfig(JSON.parse(await readFile(file, 'utf8')))
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return {}
+    throw new Error(`${file}: ${(error as Error).message}`, { cause: error })
+  }
+}
+
+export function loadCompactionConfig(cwd: string): Promise<DcpConfig> {
+  return loadConfig(cwd, piAgentDir())
+}
+
+export type SettingScope = 'workspace' | 'global'
+export type CompactionSettings = Pick<DcpConfig, 'summaryPrompt' | 'compactionEngine'>
+
+export function readCompactionSettings(cwd: string, scope: SettingScope): Promise<Partial<DcpConfig>> {
+  return scope === 'global' ? readUserConfig(piAgentDir()) : readConfig(cwd).then(validateConfig)
+}
+
+export async function saveCompactionSettings(cwd: string, scope: SettingScope, changes: CompactionSettings) {
+  const dir = scope === 'global' ? piAgentDir() : path.join(cwd, '.pi')
+  const config = { ...await readCompactionSettings(cwd, scope), ...changes }
+  if (!config.summaryPrompt) delete config.summaryPrompt
+  if (!config.compactionEngine) delete config.compactionEngine
+  validateConfig(config)
+  await writeConfig(dir, config)
 }
 
 export function summaryModelLabel(policy: Policy): string {
@@ -122,11 +151,14 @@ export async function saveSummaryModel(cwd: string, model?: SummaryModel): Promi
     delete policy.summarizationModel
   }
   resolveConfig(policy)
-  const dir = path.join(cwd, '.pi')
+  await writeConfig(path.join(cwd, '.pi'), { ...config, policy })
+}
+
+async function writeConfig(dir: string, config: Partial<DcpConfig>) {
   await mkdir(dir, { recursive: true })
   const temp = path.join(dir, `.dcp-${randomUUID()}.tmp`)
   try {
-    await writeFile(temp, JSON.stringify({ ...config, policy }, null, 2) + '\n', {
+    await writeFile(temp, JSON.stringify(config, null, 2) + '\n', {
       flag: 'wx',
       mode: 0o600,
     })

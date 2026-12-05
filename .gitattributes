@@ -5,3 +5,6 @@ vendor/dsh-runtime.mjs -text -whitespace
 vendor/pi-messages.mjs -text
 vendor/pi-session-projection.mjs -text
 vendor/dsh-source/** -text -whitespace
+vendor/alpha4/dsh-runtime.mjs -text -whitespace
+vendor/alpha4/dsh-source/** -text -whitespace
+vendor/alpha4/pi-*.mjs -text

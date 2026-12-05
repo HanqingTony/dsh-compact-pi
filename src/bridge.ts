@@ -2,12 +2,9 @@
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { homedir } from 'node:os'
-import {
-  IMAGE_OFFLOAD_REQUIRED_CODE,
-  LlmError,
-} from '../vendor/dsh-runtime.mjs'
+import { IMAGE_OFFLOAD_REQUIRED_CODE } from '../vendor/dsh-runtime.mjs'
 import packageInfo from '../package.json' with { type: 'json' }
-import dshInfo from '../vendor/manifest.json' with { type: 'json' }
+import { engineInfo } from './dsh/engines.ts'
 import type { AgentMessage } from '@earendil-works/pi-agent-core'
 import { convertToLlm } from '../vendor/pi-messages.mjs'
 import type {
@@ -225,6 +222,7 @@ export class DshBridge {
       host,
       this.config.policy,
       this.config.summaryPrompt,
+      this.config.compactionEngine,
     ).catch((error) => {
       this.running = false
       this.bundle = undefined
@@ -234,11 +232,9 @@ export class DshBridge {
     const operationSignal = signal ?? new AbortController().signal
     try {
       operationSignal.throwIfAborted()
-      const session = bundle.sessions.prepare(
+      const session = bundle.prepareSession(
         this.ctx.sessionManager.getSessionId(),
-        {
-          meta: { cwd: this.ctx.cwd, isSeeded: false, delegationDepth: 0 },
-        },
+        this.ctx.cwd,
       )
       leave = enterSession(bundle, session)
       const state = createSyncState()
@@ -431,6 +427,7 @@ export class DshBridge {
                   durationMs: performance.now() - started,
                 },
                 events,
+                engineInfo(this.config.compactionEngine),
               ),
               ...(this.config.audit ? { events } : {}),
             }
@@ -483,7 +480,7 @@ export class DshBridge {
             break
           } catch (error) {
             if (
-              !(error instanceof LlmError) ||
+              !(error instanceof bundle.LlmError) ||
               error.code !== IMAGE_OFFLOAD_REQUIRED_CODE
             )
               throw error
@@ -740,9 +737,10 @@ export class DshBridge {
   }
 
   status(): string {
+    const dshInfo = engineInfo(this.config.compactionEngine)
     let policy: string
     try {
-      const limits = budget(this.host(), this.config.policy)
+      const limits = budget(this.host(), this.config.policy, this.config.compactionEngine)
       policy = limits
         ? `window=${limits.contextWindow} threshold=${limits.threshold} retain=${limits.retain}`
         : 'no model selected'

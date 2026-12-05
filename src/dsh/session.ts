@@ -2,7 +2,9 @@
 
 import { Session } from '../../vendor/dsh-runtime.mjs'
 import {
-  imageOffloadProjection,
+  ArraySessionData, checkSessionLog, imageOffloadProjection, Session as CurrentSession,
+} from '../../vendor/alpha4/dsh-runtime.mjs'
+import {
   SESSION_FORMAT_VERSION,
   SessionSeq,
 } from '../../vendor/dsh-runtime.mjs'
@@ -16,6 +18,8 @@ export interface DshHeader {
   createdAt: number
   cwd?: string
   parentSession?: string
+  origin?: 'side' | 'subagent'
+  inheritedEventCount?: number
   isSeeded: boolean
   delegationDepth: number
   agentPreset?: string
@@ -45,6 +49,7 @@ export function headerForSession(header: DshHeader): any {
     createdAt: header.createdAt,
     ...(header.cwd ? { cwd: header.cwd } : {}),
     ...(header.parentSession ? { parentSession: header.parentSession } : {}),
+    ...(header.origin ? { origin: header.origin } : {}),
     isSeeded: header.isSeeded === true,
     delegationDepth: header.delegationDepth ?? 0,
     ...(header.agentPreset ? { agentPreset: header.agentPreset } : {}),
@@ -65,13 +70,14 @@ export function restoreSession(
   header: DshHeader,
   events: readonly any[],
 ): Session {
-  return Session.create(
-    header.id as any,
-    events,
+  const log = checkSessionLog(
+    header.id,
     headerForSession(header),
-    0 as any,
-    [imageOffloadProjection],
+    events,
+    header.inheritedEventCount ?? 0,
+    'detached',
   )
+  return CurrentSession.fromData(new ArraySessionData(log), { mode: 'restore', projections: [imageOffloadProjection] })
 }
 
 export function seq(value: number): any {

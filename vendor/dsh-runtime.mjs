@@ -4478,8 +4478,14 @@ function projectToolUpdates(messages, tools, toolUpdate, history) {
   };
 }
 
+// dsh-package-identity:llm
+import { createRequire as nativeRequire } from "node:module";
+function createRequire(url2) {
+  const require2 = nativeRequire(url2);
+  return (name2) => name2 === "../package.json" ? { version: "0.2.3-alpha.2" } : require2(name2);
+}
+
 // packages/llm/llm/src/attribution.ts
-import { createRequire } from "node:module";
 var { version } = createRequire(import.meta.url)("../package.json");
 
 // packages/llm/llm/src/assembler.ts

@@ -62,7 +62,10 @@ export async function parseDshFile(file: string, bytes: Buffer): Promise<DshFile
   const decoded = file.endsWith('.zstd')
     ? await decompress(bytes, { maxOutputLength: 512 * 1024 * 1024 })
     : bytes
-  const text = decoded.toString('utf8')
+  return parseDshText(file, decoded.toString('utf8'))
+}
+
+export function parseDshText(file: string, text: string): DshFile | undefined {
   const rows = text.split('\n').filter((line) => line.trim().length > 0)
   if (rows.length === 0) return undefined
   const headerRow = JSON.parse(rows[0])
@@ -79,11 +82,31 @@ export async function parseDshFile(file: string, bytes: Buffer): Promise<DshFile
     createdAt: Number(headerRow.createdAt ?? Date.now()),
     cwd: headerRow.cwd,
     parentSession: headerRow.parentSession,
+    origin: headerRow.origin,
+    inheritedEventCount: headerRow.inheritedEventCount,
     isSeeded: headerRow.isSeeded === true,
     delegationDepth: Number(headerRow.delegationDepth ?? 0),
     agentPreset: headerRow.agentPreset,
   }
-  const events = rows.slice(1).map((row) => JSON.parse(row))
+  const events = rows.slice(1).map((row, index) => {
+    const event = JSON.parse(row)
+    if (!Array.isArray(event.sourceEventSeqs) || !event.sourceEventSeqs.some(Array.isArray))
+      return event
+    // DSH's native V4 backend packs consecutive source sequences as inclusive ranges.
+    const sources: number[] = []
+    for (const entry of event.sourceEventSeqs) {
+      const [first, last] = Array.isArray(entry) ? entry : [entry, entry]
+      if (event.seq !== index || (Array.isArray(entry) && entry.length !== 2) ||
+          !Number.isSafeInteger(first) || !Number.isSafeInteger(last) ||
+          first < 0 || last < first || last >= event.seq ||
+          (sources.length && first <= sources.at(-1)!))
+        throw new Error(`${file}: invalid source event range at sequence ${event.seq}`)
+      for (let source = first; source <= last; source++) sources.push(source)
+    }
+    return { ...event, sourceEventSeqs: sources }
+  })
+  if (header.isSeeded && header.inheritedEventCount === undefined)
+    header.inheritedEventCount = events.find(event => event.type === 'session/end-seed' && event.data?.inherited === true)?.seq
   return { header, events }
 }
 

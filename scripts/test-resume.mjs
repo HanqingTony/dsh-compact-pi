@@ -12,7 +12,7 @@ const root = path.resolve(import.meta.dirname, '..')
 const piPackage = '@earendil-works/pi-coding-agent'
 const baselinePi = '1.5.2'
 const baselineRevision = '1f43099c0273a3edcbe5353a4aaf32884efd1fc9' // DCP 0.2.2b3
-const candidate = process.argv[2] ?? process.env.DCP_TEST_PI_VERSION ?? '1.6.1'
+const candidate = process.argv[2] ?? process.env.DCP_TEST_PI_VERSION ?? '1.8.0'
 assert.match(candidate, /^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/, 'Pass an exact pi version')
 const summary = 'DCP_RESUME_SUMMARY'
 const tail = 'DCP_RETAINED_TAIL'
@@ -42,11 +42,12 @@ async function host(prefix, expectedVersion) {
   return { ...sdk, ...ai }
 }
 
-async function run(pi, kind, extension, { source, expected = [], manual = false, image } = {}) {
+async function run(pi, kind, extension, { source, expected = [], manual = false, image, engine } = {}) {
   const cwd = path.join(dir, kind)
   mkdirSync(path.join(cwd, '.pi'), { recursive: true })
   writeFileSync(path.join(cwd, '.pi/dcp.json'), JSON.stringify({
     audit: false,
+    ...(engine ? { compactionEngine: engine } : {}),
     policy: { auto: !source && !manual, headroomTokens: 512, retainTokens: 256, maxTokens: 1024 },
   }))
   const settings = pi.SettingsManager.inMemory({
@@ -75,8 +76,7 @@ async function run(pi, kind, extension, { source, expected = [], manual = false,
       contextWindow: 8000, maxTokens: 1024, cost: usage.cost,
     }],
     streamSimple(model, context) {
-      const isSummary = JSON.stringify(context.messages.at(-1))
-        .includes('You are now acting as a compaction engine')
+      const isSummary = /You are now acting as a compaction engine|CONTEXT CHECKPOINT COMPACTION/.test(JSON.stringify(context.messages.at(-1)))
       calls.push({ isSummary, messages: context.messages })
       const message = {
         role: 'assistant', api: model.api, provider: model.provider, model: model.id,
@@ -195,7 +195,10 @@ async function verify() {
   }
   const baselineExtension = path.join(baselinePackage, 'dist/index.js')
   symlinkSync(path.join(root, 'node_modules'), path.join(dir, 'node_modules'), 'junction')
-  const baseline = await host(root, baselinePi)
+  const baselineDir = path.join(dir, 'baseline-host')
+  npm(['install', '--prefix', baselineDir, '--no-audit', '--no-fund', '--ignore-scripts',
+    `${piPackage}@${baselinePi}`], { stdio: 'inherit' })
+  const baseline = await host(baselineDir, baselinePi)
   const baselineFile = await run(baseline, 'baseline', baselineExtension)
   const rows = readFileSync(baselineFile, 'utf8').trimEnd().split('\n')
   const entries = rows.map((row) => JSON.parse(row))
@@ -212,6 +215,7 @@ async function verify() {
   const candidateDir = path.join(dir, 'candidate')
   npm([
     'install', '--prefix', candidateDir, '--no-audit', '--no-fund', '--ignore-scripts',
+    '--legacy-peer-deps',
     `${piPackage}@${candidate}`, path.join(dir, tarball.filename),
   ], { stdio: 'inherit' })
   const upgraded = await host(candidateDir, candidate)
@@ -226,17 +230,20 @@ async function verify() {
     }).png().toBuffer()).toString('base64'),
   }
   for (const [mode, trigger] of [['automatic', 'pressure'], ['manual', 'manual']]) {
-    const file = await run(upgraded, mode, extension, { image, manual: trigger === 'manual' })
+    const engine = trigger === 'manual' ? '0.2.3-alpha.2' : '0.2.3-alpha.4'
+    const nextEngine = trigger === 'manual' ? '0.2.3-alpha.4' : '0.2.3-alpha.2'
+    const file = await run(upgraded, mode, extension, { image, manual: trigger === 'manual', engine })
     const session = readFileSync(file, 'utf8').trimEnd().split('\n').map(JSON.parse)
     const checkpoint = session.find((entry) => entry.type === 'compaction' && entry.summary.includes(summary))
     assert.equal(checkpoint?.details?.engine, 'deepseek-harness', `${mode}: no DCP checkpoint persisted`)
     assert.equal(checkpoint.details.dcp?.trigger, trigger)
+    assert.equal(checkpoint.details.dcp?.dshVersion, engine)
     const assets = readdirSync(path.join(path.dirname(file), '.dcp-assets'), {
       recursive: true, withFileTypes: true,
     })
     assert.ok(assets.some((entry) => entry.isFile()), `${mode}: no image assets saved`)
-    await run(upgraded, `${mode}-reopen`, extension, { source: file, image })
-    console.log(`${process.platform}: pi ${candidate} ${mode} compaction and image resume passed`)
+    await run(upgraded, `${mode}-reopen`, extension, { source: file, image, engine: nextEngine })
+    console.log(`${process.platform}: pi ${candidate} ${mode} compaction and image resume (${engine} → ${nextEngine}) passed`)
   }
   for (const [kind, snapshot] of [['native', rows], ['journal-only', rows.slice(0, journal + 1)]]) {
     const file = path.join(dir, `${kind}.jsonl`)

@@ -34,6 +34,7 @@ export function compactionInfo(
     | 'durationMs'
   >,
   events: readonly DshEvent[],
+  engine: { version: string; commit: string } = dshInfo,
 ): CompactionInfo {
   const summaries = events.filter(
     (event) => event.type === 'compaction/summary',
@@ -41,8 +42,8 @@ export function compactionInfo(
   return {
     ...stats,
     pluginVersion: packageInfo.dcpVersion,
-    dshVersion: dshInfo.version,
-    dshCommit: dshInfo.commit,
+    dshVersion: engine.version,
+    dshCommit: engine.commit,
     summaries: summaries.length,
     imageOffloads: events
       .filter((event) => event.type === 'image/offload')

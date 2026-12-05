@@ -65,7 +65,7 @@ const host = {
   }),
   systemPrompt: () => 'SYSTEM',
 }
-const { pruner } = await createEngine(host as any)
+const { pruner } = await createEngine(host as any, {}, undefined, '0.2.3-alpha.2')
 const result = pruner.pruneSession(session)
 assert.equal(
   result.pruned.length,

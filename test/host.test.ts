@@ -173,7 +173,7 @@ test('configured summary prompt changes only the final compaction request messag
   }
   const native = prompts.get('default')
   assert.ok(native)
-  assert.match(native.text, /You are now acting as a compaction engine/)
+  assert.match(native.text, /CONTEXT CHECKPOINT COMPACTION/)
   assert.deepEqual(prompts.get('native'), native)
   assert.deepEqual(prompts.get('override'), { ...native, text })
   assert.deepEqual(prompts.get('append'), { ...native, text: native.text + '\n\n' + text })
@@ -724,5 +724,42 @@ test('manual flush is a real pi journal commit and persistence failure cannot re
     await bridge.close()
   } finally {
     h.cleanup()
+  }
+})
+
+test('engine switches in either direction replay a committed checkpoint and use the new engine', async () => {
+  const versions = ['0.2.3-alpha.2', '0.2.3-alpha.4'] as const
+  for (const first of versions) {
+    const second = versions.find(version => version !== first)!
+    const h = setup(20000)
+    const config = { policy: { headroomTokens: 512, retainTokens: 256, maxTokens: 1024 }, audit: true }
+    const event = {
+      reason: 'manual',
+      signal: new AbortController().signal,
+      preparation: { tokensBefore: 5000 },
+    } as any
+    const older = new DshBridge(h.api, h.ctx, { ...config, compactionEngine: first })
+    const newer = new DshBridge(h.api, h.ctx, { ...config, compactionEngine: second })
+    try {
+      h.manager.appendMessage(user('earlier conversation '.repeat(1200)))
+      h.manager.appendMessage(assistant('old answer'))
+      const checkpoint = await older.prepareNative(event)
+      assert.ok(checkpoint)
+      assert.equal((checkpoint.details as any).dcp.dshVersion, first)
+      await older.close()
+      h.reload()
+      const replayed = newer.replay(h.manager.buildSessionProjection().messages)
+      assert.match(JSON.stringify(replayed), /COMPACTED SUMMARY/)
+      h.manager.appendMessage(user('additional context '.repeat(1200)))
+      h.manager.appendMessage(assistant('new answer'))
+      const next = await newer.prepareNative(event)
+      assert.ok(next)
+      assert.equal((next.details as any).dcp.dshVersion, second)
+      assert.match(JSON.stringify(h.calls.at(-1).context.messages), /COMPACTED SUMMARY/)
+    } finally {
+      await older.close()
+      await newer.close()
+      h.cleanup()
+    }
   }
 })

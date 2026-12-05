@@ -2,6 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
 import os from 'node:os'
 import path from 'node:path'
 import { SessionManager } from '@earendil-works/pi-coding-agent'
@@ -9,14 +10,12 @@ import { dshToPi } from '../src/dsh/convert.ts'
 import { writeDshFile } from '../src/dsh/store.ts'
 import {
   Context,
-  SessionStore,
-  SessionProjectionRegistry,
-  TokenMeter,
-  ToolResultPruner,
-  BasicCompactionEngine,
   type Session,
   type DshEvent,
 } from '../vendor/dsh-runtime.mjs'
+import * as alpha2 from '../vendor/dsh-runtime.mjs'
+import * as alpha4 from '../vendor/alpha4/dsh-runtime.mjs'
+import { engineVersions, type EngineVersion } from '../src/dsh/engines.ts'
 import {
   createEngine,
   enterSession,
@@ -24,7 +23,7 @@ import {
   type CompatibleAgent,
   type EngineBundle,
 } from '../src/dsh/engine.ts'
-import { createSession, makeHeader } from '../src/dsh/session.ts'
+import { makeHeader } from '../src/dsh/session.ts'
 import { createSyncState, syncPiEntries, closeTurn } from '../src/dsh/sync.ts'
 
 type Item = {
@@ -157,8 +156,10 @@ function trace(session: Session) {
 async function reference(
   calls: any[],
   failure?: 'error' | 'length' | 'flush',
+  version: EngineVersion = '0.2.3-alpha.2',
 ): Promise<EngineBundle> {
-  const ctx = new Context()
+  const runtime = version === '0.2.3-alpha.2' ? alpha2 : alpha4
+  const ctx = new runtime.Context()
   await ctx.plugin({
     name: 'reference-model',
     apply(service: Context) {
@@ -190,15 +191,22 @@ async function reference(
       })
     },
   })
-  await ctx.plugin(SessionStore)
-  await ctx.plugin(SessionProjectionRegistry)
-  await ctx.plugin(TokenMeter)
-  await ctx.plugin(ToolResultPruner)
-  await ctx.plugin(BasicCompactionEngine, policy)
+  await ctx.plugin(runtime.SessionStore)
+  await ctx.plugin(runtime.SessionProjectionRegistry)
+  await ctx.plugin(runtime.TokenMeter)
+  await ctx.plugin(runtime.ToolResultPruner)
+  await ctx.plugin(runtime.BasicCompactionEngine, policy)
+  const sessions = ctx.get('sessions')
   const bundle = {
     ctx,
     engine: ctx.get('compaction'),
-    sessions: ctx.get('sessions'),
+    sessions,
+    prepareSession(id: string) {
+      if (runtime === alpha2) return sessions.prepare(id)
+      const header = alpha4.buildSessionHeader(id)
+      const log = alpha4.checkSessionLog(id, header, undefined, undefined, 'snapshot')
+      return sessions.prepare(new alpha4.ArraySessionData(log), { mode: 'create' })
+    },
     meter: ctx.get('tokenMeter'),
     pruner: ctx.get('toolResultPruner'),
   } as EngineBundle
@@ -209,7 +217,9 @@ async function reference(
   return bundle
 }
 function seedReference(bundle: EngineBundle, items: Item[], manual: boolean) {
-  const session = bundle.sessions.create()
+  const session = bundle.prepareSession(randomUUID())
+  bundle.sessions.enter(session)
+  bundle.sessions.announce(session)
   session.append('turn/start', { turn: 1 })
   session.append(
     'system/message',
@@ -322,7 +332,7 @@ function seedReference(bundle: EngineBundle, items: Item[], manual: boolean) {
   return session
 }
 function seedPi(bundle: EngineBundle, items: Item[], manual: boolean) {
-  const { session } = createSession('pi-seed')
+  const session = bundle.prepareSession('pi-seed')
   const leave = enterSession(bundle, session)
   const state = createSyncState()
   syncPiEntries(
@@ -512,11 +522,11 @@ test('pi imports the effective surface of a checkpoint produced by the pinned DS
   }
 })
 
-for (const fixture of fixtures)
-  test(`upstream differential: ${fixture.name}`, async () => {
+for (const version of engineVersions) for (const fixture of fixtures)
+  test(`upstream differential ${version}: ${fixture.name}`, async () => {
     const expectedCalls: any[] = [],
       actualCalls: any[] = []
-    const baseline = await reference(expectedCalls, fixture.failure)
+    const baseline = await reference(expectedCalls, fixture.failure, version)
     const candidate = await createEngine(
       {
         model: () => model,
@@ -542,7 +552,7 @@ for (const fixture of fixtures)
           }
         },
       },
-      policy,
+      policy, undefined, version,
     )
     const manual = fixture.trigger === 'manual',
       expected = seedReference(baseline, fixture.items, manual),
@@ -584,7 +594,7 @@ for (const fixture of fixtures)
         else if (fixture.trigger === 'pressure')
           await baseline.ctx.waterfall(
             'agent/pre-step',
-            { agent: agentA, signal },
+            { agent: agentA, signal, modelSelection: agentA.options },
             async () => ({ kind: 'continue' }),
           )
         else
@@ -650,7 +660,7 @@ test('upstream differential: retry budget survives successive pi projections and
         stopReason: 'stop',
       }),
     },
-    policy,
+    policy, undefined, '0.2.3-alpha.2',
   )
   const signal = new AbortController().signal
   const items: Item[] = [

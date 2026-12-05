@@ -17,19 +17,31 @@ import {
   ownerOf,
 } from './dsh-vendor-lib.mjs'
 const root = path.resolve(process.argv[2] ?? '../deepseek-harness')
-const vendor = path.resolve(import.meta.dirname, '../vendor')
+const version = JSON.parse(readFileSync(
+  path.join(root, 'packages/compaction/compaction-basic/package.json'), 'utf8',
+)).version
+const directories = { '0.2.3-alpha.2': '.', '0.2.3-alpha.4': 'alpha4' }
+if (!Object.hasOwn(directories, version)) throw new Error(`No DCP adapter for DSH ${version}`)
+const revision = (ref) => execFileSync('git', ['-C', root, 'rev-parse', ref], { encoding: 'utf8' }).trim()
+const commit = revision('HEAD')
+if (commit !== revision(`refs/tags/dsh-v${version}^{commit}`))
+  throw new Error(`Check out the pinned upstream tag dsh-v${version} before syncing.`)
+execFileSync('git', ['-C', root, 'diff', '--quiet', 'HEAD', '--'])
+const vendor = path.resolve(import.meta.dirname, '../vendor', directories[version])
 const stage = path.join(vendor, `.dsh-sync-${process.pid}`)
 mkdirSync(stage, { recursive: true })
 try {
   const { result, edges } = await upstreamBuild(
     root,
     path.join(stage, 'probe.mjs'),
+    version,
   )
   const inputs = [],
     owners = new Map(),
     files = new Set()
   for (const file of Object.keys(result.metafile.inputs))
-    if (file !== '<stdin>') files.add(path.resolve(file))
+    if (file !== '<stdin>' && file !== 'dsh-package-identity:llm')
+      files.add(path.resolve(file))
   for (const file of files) {
     const owner = ownerOf(file)
     owners.set(owner.dir, owner)
@@ -69,15 +81,8 @@ try {
     piManager.slice(start, end) + 'export { buildSessionPath }\n'
   const manifest = {
     upstream: 'https://github.com/deepseek-ai/deepseek-harness',
-    commit: execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], {
-      encoding: 'utf8',
-    }).trim(),
-    version: JSON.parse(
-      readFileSync(
-        path.join(root, 'packages/compaction/compaction-basic/package.json'),
-        'utf8',
-      ),
-    ).version,
+    commit,
+    version,
     sourceDirectory: 'dsh-source',
     inputs,
     resolutions: edges,
@@ -126,6 +131,14 @@ try {
   )
   writeFileSync(path.join(vendor, 'pi-messages.mjs'), piMessages)
   writeFileSync(path.join(vendor, 'pi-session-projection.mjs'), piProjection)
+  if (directories[version] !== '.') {
+    const shared = path.resolve(vendor, '..')
+    const legacyManifestFile = path.join(shared, 'manifest.json')
+    const legacyManifest = JSON.parse(readFileSync(legacyManifestFile, 'utf8'))
+    writeFileSync(path.join(shared, 'pi-messages.mjs'), piMessages)
+    writeFileSync(path.join(shared, 'pi-session-projection.mjs'), piProjection)
+    writeFileSync(legacyManifestFile, JSON.stringify({ ...legacyManifest, pi: manifest.pi }, null, 2) + '\n')
+  }
   console.log(
     `Copied ${inputs.length} unmodified files; rebuilt from the local source snapshot (${manifest.commit}).`,
   )

@@ -1,0 +1,4083 @@
+{
+  "upstream": "https://github.com/deepseek-ai/deepseek-harness",
+  "commit": "da0d9842537f4ce472691d53ad9467eaa5a0b0a8",
+  "version": "0.2.3-alpha.4",
+  "sourceDirectory": "dsh-source",
+  "inputs": [
+    {
+      "file": "dependencies/zod@4.6.6/index.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/index.js",
+      "sha256": "32e7efd49a94a765f6d10a1a0a3c02c50c246def17c80c6f0225f85525d98505"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/package.json",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/package.json",
+      "sha256": "cff7e142055a9dd9bc2947a71ca3fb5e3aacdfda966d7728993ff3656245b94a"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/classic/checks.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/classic/checks.js",
+      "sha256": "7543391a9ad5e7df287bbfecaa79844d46af44c75c1de0d43a411d65795d9dd1"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/classic/coerce.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/classic/coerce.js",
+      "sha256": "fb2efe3b6eacc475c77cbb571b5fb8650d92a10f316dc869e49b722973d83c3c"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/classic/compat.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/classic/compat.js",
+      "sha256": "0e948b101771cc0e7b753e54b3f5b486929d3db9bd4c09d98fe4ce86271bcf7b"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/classic/deep-partial.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/classic/deep-partial.js",
+      "sha256": "0abffcc9838e04dc6f091229c1d522fbfd43aab9563316b52d3eb8ff2bacf26d"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/classic/errors.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/classic/errors.js",
+      "sha256": "d32f7c1ef8e2c70072f6f0ec8ba7081bbc331353cc3a7cb4429e5ece91409543"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/classic/external.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/classic/external.js",
+      "sha256": "c6b584ae70ba4e7132b2cd78c23ea4ecedc9828abf999edee312372e1fb453d6"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/classic/from-json-schema.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/classic/from-json-schema.js",
+      "sha256": "31dc999a26cb6928f5e99ea564d648567e85cf9aa47565198fb6186dbd6c070e"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/classic/in-out.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/classic/in-out.js",
+      "sha256": "34370913842ff02d14a9796b11c5ec2af160bdb35a7148edc286e9a9c6fb5c17"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/classic/iso.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/classic/iso.js",
+      "sha256": "deaa026b7c5302e59719f401248e7866691d8d8a892884dd2b6868b1cb7252d8"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/classic/parse.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/classic/parse.js",
+      "sha256": "11941573401bbef138842c7a523dff554873343fccbf0e8b0a144259d2d703f1"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/classic/schemas.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/classic/schemas.js",
+      "sha256": "2bf4a631a18f734a9a7ab7fc11bcf919214774d2235a312dcec0dd53d0324c32"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/core/api.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/core/api.js",
+      "sha256": "03ae6016abc9585e3f3481d6b8d775a95ae4ee65badbde73ca1ed953ff14c0e7"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/core/checks.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/core/checks.js",
+      "sha256": "bc42543274218aa7ef72192b3218d2a4a399e53df8de240a04d9ff275096f563"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/core/compile.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/core/compile.js",
+      "sha256": "53fcf24821f50ecf42492ab7101abe8a50ead8286a53567d71648fe5ca346b99"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/core/core.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/core/core.js",
+      "sha256": "c7ce485c97263e42568d16b11bb4a90133221c7e807498a9273d70f41ba16ef6"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/core/doc.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/core/doc.js",
+      "sha256": "be4c1b1a1ad247cc70f360a572060edd7e0cea24252c3a319f33d247899c5643"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/core/errors.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/core/errors.js",
+      "sha256": "a0c95ef2f7085b5bc2931f7b566f524b26a0360c8df741e3f87f923745cf9792"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/core/index.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/core/index.js",
+      "sha256": "2a0e452323aa5b75b7d7de4879289e2579b9dd2d6af291c0416ba6806ca2199d"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/core/json-schema-generator.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/core/json-schema-generator.js",
+      "sha256": "beaeab6faa654e99e443b8a9f5d8a4adc08cd8226f92a0cd32477a58ecfa1807"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/core/json-schema-processors.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/core/json-schema-processors.js",
+      "sha256": "b6d2aee72212c076b9cde38da6333591c76a24eb049a4ee4e7bd2b7825d8b817"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/core/json-schema.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/core/json-schema.js",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/core/memoizer.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/core/memoizer.js",
+      "sha256": "18a3188c51229d9189a5408b0b7fbc3e121b55c2b4c3c406d79cb9b77e7ad964"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/core/parse.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/core/parse.js",
+      "sha256": "fb05b91ec260f3f484f7c00a177b6126ceb8fd1b09dc90b1200afdffd4d98efd"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/core/regexes.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/core/regexes.js",
+      "sha256": "24fc98f6fc9175e50ff29d28b040e3b4ac5650de19914d45ee27b853d367ecc6"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/core/registries.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/core/registries.js",
+      "sha256": "f04d4b2c0bc5b4ac2d6610ea34edf2e5260eade18f20976b79916dcdbeb9fa4d"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/core/schemas.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/core/schemas.js",
+      "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/core/to-json-schema.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/core/to-json-schema.js",
+      "sha256": "85b883eb8f05e9f060c71a39fce7df9345b566af29d5bc9c8fa477fe616a051d"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/core/util.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/core/util.js",
+      "sha256": "bb08133b11b478c8e715038fff26ebea204d7fd5443fba31fe138b142d202efb"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/core/versions.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/core/versions.js",
+      "sha256": "c0f09e5bb7e9dd7712138a22096e0884bd2df3d5d8cfcd2a1bcad7086fc8dfc5"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/core/visit.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/core/visit.js",
+      "sha256": "a804062900869e09ea0b975cfa569fd3c70dc33bad7fc30b63872d451cae29f7"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/ar.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/ar.js",
+      "sha256": "eec4016c2b3063ae929617d90ec609e4c425e60c97a954d3a24de0f457b6ec97"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/az.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/az.js",
+      "sha256": "5bd03646b9d18b73e71356cd28937e4e6413b806bb23e14689cc88f6f65ff3a6"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/be.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/be.js",
+      "sha256": "f969afea5d9800a71958a621658943b85a2576a2bfefdd5dea70afc4924d4af4"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/bg.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/bg.js",
+      "sha256": "96741333a790320e05aef7286b5b709a4a7c48cfffc50fc5e6acff5b505275e9"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/bn.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/bn.js",
+      "sha256": "6d8227b52a6864465b7c52a9ef7e09d261d904ec8a619932e15dd9f9f826e8dd"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/ca.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/ca.js",
+      "sha256": "67f6f38b59a6e3ee81cc5155480465331dd9a142b2471a495503a81dafba0684"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/ckb.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/ckb.js",
+      "sha256": "bdb9ef0cfda4009f8892585a1780fff863cd409931d6f89394c271042c131137"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/cs.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/cs.js",
+      "sha256": "4ffa0e484ad1842a2c0e5c7f2dfe9160155ff5be4b95ab6e524d3a30a2210488"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/da.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/da.js",
+      "sha256": "29addcd60e88422bed9ed78c6c864220a15c06b31fdb4ab7ad4f87be4098e6ae"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/de.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/de.js",
+      "sha256": "f344eb96ba18d9db907f3f9c95897ce2590ab0cde1553c023daffbb1cb5ef6f4"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/el.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/el.js",
+      "sha256": "fdea833aa0a8c381d26216db1521dd7fbc4dccb6d3aa50f9a585ffb975df91eb"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/en.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/en.js",
+      "sha256": "d5930e10d137b048b37823e168e4177947e1f696ada8419c71bb0d32da4333c0"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/eo.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/eo.js",
+      "sha256": "97797bd22319ecc3f2044da6c305f1114b851803697029ffce2b66644757da3a"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/es.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/es.js",
+      "sha256": "12e762b921b1e3fdb8e265d2b554de81ce9706ceb23a81527f48ae2dddf355db"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/fa.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/fa.js",
+      "sha256": "60e7eeff4c000c85f8420168374344305d3c2110a5f91a2fb672b2a2381eeddf"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/fi.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/fi.js",
+      "sha256": "1e72af4193e564cd37dce4a850dc18bc1bcd6ca280f29e9f5f8c6bbab6a2cad9"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/fr-CA.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/fr-CA.js",
+      "sha256": "a2ca0451ff943766bb6a88b392b25447462a1d3ed75c1adda5ddb0bc474bcd42"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/fr.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/fr.js",
+      "sha256": "477345d6401d0e4f07794b1a2cff8b78953723f1fc8cfaeb6b660c19be47125a"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/gu.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/gu.js",
+      "sha256": "b1921ac6b4158e6360a8da6099df8bbf2d7bce7c1cf381d5a5e47aa0c74874d2"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/he.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/he.js",
+      "sha256": "1cfff31fac19616d900d1f3febd9690ea87711e13b5be299326ebfd3f33aad4d"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/hi.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/hi.js",
+      "sha256": "c31e466c2a31dc10ba6a288e1aebf429a6e9566a26918d0240aae058693f6329"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/hr.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/hr.js",
+      "sha256": "ff2bebef0761f2d6095103d58484e3b95551bc51d56770db8f161b8e0e0ec941"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/hu.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/hu.js",
+      "sha256": "9816c21ee0b3be9d973f9e033e9587a608f2d35dd1b984d415b88e03242b0189"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/hy.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/hy.js",
+      "sha256": "daf6d0c590d9b061759598ba9f7f97041e2874c7a58da2c64b86f152840d68fa"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/id.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/id.js",
+      "sha256": "e5c23bb0b6f696fa936bafd7969e64738504cf7a5be3ec04b24ae899d4912b58"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/index.js",
+      "sha256": "7ea85250d1e7bd9459cda61f38c78757a410d561a5421bb3f08019bba79c9849"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/is.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/is.js",
+      "sha256": "1cce1285bbf55c8a76303fea0be0fb6d39fbd0ece833137ea23a22f406ac1ae1"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/it.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/it.js",
+      "sha256": "096b497df6c5fe7de4422482b7733e764e4b344e8d7f768a7289556687acdb82"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/ja.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/ja.js",
+      "sha256": "2a6bbbd6dbd573687b22f35873a13cdf730c07423b4ab114e5a8b12d8777146d"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/ka.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/ka.js",
+      "sha256": "baf3204123cf4246df654fd1948b6c8da6917e7a06e470aeeaf7c1eaa7003628"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/kh.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/kh.js",
+      "sha256": "78c3d1991041bb8c8fc0f7c5d745aae422d4c2e4e8f30bae44f3fef4765900a8"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/km.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/km.js",
+      "sha256": "e61079f14070dfa9c7b2047eb79f5bea6d4e845f192756d103c121bbd63ee18a"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/kn.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/kn.js",
+      "sha256": "884b1b68a1ca02fe9a774b8de9cbfa3486892eea36192699120f57b31f0a1f42"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/ko.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/ko.js",
+      "sha256": "11fcef61a2f23e010bf0f569d71be0d49524afc97f3072cc03fdc6fe3ea2f14d"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/lt.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/lt.js",
+      "sha256": "d2e67a35a3c6e7241a9eb9c5851e4b5b651ac8b23278854862e6055829946c48"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/mk.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/mk.js",
+      "sha256": "64ddd914c432ba5690d0686bff6603651ce886a891f84823d7dc766c9c980cd1"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/ms.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/ms.js",
+      "sha256": "94faf0d306ffa2a4f95e57f3e53060d27220a639b9cb529f00d1d01b6270f045"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/ne.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/ne.js",
+      "sha256": "6da69989b702ae15baa27b799b6b2b32fd011ba3980a190dd0eccfc9233083d6"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/nl.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/nl.js",
+      "sha256": "296ced8be508c5f9e82b562049d2974882029bcd5b2ab4ade14401b33ec99909"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/nn.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/nn.js",
+      "sha256": "bae9756817629db30841eb54a27ed9b3c71c2a4208314d8d070be624bd2e9359"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/no.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/no.js",
+      "sha256": "f358e5586940350ee25a05db184565d23eb1c66903e182ebec812172f31cb55a"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/ota.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/ota.js",
+      "sha256": "66ed8c3ce00b2e9971ed5a17f002937405d8cdfeb399ebe012db9d2317f42146"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/pl.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/pl.js",
+      "sha256": "b7f82cf9f747785beeec05cd31d3d7493c52bd3647598924141568f148c07222"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/ps.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/ps.js",
+      "sha256": "1c15b81fcce0cdc59dbcca18df5c4ecf4e176fc3fb7668207b9ba54df43cce46"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/pt-BR.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/pt-BR.js",
+      "sha256": "abc52db767b9dd938954776728ea7480cdcab569a5a17664f60e5a2c1d63e60b"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/pt.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/pt.js",
+      "sha256": "93a820f60d571607bf34b69198f5b24617475584c0b22c0f8d160fcdef096a46"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/ro.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/ro.js",
+      "sha256": "54751d2866171c9c7ce1a72868dec09efa54d1b2b67401767594c5b360aca38a"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/ru.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/ru.js",
+      "sha256": "40a019b53bd1684fd4b750db87021520dd5d710f714010c0a594e5bcf5787478"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/sk.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/sk.js",
+      "sha256": "ae7c49242e70149434c9051dd00209afbd517d98ba54c13692371a5340b616da"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/sl.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/sl.js",
+      "sha256": "490ca48f8aae3aed660758b32856d49a9fc5c7e255dad220e75abaef8c35140b"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/sv.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/sv.js",
+      "sha256": "448f36996bb0d159489b34ad7d86df03e520a13e43b1c98ea2fb18d7ed4a3c95"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/ta.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/ta.js",
+      "sha256": "8b6e1bc033fdaefb1acfc7edf88c9f53c3a50cc892066effdab306103e994d42"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/tg.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/tg.js",
+      "sha256": "9a5c9a3b18b8ccded28d66033575b22d823df17a7afa8bb9a733f31fe071462f"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/th.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/th.js",
+      "sha256": "913cc4962ddf5cb54ed694d04b7008493ef401d3333b26426b32f4890712574e"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/tk.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/tk.js",
+      "sha256": "445abfed18c5a9d79143b02c9cf9c171b41fb5dff8ffc2cb59b7aef7203e5a7f"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/tr.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/tr.js",
+      "sha256": "bca07607a27f518f19877dd9c2235fada9c73eb56896f0f6e274781fab71d64e"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/ua.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/ua.js",
+      "sha256": "9391169ffbc72f777a83230b6ffcc3f4cf46ab5945ec540de9ef4609dca1f4cc"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/uk.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/uk.js",
+      "sha256": "1e59ba41296aeb5b6142a6e5ed84712931e33e54ab0b9ae5d83faf436fc3d968"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/ur.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/ur.js",
+      "sha256": "d37ed2c93408e0a6b6e1cd290117a6f0e9d7b2c83509cd34b502e1dd94899c87"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/uz.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/uz.js",
+      "sha256": "2cbe07635b03064ffad0bfcc98d2d570f3264b9cd3e22bbd5c160cd0343f7872"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/vi.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/vi.js",
+      "sha256": "15939adaf263e0869c602d4b34c206178a235b8bec11c8207ccd3fa50de3a141"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/yo.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/yo.js",
+      "sha256": "88b33f6527c1a2faaf159568330cf727c448dc468eac72142a6fb24f8714ac1e"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/zh-CN.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/zh-CN.js",
+      "sha256": "8fc02f2bd4d92f46b24b8d82da0ee95c962fc80c14dd7dd469500e14de08d320"
+    },
+    {
+      "file": "dependencies/zod@4.6.6/v4/locales/zh-TW.js",
+      "upstreamFile": "node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/locales/zh-TW.js",
+      "sha256": "01d9b119e318d8b9f1a8fa720d06424457429425a61d0730984b750e6a5edf7d"
+    },
+    {
+      "file": "packages/attachment/attachment-local/package.json",
+      "upstreamFile": "packages/attachment/attachment-local/package.json",
+      "sha256": "4d5ff0f3799cff82c3ca1fc5805181f08bca45ccfac3402e32fa006b35304854"
+    },
+    {
+      "file": "packages/attachment/attachment-local/src/compression-limiter.ts",
+      "upstreamFile": "packages/attachment/attachment-local/src/compression-limiter.ts",
+      "sha256": "b25712ad14609b27f2e1c0d8118eafe7be0adb2180ce40739a02f1fd75722063"
+    },
+    {
+      "file": "packages/attachment/attachment-local/src/encoding.ts",
+      "upstreamFile": "packages/attachment/attachment-local/src/encoding.ts",
+      "sha256": "6e7bd19f87681b81cea1aa149275324f147d9eda7e84a9a4ef65c236fdd837cf"
+    },
+    {
+      "file": "packages/attachment/attachment-local/src/file-store.ts",
+      "upstreamFile": "packages/attachment/attachment-local/src/file-store.ts",
+      "sha256": "8348cba748a6f4a9cd05e5f682952efe21ce606ca3c1c6795895933402102497"
+    },
+    {
+      "file": "packages/attachment/attachment-local/src/image.ts",
+      "upstreamFile": "packages/attachment/attachment-local/src/image.ts",
+      "sha256": "ec48db7f7702bb06317c10c393c1fc6a8ec0927f87f63021f419f015dd69827f"
+    },
+    {
+      "file": "packages/attachment/attachment-local/src/index.ts",
+      "upstreamFile": "packages/attachment/attachment-local/src/index.ts",
+      "sha256": "9bc21a3d80f45cf888f2edcb2ba97de9cfa4fd5674fd105fd8c6b399f89942ac"
+    },
+    {
+      "file": "packages/attachment/attachment-local/src/normalization.ts",
+      "upstreamFile": "packages/attachment/attachment-local/src/normalization.ts",
+      "sha256": "3d1b849628f0c827497bac800af49272ac8c5b64be4c59d96bc9f0c23d76fffa"
+    },
+    {
+      "file": "packages/attachment/attachment-local/src/request-image.ts",
+      "upstreamFile": "packages/attachment/attachment-local/src/request-image.ts",
+      "sha256": "e593b894f9478797b4d08aca02e57b0748c44b0f3781bd26a2fb33f59f8288a0"
+    },
+    {
+      "file": "packages/attachment/attachment-local/src/sharp.ts",
+      "upstreamFile": "packages/attachment/attachment-local/src/sharp.ts",
+      "sha256": "6735e559022dccabc257c72af8e9d12b18bbd2c717503cbee84a125274e374de"
+    },
+    {
+      "file": "packages/attachment/attachment-local/src/store.ts",
+      "upstreamFile": "packages/attachment/attachment-local/src/store.ts",
+      "sha256": "665395f3f5b89c97a22863334d990b392bd9cde567437dd9fd38020a1ad83cdf"
+    },
+    {
+      "file": "packages/attachment/attachment/package.json",
+      "upstreamFile": "packages/attachment/attachment/package.json",
+      "sha256": "bfc9f4a11c3605b8805cd55b096d4fe07ebc81267c817062ab4b8dc0cf351cd8"
+    },
+    {
+      "file": "packages/attachment/attachment/src/admission.ts",
+      "upstreamFile": "packages/attachment/attachment/src/admission.ts",
+      "sha256": "34d6453071f95e639fed9c9c23f6b59418f9b523ec2fe554b304e5bf6c03341b"
+    },
+    {
+      "file": "packages/attachment/attachment/src/brand.ts",
+      "upstreamFile": "packages/attachment/attachment/src/brand.ts",
+      "sha256": "558fa7aca6f787a568ca27d6bb7c5eb4747d56c811c625d4cb78d4885630064f"
+    },
+    {
+      "file": "packages/attachment/attachment/src/error.ts",
+      "upstreamFile": "packages/attachment/attachment/src/error.ts",
+      "sha256": "6dc1f2a91151fc27b846c7649dbfab6d343c4bfe171eb994e1f27414ea85b7de"
+    },
+    {
+      "file": "packages/attachment/attachment/src/index.ts",
+      "upstreamFile": "packages/attachment/attachment/src/index.ts",
+      "sha256": "59cd1d0e18d4ef4f8458ae69df7b844c18eac2c2995617d745f8d4d24bf7ab8a"
+    },
+    {
+      "file": "packages/attachment/attachment/src/request-projection.ts",
+      "upstreamFile": "packages/attachment/attachment/src/request-projection.ts",
+      "sha256": "e7baa57c4481a66f6cc59c2085898903a6f5c745063265635a602532303ae56c"
+    },
+    {
+      "file": "packages/compaction/compaction-basic/package.json",
+      "upstreamFile": "packages/compaction/compaction-basic/package.json",
+      "sha256": "fc44867739ce891a1924a34df7cd3b33dbf223be20fadeda19ada7c768b4558b"
+    },
+    {
+      "file": "packages/compaction/compaction-basic/src/answered-route.ts",
+      "upstreamFile": "packages/compaction/compaction-basic/src/answered-route.ts",
+      "sha256": "1174025180ac7407120d03f62df639a7d8bf9dae673b045c5ac979d5326edf87"
+    },
+    {
+      "file": "packages/compaction/compaction-basic/src/config.ts",
+      "upstreamFile": "packages/compaction/compaction-basic/src/config.ts",
+      "sha256": "4972edc6447dcff87eab54c3a9c5984171238aa06aa0eb34ffde4bfac4ce1275"
+    },
+    {
+      "file": "packages/compaction/compaction-basic/src/index.ts",
+      "upstreamFile": "packages/compaction/compaction-basic/src/index.ts",
+      "sha256": "4885b50d9a9abb1247d60870427024556601300ae3428a384d050c7ce526acf9"
+    },
+    {
+      "file": "packages/compaction/compaction-basic/src/region.ts",
+      "upstreamFile": "packages/compaction/compaction-basic/src/region.ts",
+      "sha256": "bd81d81b57f6d5512e0c6cd03e8cffc16a994af76c23e52ce92f94e1e4f5db72"
+    },
+    {
+      "file": "packages/compaction/compaction-basic/src/summarizer.ts",
+      "upstreamFile": "packages/compaction/compaction-basic/src/summarizer.ts",
+      "sha256": "800178cf5f1867a6e954123b9170bae4a90ff200d728b63f2ea557ea593ad364"
+    },
+    {
+      "file": "packages/compaction/compaction-image-offload/package.json",
+      "upstreamFile": "packages/compaction/compaction-image-offload/package.json",
+      "sha256": "b4599dd468c6bd96d66f973a498d930e3d9e9d81cf5a27f7fcc611f171db1753"
+    },
+    {
+      "file": "packages/compaction/compaction-image-offload/src/image-offload.ts",
+      "upstreamFile": "packages/compaction/compaction-image-offload/src/image-offload.ts",
+      "sha256": "e41285733e5c748b67055c74441170b5a959b9032820e1c5e9cf27a583e31b6a"
+    },
+    {
+      "file": "packages/compaction/compaction-image-offload/src/index.ts",
+      "upstreamFile": "packages/compaction/compaction-image-offload/src/index.ts",
+      "sha256": "86afdc7d1843fed07423c9d535ea8a55cdb18fddfc6798d3a132f1a1e5d0dbcf"
+    },
+    {
+      "file": "packages/compaction/compaction-image-offload/src/project-message.ts",
+      "upstreamFile": "packages/compaction/compaction-image-offload/src/project-message.ts",
+      "sha256": "b7f65a1b6e6bcd854d60c76a40018c578439d7dfd33ce8ae9815ea5160a6cf5e"
+    },
+    {
+      "file": "packages/compaction/compaction-image-offload/src/projection.ts",
+      "upstreamFile": "packages/compaction/compaction-image-offload/src/projection.ts",
+      "sha256": "263a5c4fb9265998f34499e962f55bada24530e7837882cc621f35ceb98742c9"
+    },
+    {
+      "file": "packages/compaction/compaction-tool-result-pruner/package.json",
+      "upstreamFile": "packages/compaction/compaction-tool-result-pruner/package.json",
+      "sha256": "c41681b682cd89a4794427e2331ef6b6b3cd05340622f5b515448e3b7d255445"
+    },
+    {
+      "file": "packages/compaction/compaction-tool-result-pruner/src/config.ts",
+      "upstreamFile": "packages/compaction/compaction-tool-result-pruner/src/config.ts",
+      "sha256": "8538c8b2b3bd7b2b085a86119b694f7934e308a5c4b7f4406e963b190b6eaa98"
+    },
+    {
+      "file": "packages/compaction/compaction-tool-result-pruner/src/index.ts",
+      "upstreamFile": "packages/compaction/compaction-tool-result-pruner/src/index.ts",
+      "sha256": "2890f336ca42f9d8259794eebbc4a9423f69a7394c41796b9981216ed29ed536"
+    },
+    {
+      "file": "packages/compaction/compaction/package.json",
+      "upstreamFile": "packages/compaction/compaction/package.json",
+      "sha256": "cfad540fcc70c4f1e7b61563037b7ced4720d30b3fe83a551d250c472e35acf6"
+    },
+    {
+      "file": "packages/compaction/compaction/src/brand.ts",
+      "upstreamFile": "packages/compaction/compaction/src/brand.ts",
+      "sha256": "f27af81196216a6a50faf5e15da75cdb0935e47e2e78dc3d3fc7ce2dd6733a82"
+    },
+    {
+      "file": "packages/compaction/compaction/src/checkpoint.ts",
+      "upstreamFile": "packages/compaction/compaction/src/checkpoint.ts",
+      "sha256": "4d815a0df52b1d6f4b24d3cb53d98b9ca6a13fe42140b5ad225f024b9d249534"
+    },
+    {
+      "file": "packages/compaction/compaction/src/index.ts",
+      "upstreamFile": "packages/compaction/compaction/src/index.ts",
+      "sha256": "eef07d0e6cb57c42258e362400e3191e816a5e8d6f01456014cf421645993b0c"
+    },
+    {
+      "file": "packages/compaction/compaction/src/tool-pairing.ts",
+      "upstreamFile": "packages/compaction/compaction/src/tool-pairing.ts",
+      "sha256": "30916d32b421553a7753aa56f5e5890bdfa2bf41b0ce3c8f42bd529fd2da4b9a"
+    },
+    {
+      "file": "packages/core/scope/package.json",
+      "upstreamFile": "packages/core/scope/package.json",
+      "sha256": "d2146592ddb01076ead01f1d626ebd015537bbeba5033ba1039d5c8eceaca799"
+    },
+    {
+      "file": "packages/core/scope/src/index.ts",
+      "upstreamFile": "packages/core/scope/src/index.ts",
+      "sha256": "074b8f0c3fa2e240effd0a7e65c54be7c14debc1e53bb712334ce20d15affe4a"
+    },
+    {
+      "file": "packages/core/scope/src/store.ts",
+      "upstreamFile": "packages/core/scope/src/store.ts",
+      "sha256": "e2f6c98e271cbae483393ccd1e5212a255def165a8a591d308efbd827af67278"
+    },
+    {
+      "file": "packages/core/session-data/package.json",
+      "upstreamFile": "packages/core/session-data/package.json",
+      "sha256": "8eecc0a9d794e29c2459a73ed7d9402a74c76a9411c5eedd3850cad2ae5b0184"
+    },
+    {
+      "file": "packages/core/session-data/src/augment-session.ts",
+      "upstreamFile": "packages/core/session-data/src/augment-session.ts",
+      "sha256": "547e38abd1ac67fe755524b3d6c92f59fc8a23d39ef79b4b0b8415dbf6e481d9"
+    },
+    {
+      "file": "packages/core/session-data/src/augment.ts",
+      "upstreamFile": "packages/core/session-data/src/augment.ts",
+      "sha256": "e966aadf2a82c21de6f34eaca383c6aabbc2ddda53e2803401ff450989baaf22"
+    },
+    {
+      "file": "packages/core/session-data/src/data-array.ts",
+      "upstreamFile": "packages/core/session-data/src/data-array.ts",
+      "sha256": "2180279ba1a07699fd86d74547a32a549bc03021bd06eb8317e5c4ecd851d0f2"
+    },
+    {
+      "file": "packages/core/session-data/src/data.ts",
+      "upstreamFile": "packages/core/session-data/src/data.ts",
+      "sha256": "16bb08155f5af5d4a9733de9d63ced6dce3c77c91176bd3e0e161cdd24775d77"
+    },
+    {
+      "file": "packages/core/session-data/src/index.ts",
+      "upstreamFile": "packages/core/session-data/src/index.ts",
+      "sha256": "5ca05a4f460b345dc4d7f709b02fe710a2da88551d22192d7811292168f6c08c"
+    },
+    {
+      "file": "packages/core/session-store/package.json",
+      "upstreamFile": "packages/core/session-store/package.json",
+      "sha256": "0a34f30f5303b5cf7aa313c0546730f95e168de17e47ab4bac02b10dadf35f9e"
+    },
+    {
+      "file": "packages/core/session-store/src/index.ts",
+      "upstreamFile": "packages/core/session-store/src/index.ts",
+      "sha256": "d46a8d9e4dea39261d9c5d951300f9124deb2f961208967468c78588d36c3b4d"
+    },
+    {
+      "file": "packages/core/session-store/src/preparation.ts",
+      "upstreamFile": "packages/core/session-store/src/preparation.ts",
+      "sha256": "2ecbf734eeacc2388c23e929fa790308bde8862f0fb44833cb53d7cfd81781d3"
+    },
+    {
+      "file": "packages/core/session-store/src/request-header.ts",
+      "upstreamFile": "packages/core/session-store/src/request-header.ts",
+      "sha256": "8f0bbab7ac2a702235cf43378913db42d4e22636d29549644987b39b41a2ccf0"
+    },
+    {
+      "file": "packages/core/session-store/src/surface.ts",
+      "upstreamFile": "packages/core/session-store/src/surface.ts",
+      "sha256": "bbd5ad9bb1f37c8a2874b8376332d7cb47ce58af33af99fceb76633964da566c"
+    },
+    {
+      "file": "packages/core/session-store/src/tool-history.ts",
+      "upstreamFile": "packages/core/session-store/src/tool-history.ts",
+      "sha256": "d16585e57a7328e72869b643616119a1170c7388d9c0cff8e708bac46422783d"
+    },
+    {
+      "file": "packages/core/session-store/src/validation.ts",
+      "upstreamFile": "packages/core/session-store/src/validation.ts",
+      "sha256": "112e750beadde2a6dd1b313746ff58c5d63d3dd55c7ca81938268d0b6c1405f4"
+    },
+    {
+      "file": "packages/core/session/package.json",
+      "upstreamFile": "packages/core/session/package.json",
+      "sha256": "22875c84eeecb5cb6b14cd058d10f19dc6eb8f1d4160efa4c71384d6e02fcad0"
+    },
+    {
+      "file": "packages/core/session/src/fork-error.ts",
+      "upstreamFile": "packages/core/session/src/fork-error.ts",
+      "sha256": "e44e0f95575c0d4396aadab52b4d1d31f7afeacaf9beb2e9b01f485799ddf7d9"
+    },
+    {
+      "file": "packages/core/session/src/fork.ts",
+      "upstreamFile": "packages/core/session/src/fork.ts",
+      "sha256": "de80ecbf0e6a7961c096a2d7f0304bc6f6c83f897268304e28352357da06bfb0"
+    },
+    {
+      "file": "packages/core/session/src/index.ts",
+      "upstreamFile": "packages/core/session/src/index.ts",
+      "sha256": "761bd45db5acfd1d7d42c1196b3bd68ff004299b67487fb3aa2d6e9108927cff"
+    },
+    {
+      "file": "packages/core/session/src/known-event-types.ts",
+      "upstreamFile": "packages/core/session/src/known-event-types.ts",
+      "sha256": "77e0ee7d68976a68ab1d8cd6466e2121a6211fa04cf905635b6fce94415a845a"
+    },
+    {
+      "file": "packages/core/session/src/repair.ts",
+      "upstreamFile": "packages/core/session/src/repair.ts",
+      "sha256": "c2835c920aba203c709e44686e55f43bb4d357ea59cfef3561c371b8ff115540"
+    },
+    {
+      "file": "packages/core/session/src/seq-ranges.ts",
+      "upstreamFile": "packages/core/session/src/seq-ranges.ts",
+      "sha256": "9f746691995926cb17d3dd19da04871f2355be40c798ed5a8256659e6bf14559"
+    },
+    {
+      "file": "packages/core/session/src/surface.ts",
+      "upstreamFile": "packages/core/session/src/surface.ts",
+      "sha256": "da015be3a6c4fe22eebe0bfb39e0a6fd19b8564f86aa2d3150e1d1947ea10a48"
+    },
+    {
+      "file": "packages/core/session/src/types.ts",
+      "upstreamFile": "packages/core/session/src/types.ts",
+      "sha256": "d7750b325ddd5342a0353c335822d4e9b96de6743d07ce9ee07b81aa63431ebb"
+    },
+    {
+      "file": "packages/core/session/src/validation.ts",
+      "upstreamFile": "packages/core/session/src/validation.ts",
+      "sha256": "cada1aded0c82091fe5bbcf1a7f3ad9f53c15dcd2317619cd4d0f6274f05a1c2"
+    },
+    {
+      "file": "packages/llm/llm/package.json",
+      "upstreamFile": "packages/llm/llm/package.json",
+      "sha256": "ec22ae60708b94da16c744cb66125dbbb0e760f2fe9ef2efaf49e87bb4ab2127"
+    },
+    {
+      "file": "packages/llm/llm/src/adapter-failure.ts",
+      "upstreamFile": "packages/llm/llm/src/adapter-failure.ts",
+      "sha256": "94de380c3db5f83a3d47f2692533d2a18a61b4e4be9ec91c047d9e9e89eaccf8"
+    },
+    {
+      "file": "packages/llm/llm/src/assembler.ts",
+      "upstreamFile": "packages/llm/llm/src/assembler.ts",
+      "sha256": "669ccb9e8aec1e704dcdea62d0940e4086f1fbb5b51b4a27eeddc86236ae7dff"
+    },
+    {
+      "file": "packages/llm/llm/src/assistant-stream.ts",
+      "upstreamFile": "packages/llm/llm/src/assistant-stream.ts",
+      "sha256": "1aab3423320f205d7f4f3c26888a50e1f04102962513d51ee4c74874eb02cc18"
+    },
+    {
+      "file": "packages/llm/llm/src/attribution.ts",
+      "upstreamFile": "packages/llm/llm/src/attribution.ts",
+      "sha256": "52af791077c32506841d6b936bf82e6af58f9f3269f383405811ae51bb2b6ad0"
+    },
+    {
+      "file": "packages/llm/llm/src/brand.ts",
+      "upstreamFile": "packages/llm/llm/src/brand.ts",
+      "sha256": "efcd5273d7407430f4eee25181f59ff5daa1694e391e9f05b1236a6b22577742"
+    },
+    {
+      "file": "packages/llm/llm/src/call-config.ts",
+      "upstreamFile": "packages/llm/llm/src/call-config.ts",
+      "sha256": "e66bfa0b2f5c2b9ff4e4f0716472387a42a220abcd5f16c0aba3d7ce72f06e80"
+    },
+    {
+      "file": "packages/llm/llm/src/content.ts",
+      "upstreamFile": "packages/llm/llm/src/content.ts",
+      "sha256": "1cb360b455149591299c8e41c2894a1525f5e54b8294b162c174f5231a5deeab"
+    },
+    {
+      "file": "packages/llm/llm/src/error.ts",
+      "upstreamFile": "packages/llm/llm/src/error.ts",
+      "sha256": "10c9b3ba93cccd8c60dc647125ec05b9dde339d3ff91ed2188b679f05b706b49"
+    },
+    {
+      "file": "packages/llm/llm/src/index.ts",
+      "upstreamFile": "packages/llm/llm/src/index.ts",
+      "sha256": "d0392ffa974b6c75fa68c6a37353046665912c6b92291c2dee4e768193d17d71"
+    },
+    {
+      "file": "packages/llm/llm/src/message.ts",
+      "upstreamFile": "packages/llm/llm/src/message.ts",
+      "sha256": "0181f055c506dd76a86469a8a6c8f606ed13618f79138368e57bd7bce01d7859"
+    },
+    {
+      "file": "packages/llm/llm/src/request-images.ts",
+      "upstreamFile": "packages/llm/llm/src/request-images.ts",
+      "sha256": "7c03a2c42b20ff05939a1a6f9034d9b79d590e2eba72bd61581cd4df9824442b"
+    },
+    {
+      "file": "packages/llm/llm/src/retry-policy.ts",
+      "upstreamFile": "packages/llm/llm/src/retry-policy.ts",
+      "sha256": "1ca36abe82f9ad88bf0ea5263b8582876eacbf195d320afa44f6be9f6a9d9441"
+    },
+    {
+      "file": "packages/llm/token-meter/package.json",
+      "upstreamFile": "packages/llm/token-meter/package.json",
+      "sha256": "f6be02162e1001beaa43f48c953ec5e1d94a3de214b3fb44b40ef30c397cc34e"
+    },
+    {
+      "file": "packages/llm/token-meter/src/breakdown-projection.ts",
+      "upstreamFile": "packages/llm/token-meter/src/breakdown-projection.ts",
+      "sha256": "135d24c5d7d0a59c682965930650d56238c7230bbb04517de14daf9bf260b04a"
+    },
+    {
+      "file": "packages/llm/token-meter/src/estimate.ts",
+      "upstreamFile": "packages/llm/token-meter/src/estimate.ts",
+      "sha256": "5bba60d08cd8b3ef9945f18d7ef6c62b1e96d768d1f33184fc7da9bd88134d3e"
+    },
+    {
+      "file": "packages/llm/token-meter/src/index.ts",
+      "upstreamFile": "packages/llm/token-meter/src/index.ts",
+      "sha256": "5b682abdc8f3d2f2499766b7176ed1226456987a9ec907321501b765b064fdac"
+    },
+    {
+      "file": "packages/llm/token-meter/src/measurement-projection.ts",
+      "upstreamFile": "packages/llm/token-meter/src/measurement-projection.ts",
+      "sha256": "1fdab69a473d7673593e87b95cb062fb53c91ac11c0524038d9b739862079468"
+    },
+    {
+      "file": "packages/llm/token-meter/src/route-pricing.ts",
+      "upstreamFile": "packages/llm/token-meter/src/route-pricing.ts",
+      "sha256": "4201c430b66e12fd40dcf264034bbc517cb73867f4b31a68b90c8a3ff3210840"
+    },
+    {
+      "file": "packages/llm/token-meter/src/surface-fold.ts",
+      "upstreamFile": "packages/llm/token-meter/src/surface-fold.ts",
+      "sha256": "686f597a7fdc9d45394c68eb8ef4f472094978d2483b597ee2a1def210dfb878"
+    },
+    {
+      "file": "packages/llm/token-meter/src/surface-projection.ts",
+      "upstreamFile": "packages/llm/token-meter/src/surface-projection.ts",
+      "sha256": "c8e21bd071831992ab3d8790f2647a24ca6fbafae4e05580b2ed9a0e97a02ec4"
+    },
+    {
+      "file": "packages/llm/token-meter/src/usage-projection.ts",
+      "upstreamFile": "packages/llm/token-meter/src/usage-projection.ts",
+      "sha256": "9cddaced1ce9efab8ace727e7d6b7de74b59c2efb4daaec14db0e79ad738437e"
+    },
+    {
+      "file": "packages/session/session-projection/package.json",
+      "upstreamFile": "packages/session/session-projection/package.json",
+      "sha256": "4d05202ca9a45e339fd773b590f8791ece1d69ecc6ba56a2e33352c011b7c980"
+    },
+    {
+      "file": "packages/session/session-projection/src/index.ts",
+      "upstreamFile": "packages/session/session-projection/src/index.ts",
+      "sha256": "bcbbed3b8769eaca397e418a1cdf1f413170d864e80ee8484e81aae4f274f1ac"
+    },
+    {
+      "file": "packages/typert/protocol/package.json",
+      "upstreamFile": "packages/typert/protocol/package.json",
+      "sha256": "756cc7d7f71c1302ce625e1576eaed81c4db12ac8885e9c9702d60debe61f028"
+    },
+    {
+      "file": "packages/typert/protocol/src/index.ts",
+      "upstreamFile": "packages/typert/protocol/src/index.ts",
+      "sha256": "bfedc58927579edea8811313ae6c0174370ad354d8aef8c8591008cc292b3ffa"
+    },
+    {
+      "file": "packages/typert/protocol/src/json-value.ts",
+      "upstreamFile": "packages/typert/protocol/src/json-value.ts",
+      "sha256": "dcdc4fba57f23d6f82ff8105b992b320bdcb3a20777e2097f56fe8ebdea23836"
+    },
+    {
+      "file": "packages/typert/protocol/src/owned-value.ts",
+      "upstreamFile": "packages/typert/protocol/src/owned-value.ts",
+      "sha256": "096c583e2093cd814d0cef5bc3f8161f6aabfe8cfe97eff78c3a340c0c95a44d"
+    },
+    {
+      "file": "packages/typert/protocol/src/principal.ts",
+      "upstreamFile": "packages/typert/protocol/src/principal.ts",
+      "sha256": "3af661e55a7f3f3ad11fac0d35abe4fba5529fc7054ec923dbd05dc56326c1e9"
+    },
+    {
+      "file": "packages/typert/protocol/src/remote-error.ts",
+      "upstreamFile": "packages/typert/protocol/src/remote-error.ts",
+      "sha256": "268522872d3687137a024061faa396669e0a379e8412446b0ed1fe7d7b3cc88b"
+    },
+    {
+      "file": "packages/typert/protocol/src/remote-info.ts",
+      "upstreamFile": "packages/typert/protocol/src/remote-info.ts",
+      "sha256": "e89fc959e61271aa57366b8c64a56278099e58e7d82936a2fc305398e507f79d"
+    },
+    {
+      "file": "packages/util/brand/package.json",
+      "upstreamFile": "packages/util/brand/package.json",
+      "sha256": "48a59d0d00e991a5ad07e97061071a4c95180493c8eb01fb9f2bad69bdccd311"
+    },
+    {
+      "file": "packages/util/brand/src/index.ts",
+      "upstreamFile": "packages/util/brand/src/index.ts",
+      "sha256": "f9d6da858d7308117227dcc2306ce7246b7309b2ae22d413d289cbae51e83e98"
+    },
+    {
+      "file": "packages/util/crypto/package.json",
+      "upstreamFile": "packages/util/crypto/package.json",
+      "sha256": "1c460ed31c7389e2d4fc0d8e22b1f59050626bc5a3040a8943e4557fda7ebb57"
+    },
+    {
+      "file": "packages/util/crypto/src/index.ts",
+      "upstreamFile": "packages/util/crypto/src/index.ts",
+      "sha256": "9812043cc6750b0430aaab78f60ceabe8fdb6f19d46f87b073114a88c15cd5ec"
+    },
+    {
+      "file": "packages/util/error/package.json",
+      "upstreamFile": "packages/util/error/package.json",
+      "sha256": "c29a957b282973a81a1c2913254ae4d8e033c82206c7a94a36231c805c5a6491"
+    },
+    {
+      "file": "packages/util/error/src/index.ts",
+      "upstreamFile": "packages/util/error/src/index.ts",
+      "sha256": "958957828fa5858837c4ac665abe2e69616e4e3d01f9def9410ecec2ed01a077"
+    },
+    {
+      "file": "packages/util/home-paths/package.json",
+      "upstreamFile": "packages/util/home-paths/package.json",
+      "sha256": "e4d09c0e7e8cb1f4ff090865c73a70ea87bb8f6293f9d9c8eb58d04895a11b9c"
+    },
+    {
+      "file": "packages/util/home-paths/src/index.ts",
+      "upstreamFile": "packages/util/home-paths/src/index.ts",
+      "sha256": "e33b9ea3db5a04bd6e2f440ff85506389a01ac583c1d48c3e066022f37bcf70a"
+    },
+    {
+      "file": "packages/util/lazy-require/package.json",
+      "upstreamFile": "packages/util/lazy-require/package.json",
+      "sha256": "63ba2fbea6d6932a0860e29f3fca1ca6b2b3d8c3d8adea033b5f74bb57c87463"
+    },
+    {
+      "file": "packages/util/lazy-require/src/index.ts",
+      "upstreamFile": "packages/util/lazy-require/src/index.ts",
+      "sha256": "3453ea694b03c110b366c4d6c18ff6f2d32004ded38cd43ceb89c3ed7aa11fdf"
+    },
+    {
+      "file": "packages/util/timeout/package.json",
+      "upstreamFile": "packages/util/timeout/package.json",
+      "sha256": "9fa069e7eb51dee5780c0fad0c7b3a99dc1869a06b244f08a4018389bc797775"
+    },
+    {
+      "file": "packages/util/timeout/src/index.ts",
+      "upstreamFile": "packages/util/timeout/src/index.ts",
+      "sha256": "cadc1aea5b85854f59ca68cee8b7d08c4ebdd378d1c8e081e0031423c262e6b1"
+    },
+    {
+      "file": "packages/util/values/package.json",
+      "upstreamFile": "packages/util/values/package.json",
+      "sha256": "d43c3aafa1d7aa222a91bda38683ce9309b5f1905d9fe2731eb22a4953ae5501"
+    },
+    {
+      "file": "packages/util/values/src/index.ts",
+      "upstreamFile": "packages/util/values/src/index.ts",
+      "sha256": "334dc0f2d360bcce12b507a923b4db6f06dbe7fd497425f060cf78587d73d62c"
+    },
+    {
+      "file": "packages/util/values/src/partial-json.ts",
+      "upstreamFile": "packages/util/values/src/partial-json.ts",
+      "sha256": "d06228f26e0c670dc18615082b5be283f72a1562220c977c3c5d54edc0b5971e"
+    },
+    {
+      "file": "vendor/cordis/package.json",
+      "upstreamFile": "vendor/cordis/package.json",
+      "sha256": "e5f2f3355206494aef9721122be5ee9a37110f9d233c2f7f672b0c11e4f282a4"
+    },
+    {
+      "file": "vendor/cordis/src/context.ts",
+      "upstreamFile": "vendor/cordis/src/context.ts",
+      "sha256": "bafba86b1ee343789a430f675b7834741fefa4cc6ba2c7067e2bda5fe45049fe"
+    },
+    {
+      "file": "vendor/cordis/src/events.ts",
+      "upstreamFile": "vendor/cordis/src/events.ts",
+      "sha256": "4d1aac2d87c2d02cad14e288ad95a7f8c8988a838b5b21848cb8af4bc5b10aae"
+    },
+    {
+      "file": "vendor/cordis/src/fiber.ts",
+      "upstreamFile": "vendor/cordis/src/fiber.ts",
+      "sha256": "927bb4933683120ba99c62e8801d2f9da6acf812fbbeac7608d777a664824540"
+    },
+    {
+      "file": "vendor/cordis/src/index.ts",
+      "upstreamFile": "vendor/cordis/src/index.ts",
+      "sha256": "071fb226e9a21556625e4391b28e6641b9b34b1cd402155246e0437993d8b740"
+    },
+    {
+      "file": "vendor/cordis/src/logger.ts",
+      "upstreamFile": "vendor/cordis/src/logger.ts",
+      "sha256": "c380b67eadaf97506c92ca37b92706897da280c912ce14d01a68d53b9d7e3141"
+    },
+    {
+      "file": "vendor/cordis/src/reflect.ts",
+      "upstreamFile": "vendor/cordis/src/reflect.ts",
+      "sha256": "c9480a5b5b6f173d55704e8ffe8884dc9965df049cffc5f61f4dbf56b7fd3845"
+    },
+    {
+      "file": "vendor/cordis/src/registry.ts",
+      "upstreamFile": "vendor/cordis/src/registry.ts",
+      "sha256": "ae425a8ebe6768d5334958628591d8956d3c92d36eb6ca59b4aafde020a44163"
+    },
+    {
+      "file": "vendor/cordis/src/service.ts",
+      "upstreamFile": "vendor/cordis/src/service.ts",
+      "sha256": "219ffc1d78d00006552e245c46c0fdb5bba9b9c560c6c222b9c6dced131519bf"
+    },
+    {
+      "file": "vendor/cordis/src/utils.ts",
+      "upstreamFile": "vendor/cordis/src/utils.ts",
+      "sha256": "65d3b72f52344a6e5df182c59558ff60a5dc27fc0c58f05b1056d764a763e096"
+    },
+    {
+      "file": "vendor/cosmokit/package.json",
+      "upstreamFile": "vendor/cosmokit/package.json",
+      "sha256": "f40f385578233a2ffc868f1e1146379d5a478fca14219144c9620252fc25099b"
+    },
+    {
+      "file": "vendor/cosmokit/src/array.ts",
+      "upstreamFile": "vendor/cosmokit/src/array.ts",
+      "sha256": "cf4de899ecffd66a90d8cef6f4c7d127d31f77f776d8e173d41c30d2d7632cf7"
+    },
+    {
+      "file": "vendor/cosmokit/src/index.ts",
+      "upstreamFile": "vendor/cosmokit/src/index.ts",
+      "sha256": "1087da74b9c461984e547d524ee766eebcf329a78e4720bff5b60a004ccf6e8c"
+    },
+    {
+      "file": "vendor/cosmokit/src/misc.ts",
+      "upstreamFile": "vendor/cosmokit/src/misc.ts",
+      "sha256": "117617943074ea57c15f216905dacd2f6d1c4c2ff16586f97a7a7a87dbf2141f"
+    },
+    {
+      "file": "vendor/cosmokit/src/string.ts",
+      "upstreamFile": "vendor/cosmokit/src/string.ts",
+      "sha256": "5564272b3e15e49235cbe3a8b453f27306baf282d23a893982841670f65d3c04"
+    },
+    {
+      "file": "vendor/cosmokit/src/time.ts",
+      "upstreamFile": "vendor/cosmokit/src/time.ts",
+      "sha256": "49957c4608465a1fbd738186a92c47fffcd1fc4ba59dbf89524f8a773fe16fe2"
+    },
+    {
+      "file": "vendor/cosmokit/src/types.ts",
+      "upstreamFile": "vendor/cosmokit/src/types.ts",
+      "sha256": "cc49c12e4a637f7b0754ff78a8299e9c42fa40ee8c678550af0c538a80146a92"
+    },
+    {
+      "file": "vendor/cosmokit/src/volatile.ts",
+      "upstreamFile": "vendor/cosmokit/src/volatile.ts",
+      "sha256": "937433215595f89da249ec7cabb89e331ff4135a40c6686a95666d2095315e55"
+    },
+    {
+      "file": "vendor/schemastery/package.json",
+      "upstreamFile": "vendor/schemastery/package.json",
+      "sha256": "7fc9a4db9bad03e26e8134ff71b3864e2a2b16143f0374147bf4ff23225571ba"
+    },
+    {
+      "file": "vendor/schemastery/src/index.ts",
+      "upstreamFile": "vendor/schemastery/src/index.ts",
+      "sha256": "a6647b515659cf439b701fa9f9574c9c310ce3872d26a13a81e9fa4d02ba10ad"
+    }
+  ],
+  "resolutions": [
+    {
+      "importer": "<entry>",
+      "specifier": "@deepseek-ai/cordis",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/index.ts"
+    },
+    {
+      "importer": "<entry>",
+      "specifier": "@deepseek-ai/dsh-attachment-local",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment-local/src/index.ts"
+    },
+    {
+      "importer": "<entry>",
+      "specifier": "@deepseek-ai/dsh-attachment",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment/src/index.ts"
+    },
+    {
+      "importer": "<entry>",
+      "specifier": "@deepseek-ai/dsh-compaction-basic",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction-basic/src/index.ts"
+    },
+    {
+      "importer": "<entry>",
+      "specifier": "@deepseek-ai/dsh-compaction-basic/src/config.ts",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction-basic/src/config.ts"
+    },
+    {
+      "importer": "<entry>",
+      "specifier": "@deepseek-ai/dsh-compaction-basic/src/region.ts",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction-basic/src/region.ts"
+    },
+    {
+      "importer": "<entry>",
+      "specifier": "@deepseek-ai/dsh-compaction-image-offload",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction-image-offload/src/index.ts"
+    },
+    {
+      "importer": "<entry>",
+      "specifier": "@deepseek-ai/dsh-compaction-image-offload/projection",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction-image-offload/src/projection.ts"
+    },
+    {
+      "importer": "<entry>",
+      "specifier": "@deepseek-ai/dsh-compaction-tool-result-pruner",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction-tool-result-pruner/src/index.ts"
+    },
+    {
+      "importer": "<entry>",
+      "specifier": "@deepseek-ai/dsh-compaction",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction/src/index.ts"
+    },
+    {
+      "importer": "<entry>",
+      "specifier": "@deepseek-ai/dsh-llm",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/index.ts"
+    },
+    {
+      "importer": "<entry>",
+      "specifier": "@deepseek-ai/dsh-session-data",
+      "kind": "import-statement",
+      "target": "packages/core/session-data/src/index.ts"
+    },
+    {
+      "importer": "<entry>",
+      "specifier": "@deepseek-ai/dsh-session-projection",
+      "kind": "import-statement",
+      "target": "packages/session/session-projection/src/index.ts"
+    },
+    {
+      "importer": "<entry>",
+      "specifier": "@deepseek-ai/dsh-session-store",
+      "kind": "import-statement",
+      "target": "packages/core/session-store/src/index.ts"
+    },
+    {
+      "importer": "<entry>",
+      "specifier": "@deepseek-ai/dsh-session",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/index.ts"
+    },
+    {
+      "importer": "<entry>",
+      "specifier": "@deepseek-ai/dsh-session/types",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/types.ts"
+    },
+    {
+      "importer": "<entry>",
+      "specifier": "@deepseek-ai/dsh-token-meter",
+      "kind": "import-statement",
+      "target": "packages/llm/token-meter/src/index.ts"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/index.js",
+      "specifier": "./v4/classic/external.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/external.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/checks.js",
+      "specifier": "../core/index.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/index.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/coerce.js",
+      "specifier": "../core/index.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/index.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/coerce.js",
+      "specifier": "./schemas.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/schemas.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/compat.js",
+      "specifier": "../core/index.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/index.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/deep-partial.js",
+      "specifier": "../core/visit.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/visit.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/deep-partial.js",
+      "specifier": "./schemas.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/schemas.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/errors.js",
+      "specifier": "../core/index.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/index.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/errors.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/external.js",
+      "specifier": "../core/index.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/index.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/external.js",
+      "specifier": "../core/json-schema-processors.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/json-schema-processors.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/external.js",
+      "specifier": "../locales/index.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/index.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/external.js",
+      "specifier": "./checks.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/checks.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/external.js",
+      "specifier": "./coerce.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/coerce.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/external.js",
+      "specifier": "./compat.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/compat.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/external.js",
+      "specifier": "./deep-partial.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/deep-partial.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/external.js",
+      "specifier": "./errors.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/errors.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/external.js",
+      "specifier": "./from-json-schema.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/from-json-schema.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/external.js",
+      "specifier": "./in-out.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/in-out.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/external.js",
+      "specifier": "./iso.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/iso.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/external.js",
+      "specifier": "./parse.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/parse.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/external.js",
+      "specifier": "./schemas.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/schemas.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/from-json-schema.js",
+      "specifier": "../core/registries.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/registries.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/from-json-schema.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/from-json-schema.js",
+      "specifier": "./checks.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/checks.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/from-json-schema.js",
+      "specifier": "./iso.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/iso.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/from-json-schema.js",
+      "specifier": "./schemas.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/schemas.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/in-out.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/in-out.js",
+      "specifier": "../core/visit.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/visit.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/in-out.js",
+      "specifier": "./schemas.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/schemas.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/iso.js",
+      "specifier": "../core/index.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/index.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/iso.js",
+      "specifier": "./schemas.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/schemas.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/parse.js",
+      "specifier": "../core/index.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/index.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/parse.js",
+      "specifier": "./errors.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/errors.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/schemas.js",
+      "specifier": "../core/index.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/index.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/schemas.js",
+      "specifier": "../core/json-schema-processors.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/json-schema-processors.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/schemas.js",
+      "specifier": "../core/regexes.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/regexes.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/schemas.js",
+      "specifier": "../core/to-json-schema.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/to-json-schema.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/schemas.js",
+      "specifier": "../locales/en.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/en.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/schemas.js",
+      "specifier": "./checks.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/checks.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/classic/schemas.js",
+      "specifier": "./parse.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/classic/parse.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/api.js",
+      "specifier": "./checks.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/checks.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/api.js",
+      "specifier": "./registries.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/registries.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/api.js",
+      "specifier": "./schemas.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/schemas.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/api.js",
+      "specifier": "./util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/checks.js",
+      "specifier": "./core.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/core.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/checks.js",
+      "specifier": "./regexes.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/regexes.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/checks.js",
+      "specifier": "./util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/compile.js",
+      "specifier": "./core.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/core.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/compile.js",
+      "specifier": "./doc.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/doc.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/compile.js",
+      "specifier": "./memoizer.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/memoizer.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/compile.js",
+      "specifier": "./regexes.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/regexes.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/compile.js",
+      "specifier": "./schemas.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/schemas.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/compile.js",
+      "specifier": "./util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/core.js",
+      "specifier": "./util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/errors.js",
+      "specifier": "./core.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/core.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/errors.js",
+      "specifier": "./util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/index.js",
+      "specifier": "../locales/index.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/index.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/index.js",
+      "specifier": "./api.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/api.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/index.js",
+      "specifier": "./checks.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/checks.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/index.js",
+      "specifier": "./compile.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/compile.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/index.js",
+      "specifier": "./core.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/core.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/index.js",
+      "specifier": "./doc.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/doc.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/index.js",
+      "specifier": "./errors.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/errors.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/index.js",
+      "specifier": "./json-schema-generator.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/json-schema-generator.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/index.js",
+      "specifier": "./json-schema-processors.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/json-schema-processors.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/index.js",
+      "specifier": "./json-schema.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/json-schema.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/index.js",
+      "specifier": "./memoizer.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/memoizer.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/index.js",
+      "specifier": "./parse.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/parse.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/index.js",
+      "specifier": "./regexes.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/regexes.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/index.js",
+      "specifier": "./registries.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/registries.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/index.js",
+      "specifier": "./schemas.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/schemas.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/index.js",
+      "specifier": "./to-json-schema.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/to-json-schema.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/index.js",
+      "specifier": "./util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/index.js",
+      "specifier": "./versions.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/versions.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/json-schema-generator.js",
+      "specifier": "./json-schema-processors.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/json-schema-processors.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/json-schema-generator.js",
+      "specifier": "./to-json-schema.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/to-json-schema.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/json-schema-processors.js",
+      "specifier": "./regexes.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/regexes.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/json-schema-processors.js",
+      "specifier": "./schemas.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/schemas.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/json-schema-processors.js",
+      "specifier": "./to-json-schema.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/to-json-schema.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/json-schema-processors.js",
+      "specifier": "./util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/memoizer.js",
+      "specifier": "./util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/parse.js",
+      "specifier": "./core.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/core.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/parse.js",
+      "specifier": "./errors.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/errors.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/parse.js",
+      "specifier": "./util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/regexes.js",
+      "specifier": "./util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/schemas.js",
+      "specifier": "./checks.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/checks.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/schemas.js",
+      "specifier": "./core.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/core.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/schemas.js",
+      "specifier": "./doc.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/doc.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/schemas.js",
+      "specifier": "./parse.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/parse.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/schemas.js",
+      "specifier": "./regexes.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/regexes.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/schemas.js",
+      "specifier": "./util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/schemas.js",
+      "specifier": "./versions.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/versions.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/to-json-schema.js",
+      "specifier": "./registries.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/registries.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/to-json-schema.js",
+      "specifier": "./util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/util.js",
+      "specifier": "./core.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/core.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/visit.js",
+      "specifier": "./schemas.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/schemas.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/core/visit.js",
+      "specifier": "./util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/ar.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/az.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/be.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/bg.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/bn.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/ca.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/ckb.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/cs.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/da.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/de.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/el.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/en.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/eo.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/es.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/fa.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/fi.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/fr-CA.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/fr.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/gu.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/he.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/hi.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/hr.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/hu.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/hy.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/id.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./ar.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/ar.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./az.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/az.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./be.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/be.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./bg.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/bg.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./bn.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/bn.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./ca.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/ca.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./ckb.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/ckb.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./cs.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/cs.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./da.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/da.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./de.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/de.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./el.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/el.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./en.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/en.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./eo.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/eo.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./es.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/es.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./fa.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/fa.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./fi.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/fi.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./fr-CA.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/fr-CA.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./fr.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/fr.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./gu.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/gu.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./he.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/he.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./hi.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/hi.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./hr.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/hr.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./hu.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/hu.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./hy.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/hy.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./id.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/id.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./is.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/is.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./it.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/it.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./ja.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/ja.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./ka.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/ka.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./kh.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/kh.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./km.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/km.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./kn.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/kn.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./ko.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/ko.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./lt.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/lt.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./mk.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/mk.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./ms.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/ms.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./ne.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/ne.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./nl.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/nl.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./nn.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/nn.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./no.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/no.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./ota.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/ota.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./pl.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/pl.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./ps.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/ps.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./pt-BR.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/pt-BR.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./pt.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/pt.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./ro.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/ro.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./ru.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/ru.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./sk.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/sk.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./sl.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/sl.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./sv.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/sv.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./ta.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/ta.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./tg.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/tg.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./th.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/th.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./tk.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/tk.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./tr.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/tr.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./ua.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/ua.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./uk.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/uk.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./ur.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/ur.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./uz.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/uz.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./vi.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/vi.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./yo.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/yo.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./zh-CN.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/zh-CN.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/index.js",
+      "specifier": "./zh-TW.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/zh-TW.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/is.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/it.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/ja.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/ka.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/kh.js",
+      "specifier": "./km.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/km.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/km.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/kn.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/ko.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/lt.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/mk.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/ms.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/ne.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/nl.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/nn.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/no.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/ota.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/pl.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/ps.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/pt-BR.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/pt.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/ro.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/ru.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/sk.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/sl.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/sv.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/ta.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/tg.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/th.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/tk.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/tr.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/ua.js",
+      "specifier": "./uk.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/locales/uk.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/uk.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/ur.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/uz.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/vi.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/yo.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/zh-CN.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "dependencies/zod@4.6.6/v4/locales/zh-TW.js",
+      "specifier": "../core/util.js",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/v4/core/util.js"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/file-store.ts",
+      "specifier": "./store.ts",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment-local/src/store.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/file-store.ts",
+      "specifier": "@deepseek-ai/dsh-attachment",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment/src/index.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/file-store.ts",
+      "specifier": "@deepseek-ai/dsh-brand",
+      "kind": "import-statement",
+      "target": "packages/util/brand/src/index.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/file-store.ts",
+      "specifier": "node:crypto",
+      "kind": "import-statement",
+      "external": true,
+      "target": "node:crypto"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/file-store.ts",
+      "specifier": "node:fs",
+      "kind": "import-statement",
+      "external": true,
+      "target": "node:fs"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/file-store.ts",
+      "specifier": "node:path",
+      "kind": "import-statement",
+      "external": true,
+      "target": "node:path"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/image.ts",
+      "specifier": "./sharp.ts",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment-local/src/sharp.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/image.ts",
+      "specifier": "@deepseek-ai/dsh-attachment",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment/src/index.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/index.ts",
+      "specifier": "./compression-limiter.ts",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment-local/src/compression-limiter.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/index.ts",
+      "specifier": "./file-store.ts",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment-local/src/file-store.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/index.ts",
+      "specifier": "./normalization.ts",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment-local/src/normalization.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/index.ts",
+      "specifier": "./request-image.ts",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment-local/src/request-image.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/index.ts",
+      "specifier": "./store.ts",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment-local/src/store.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/index.ts",
+      "specifier": "@deepseek-ai/dsh-attachment",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment/src/index.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/index.ts",
+      "specifier": "@deepseek-ai/dsh-home-paths",
+      "kind": "import-statement",
+      "target": "packages/util/home-paths/src/index.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/index.ts",
+      "specifier": "@deepseek-ai/schemastery",
+      "kind": "import-statement",
+      "target": "vendor/schemastery/src/index.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/index.ts",
+      "specifier": "node:path",
+      "kind": "import-statement",
+      "external": true,
+      "target": "node:path"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/normalization.ts",
+      "specifier": "./encoding.ts",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment-local/src/encoding.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/normalization.ts",
+      "specifier": "./image.ts",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment-local/src/image.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/normalization.ts",
+      "specifier": "./sharp.ts",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment-local/src/sharp.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/normalization.ts",
+      "specifier": "@deepseek-ai/dsh-attachment",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment/src/index.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/request-image.ts",
+      "specifier": "./encoding.ts",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment-local/src/encoding.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/request-image.ts",
+      "specifier": "./image.ts",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment-local/src/image.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/request-image.ts",
+      "specifier": "./sharp.ts",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment-local/src/sharp.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/request-image.ts",
+      "specifier": "@deepseek-ai/dsh-attachment",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment/src/index.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/request-image.ts",
+      "specifier": "@deepseek-ai/dsh-brand",
+      "kind": "import-statement",
+      "target": "packages/util/brand/src/index.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/request-image.ts",
+      "specifier": "node:crypto",
+      "kind": "import-statement",
+      "external": true,
+      "target": "node:crypto"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/request-image.ts",
+      "specifier": "node:fs/promises",
+      "kind": "import-statement",
+      "external": true,
+      "target": "node:fs/promises"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/request-image.ts",
+      "specifier": "node:path",
+      "kind": "import-statement",
+      "external": true,
+      "target": "node:path"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/sharp.ts",
+      "specifier": "@deepseek-ai/dsh-lazy-require",
+      "kind": "import-statement",
+      "target": "packages/util/lazy-require/src/index.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/store.ts",
+      "specifier": "./image.ts",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment-local/src/image.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/store.ts",
+      "specifier": "./normalization.ts",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment-local/src/normalization.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/store.ts",
+      "specifier": "@deepseek-ai/dsh-attachment",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment/src/index.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/store.ts",
+      "specifier": "@deepseek-ai/dsh-brand",
+      "kind": "import-statement",
+      "target": "packages/util/brand/src/index.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/store.ts",
+      "specifier": "node:crypto",
+      "kind": "import-statement",
+      "external": true,
+      "target": "node:crypto"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/store.ts",
+      "specifier": "node:fs",
+      "kind": "import-statement",
+      "external": true,
+      "target": "node:fs"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/store.ts",
+      "specifier": "node:fs/promises",
+      "kind": "import-statement",
+      "external": true,
+      "target": "node:fs/promises"
+    },
+    {
+      "importer": "packages/attachment/attachment-local/src/store.ts",
+      "specifier": "node:path",
+      "kind": "import-statement",
+      "external": true,
+      "target": "node:path"
+    },
+    {
+      "importer": "packages/attachment/attachment/src/admission.ts",
+      "specifier": "./error.ts",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment/src/error.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment/src/admission.ts",
+      "specifier": "node:buffer",
+      "kind": "import-statement",
+      "external": true,
+      "target": "node:buffer"
+    },
+    {
+      "importer": "packages/attachment/attachment/src/error.ts",
+      "specifier": "@deepseek-ai/dsh-error",
+      "kind": "import-statement",
+      "target": "packages/util/error/src/index.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment/src/index.ts",
+      "specifier": "./admission.ts",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment/src/admission.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment/src/index.ts",
+      "specifier": "./brand.ts",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment/src/brand.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment/src/index.ts",
+      "specifier": "./error.ts",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment/src/error.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment/src/index.ts",
+      "specifier": "./request-projection.ts",
+      "kind": "import-statement",
+      "target": "packages/attachment/attachment/src/request-projection.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment/src/index.ts",
+      "specifier": "@deepseek-ai/cordis",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/index.ts"
+    },
+    {
+      "importer": "packages/attachment/attachment/src/index.ts",
+      "specifier": "node:buffer",
+      "kind": "import-statement",
+      "external": true,
+      "target": "node:buffer"
+    },
+    {
+      "importer": "packages/compaction/compaction-basic/src/answered-route.ts",
+      "specifier": "zod",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/index.js"
+    },
+    {
+      "importer": "packages/compaction/compaction-basic/src/config.ts",
+      "specifier": "@deepseek-ai/dsh-util-values",
+      "kind": "import-statement",
+      "target": "packages/util/values/src/index.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-basic/src/index.ts",
+      "specifier": "./answered-route.ts",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction-basic/src/answered-route.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-basic/src/index.ts",
+      "specifier": "./config.ts",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction-basic/src/config.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-basic/src/index.ts",
+      "specifier": "./region.ts",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction-basic/src/region.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-basic/src/index.ts",
+      "specifier": "./summarizer.ts",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction-basic/src/summarizer.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-basic/src/index.ts",
+      "specifier": "@deepseek-ai/cordis",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/index.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-basic/src/index.ts",
+      "specifier": "@deepseek-ai/dsh-compaction",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction/src/index.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-basic/src/index.ts",
+      "specifier": "@deepseek-ai/dsh-llm",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/index.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-basic/src/index.ts",
+      "specifier": "@deepseek-ai/dsh-util-values",
+      "kind": "import-statement",
+      "target": "packages/util/values/src/index.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-basic/src/index.ts",
+      "specifier": "@deepseek-ai/schemastery",
+      "kind": "import-statement",
+      "target": "vendor/schemastery/src/index.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-basic/src/region.ts",
+      "specifier": "./summarizer.ts",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction-basic/src/summarizer.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-basic/src/region.ts",
+      "specifier": "@deepseek-ai/dsh-brand",
+      "kind": "import-statement",
+      "target": "packages/util/brand/src/index.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-basic/src/region.ts",
+      "specifier": "@deepseek-ai/dsh-compaction",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction/src/index.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-basic/src/region.ts",
+      "specifier": "@deepseek-ai/dsh-llm",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/index.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-basic/src/region.ts",
+      "specifier": "@deepseek-ai/dsh-session",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/index.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-basic/src/region.ts",
+      "specifier": "node:crypto",
+      "kind": "import-statement",
+      "external": true,
+      "target": "node:crypto"
+    },
+    {
+      "importer": "packages/compaction/compaction-basic/src/region.ts",
+      "specifier": "node:util",
+      "kind": "import-statement",
+      "external": true,
+      "target": "node:util"
+    },
+    {
+      "importer": "packages/compaction/compaction-basic/src/summarizer.ts",
+      "specifier": "@deepseek-ai/dsh-llm",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/index.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-basic/src/summarizer.ts",
+      "specifier": "@deepseek-ai/dsh-util-values",
+      "kind": "import-statement",
+      "target": "packages/util/values/src/index.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-image-offload/src/index.ts",
+      "specifier": "./image-offload.ts",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction-image-offload/src/image-offload.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-image-offload/src/index.ts",
+      "specifier": "./projection.ts",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction-image-offload/src/projection.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-image-offload/src/index.ts",
+      "specifier": "@deepseek-ai/dsh-llm",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/index.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-image-offload/src/project-message.ts",
+      "specifier": "@deepseek-ai/dsh-util-values",
+      "kind": "import-statement",
+      "target": "packages/util/values/src/index.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-image-offload/src/projection.ts",
+      "specifier": "./project-message.ts",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction-image-offload/src/project-message.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-tool-result-pruner/src/config.ts",
+      "specifier": "@deepseek-ai/dsh-util-values",
+      "kind": "import-statement",
+      "target": "packages/util/values/src/index.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-tool-result-pruner/src/index.ts",
+      "specifier": "./config.ts",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction-tool-result-pruner/src/config.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-tool-result-pruner/src/index.ts",
+      "specifier": "@deepseek-ai/cordis",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/index.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-tool-result-pruner/src/index.ts",
+      "specifier": "@deepseek-ai/dsh-llm",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/index.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction-tool-result-pruner/src/index.ts",
+      "specifier": "@deepseek-ai/schemastery",
+      "kind": "import-statement",
+      "target": "vendor/schemastery/src/index.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction/src/index.ts",
+      "specifier": "./brand.ts",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction/src/brand.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction/src/index.ts",
+      "specifier": "./checkpoint.ts",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction/src/checkpoint.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction/src/index.ts",
+      "specifier": "./tool-pairing.ts",
+      "kind": "import-statement",
+      "target": "packages/compaction/compaction/src/tool-pairing.ts"
+    },
+    {
+      "importer": "packages/compaction/compaction/src/index.ts",
+      "specifier": "@deepseek-ai/cordis",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/index.ts"
+    },
+    {
+      "importer": "packages/core/scope/src/index.ts",
+      "specifier": "./store.ts",
+      "kind": "import-statement",
+      "target": "packages/core/scope/src/store.ts"
+    },
+    {
+      "importer": "packages/core/scope/src/index.ts",
+      "specifier": "@deepseek-ai/cordis",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/index.ts"
+    },
+    {
+      "importer": "packages/core/scope/src/store.ts",
+      "specifier": "./index.ts",
+      "kind": "import-statement",
+      "target": "packages/core/scope/src/index.ts"
+    },
+    {
+      "importer": "packages/core/session-data/src/data-array.ts",
+      "specifier": "./data.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session-data/src/data.ts"
+    },
+    {
+      "importer": "packages/core/session-data/src/data-array.ts",
+      "specifier": "@deepseek-ai/dsh-error",
+      "kind": "import-statement",
+      "target": "packages/util/error/src/index.ts"
+    },
+    {
+      "importer": "packages/core/session-data/src/data-array.ts",
+      "specifier": "@deepseek-ai/dsh-session",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/index.ts"
+    },
+    {
+      "importer": "packages/core/session-data/src/data-array.ts",
+      "specifier": "@deepseek-ai/dsh-util-values",
+      "kind": "import-statement",
+      "target": "packages/util/values/src/index.ts"
+    },
+    {
+      "importer": "packages/core/session-data/src/data.ts",
+      "specifier": "@deepseek-ai/cordis",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/index.ts"
+    },
+    {
+      "importer": "packages/core/session-data/src/data.ts",
+      "specifier": "@deepseek-ai/dsh-session",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/index.ts"
+    },
+    {
+      "importer": "packages/core/session-data/src/index.ts",
+      "specifier": "./augment-session.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session-data/src/augment-session.ts"
+    },
+    {
+      "importer": "packages/core/session-data/src/index.ts",
+      "specifier": "./augment.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session-data/src/augment.ts"
+    },
+    {
+      "importer": "packages/core/session-data/src/index.ts",
+      "specifier": "./data-array.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session-data/src/data-array.ts"
+    },
+    {
+      "importer": "packages/core/session-data/src/index.ts",
+      "specifier": "./data.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session-data/src/data.ts"
+    },
+    {
+      "importer": "packages/core/session-store/src/index.ts",
+      "specifier": "./preparation.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session-store/src/preparation.ts"
+    },
+    {
+      "importer": "packages/core/session-store/src/index.ts",
+      "specifier": "./request-header.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session-store/src/request-header.ts"
+    },
+    {
+      "importer": "packages/core/session-store/src/index.ts",
+      "specifier": "./surface.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session-store/src/surface.ts"
+    },
+    {
+      "importer": "packages/core/session-store/src/index.ts",
+      "specifier": "./tool-history.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session-store/src/tool-history.ts"
+    },
+    {
+      "importer": "packages/core/session-store/src/index.ts",
+      "specifier": "./validation.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session-store/src/validation.ts"
+    },
+    {
+      "importer": "packages/core/session-store/src/index.ts",
+      "specifier": "@deepseek-ai/cordis",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/index.ts"
+    },
+    {
+      "importer": "packages/core/session-store/src/index.ts",
+      "specifier": "@deepseek-ai/dsh-scope",
+      "kind": "import-statement",
+      "target": "packages/core/scope/src/index.ts"
+    },
+    {
+      "importer": "packages/core/session-store/src/index.ts",
+      "specifier": "@deepseek-ai/dsh-session",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/index.ts"
+    },
+    {
+      "importer": "packages/core/session-store/src/index.ts",
+      "specifier": "@deepseek-ai/dsh-util-values",
+      "kind": "import-statement",
+      "target": "packages/util/values/src/index.ts"
+    },
+    {
+      "importer": "packages/core/session-store/src/request-header.ts",
+      "specifier": "@deepseek-ai/dsh-llm",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/index.ts"
+    },
+    {
+      "importer": "packages/core/session-store/src/surface.ts",
+      "specifier": "@deepseek-ai/dsh-session",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/index.ts"
+    },
+    {
+      "importer": "packages/core/session-store/src/validation.ts",
+      "specifier": "./surface.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session-store/src/surface.ts"
+    },
+    {
+      "importer": "packages/core/session-store/src/validation.ts",
+      "specifier": "@deepseek-ai/dsh-session",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/index.ts"
+    },
+    {
+      "importer": "packages/core/session/src/fork.ts",
+      "specifier": "./repair.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/repair.ts"
+    },
+    {
+      "importer": "packages/core/session/src/fork.ts",
+      "specifier": "./types.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/types.ts"
+    },
+    {
+      "importer": "packages/core/session/src/index.ts",
+      "specifier": "./fork-error.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/fork-error.ts"
+    },
+    {
+      "importer": "packages/core/session/src/index.ts",
+      "specifier": "./fork.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/fork.ts"
+    },
+    {
+      "importer": "packages/core/session/src/index.ts",
+      "specifier": "./known-event-types.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/known-event-types.ts"
+    },
+    {
+      "importer": "packages/core/session/src/index.ts",
+      "specifier": "./repair.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/repair.ts"
+    },
+    {
+      "importer": "packages/core/session/src/index.ts",
+      "specifier": "./seq-ranges.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/seq-ranges.ts"
+    },
+    {
+      "importer": "packages/core/session/src/index.ts",
+      "specifier": "./surface.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/surface.ts"
+    },
+    {
+      "importer": "packages/core/session/src/index.ts",
+      "specifier": "./types.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/types.ts"
+    },
+    {
+      "importer": "packages/core/session/src/index.ts",
+      "specifier": "./validation.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/validation.ts"
+    },
+    {
+      "importer": "packages/core/session/src/index.ts",
+      "specifier": "@deepseek-ai/dsh-util-values",
+      "kind": "import-statement",
+      "target": "packages/util/values/src/index.ts"
+    },
+    {
+      "importer": "packages/core/session/src/repair.ts",
+      "specifier": "./types.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/types.ts"
+    },
+    {
+      "importer": "packages/core/session/src/repair.ts",
+      "specifier": "@deepseek-ai/dsh-brand",
+      "kind": "import-statement",
+      "target": "packages/util/brand/src/index.ts"
+    },
+    {
+      "importer": "packages/core/session/src/repair.ts",
+      "specifier": "@deepseek-ai/dsh-util-values",
+      "kind": "import-statement",
+      "target": "packages/util/values/src/index.ts"
+    },
+    {
+      "importer": "packages/core/session/src/seq-ranges.ts",
+      "specifier": "./types.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/types.ts"
+    },
+    {
+      "importer": "packages/core/session/src/surface.ts",
+      "specifier": "./known-event-types.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/known-event-types.ts"
+    },
+    {
+      "importer": "packages/core/session/src/types.ts",
+      "specifier": "./surface.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/surface.ts"
+    },
+    {
+      "importer": "packages/core/session/src/types.ts",
+      "specifier": "@deepseek-ai/dsh-brand",
+      "kind": "import-statement",
+      "target": "packages/util/brand/src/index.ts"
+    },
+    {
+      "importer": "packages/core/session/src/validation.ts",
+      "specifier": "./surface.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/surface.ts"
+    },
+    {
+      "importer": "packages/core/session/src/validation.ts",
+      "specifier": "./types.ts",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/types.ts"
+    },
+    {
+      "importer": "packages/core/session/src/validation.ts",
+      "specifier": "@deepseek-ai/dsh-util-values",
+      "kind": "import-statement",
+      "target": "packages/util/values/src/index.ts"
+    },
+    {
+      "importer": "packages/core/session/src/validation.ts",
+      "specifier": "node:path",
+      "kind": "import-statement",
+      "external": true,
+      "target": "node:path"
+    },
+    {
+      "importer": "packages/llm/llm/src/adapter-failure.ts",
+      "specifier": "./error.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/error.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/assembler.ts",
+      "specifier": "./message.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/message.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/assembler.ts",
+      "specifier": "@deepseek-ai/dsh-brand",
+      "kind": "import-statement",
+      "target": "packages/util/brand/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/assembler.ts",
+      "specifier": "@deepseek-ai/dsh-util-values",
+      "kind": "import-statement",
+      "target": "packages/util/values/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/assistant-stream.ts",
+      "specifier": "./assembler.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/assembler.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/assistant-stream.ts",
+      "specifier": "@deepseek-ai/dsh-util-values",
+      "kind": "import-statement",
+      "target": "packages/util/values/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/brand.ts",
+      "specifier": "@deepseek-ai/dsh-brand",
+      "kind": "import-statement",
+      "target": "packages/util/brand/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/content.ts",
+      "specifier": "./request-images.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/request-images.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/content.ts",
+      "specifier": "@deepseek-ai/dsh-util-values",
+      "kind": "import-statement",
+      "target": "packages/util/values/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/error.ts",
+      "specifier": "@deepseek-ai/dsh-error",
+      "kind": "import-statement",
+      "target": "packages/util/error/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/index.ts",
+      "specifier": "./adapter-failure.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/adapter-failure.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/index.ts",
+      "specifier": "./assembler.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/assembler.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/index.ts",
+      "specifier": "./assistant-stream.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/assistant-stream.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/index.ts",
+      "specifier": "./attribution.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/attribution.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/index.ts",
+      "specifier": "./brand.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/brand.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/index.ts",
+      "specifier": "./call-config.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/call-config.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/index.ts",
+      "specifier": "./content.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/content.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/index.ts",
+      "specifier": "./error.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/error.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/index.ts",
+      "specifier": "./message.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/message.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/index.ts",
+      "specifier": "./retry-policy.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/retry-policy.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/index.ts",
+      "specifier": "@deepseek-ai/dsh-typert-protocol",
+      "kind": "import-statement",
+      "target": "packages/typert/protocol/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/index.ts",
+      "specifier": "@deepseek-ai/dsh-util-values",
+      "kind": "import-statement",
+      "target": "packages/util/values/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/message.ts",
+      "specifier": "./request-images.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/request-images.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/message.ts",
+      "specifier": "@deepseek-ai/dsh-brand",
+      "kind": "import-statement",
+      "target": "packages/util/brand/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/message.ts",
+      "specifier": "@deepseek-ai/dsh-util-crypto",
+      "kind": "import-statement",
+      "target": "packages/util/crypto/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/message.ts",
+      "specifier": "@deepseek-ai/dsh-util-values",
+      "kind": "import-statement",
+      "target": "packages/util/values/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/request-images.ts",
+      "specifier": "./error.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/error.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/retry-policy.ts",
+      "specifier": "./error.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/error.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/retry-policy.ts",
+      "specifier": "@deepseek-ai/dsh-timeout",
+      "kind": "import-statement",
+      "target": "packages/util/timeout/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/llm/src/retry-policy.ts",
+      "specifier": "@deepseek-ai/schemastery",
+      "kind": "import-statement",
+      "target": "vendor/schemastery/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/breakdown-projection.ts",
+      "specifier": "./estimate.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/token-meter/src/estimate.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/breakdown-projection.ts",
+      "specifier": "@deepseek-ai/dsh-session-store",
+      "kind": "import-statement",
+      "target": "packages/core/session-store/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/breakdown-projection.ts",
+      "specifier": "@deepseek-ai/dsh-session",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/breakdown-projection.ts",
+      "specifier": "zod",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/index.js"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/index.ts",
+      "specifier": "./breakdown-projection.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/token-meter/src/breakdown-projection.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/index.ts",
+      "specifier": "./estimate.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/token-meter/src/estimate.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/index.ts",
+      "specifier": "./measurement-projection.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/token-meter/src/measurement-projection.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/index.ts",
+      "specifier": "./route-pricing.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/token-meter/src/route-pricing.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/index.ts",
+      "specifier": "./surface-fold.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/token-meter/src/surface-fold.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/index.ts",
+      "specifier": "./usage-projection.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/token-meter/src/usage-projection.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/index.ts",
+      "specifier": "@deepseek-ai/cordis",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/index.ts",
+      "specifier": "@deepseek-ai/dsh-session-store",
+      "kind": "import-statement",
+      "target": "packages/core/session-store/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/index.ts",
+      "specifier": "@deepseek-ai/dsh-session",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/index.ts",
+      "specifier": "@deepseek-ai/dsh-util-values",
+      "kind": "import-statement",
+      "target": "packages/util/values/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/index.ts",
+      "specifier": "@deepseek-ai/schemastery",
+      "kind": "import-statement",
+      "target": "vendor/schemastery/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/measurement-projection.ts",
+      "specifier": "./estimate.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/token-meter/src/estimate.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/measurement-projection.ts",
+      "specifier": "@deepseek-ai/dsh-llm",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/measurement-projection.ts",
+      "specifier": "@deepseek-ai/dsh-session-store",
+      "kind": "import-statement",
+      "target": "packages/core/session-store/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/measurement-projection.ts",
+      "specifier": "@deepseek-ai/dsh-session",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/measurement-projection.ts",
+      "specifier": "zod",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/index.js"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/route-pricing.ts",
+      "specifier": "./estimate.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/token-meter/src/estimate.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/surface-fold.ts",
+      "specifier": "./estimate.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/token-meter/src/estimate.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/surface-fold.ts",
+      "specifier": "@deepseek-ai/dsh-session",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/surface-projection.ts",
+      "specifier": "./estimate.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/token-meter/src/estimate.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/surface-projection.ts",
+      "specifier": "@deepseek-ai/dsh-session",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/usage-projection.ts",
+      "specifier": "./surface-projection.ts",
+      "kind": "import-statement",
+      "target": "packages/llm/token-meter/src/surface-projection.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/usage-projection.ts",
+      "specifier": "@deepseek-ai/dsh-llm",
+      "kind": "import-statement",
+      "target": "packages/llm/llm/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/usage-projection.ts",
+      "specifier": "@deepseek-ai/dsh-session",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/index.ts"
+    },
+    {
+      "importer": "packages/llm/token-meter/src/usage-projection.ts",
+      "specifier": "zod",
+      "kind": "import-statement",
+      "target": "dependencies/zod@4.6.6/index.js"
+    },
+    {
+      "importer": "packages/session/session-projection/src/index.ts",
+      "specifier": "@deepseek-ai/cordis",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/index.ts"
+    },
+    {
+      "importer": "packages/session/session-projection/src/index.ts",
+      "specifier": "@deepseek-ai/dsh-session",
+      "kind": "import-statement",
+      "target": "packages/core/session/src/index.ts"
+    },
+    {
+      "importer": "packages/typert/protocol/src/index.ts",
+      "specifier": "./json-value.ts",
+      "kind": "import-statement",
+      "target": "packages/typert/protocol/src/json-value.ts"
+    },
+    {
+      "importer": "packages/typert/protocol/src/index.ts",
+      "specifier": "./owned-value.ts",
+      "kind": "import-statement",
+      "target": "packages/typert/protocol/src/owned-value.ts"
+    },
+    {
+      "importer": "packages/typert/protocol/src/index.ts",
+      "specifier": "./principal.ts",
+      "kind": "import-statement",
+      "target": "packages/typert/protocol/src/principal.ts"
+    },
+    {
+      "importer": "packages/typert/protocol/src/index.ts",
+      "specifier": "./remote-error.ts",
+      "kind": "import-statement",
+      "target": "packages/typert/protocol/src/remote-error.ts"
+    },
+    {
+      "importer": "packages/typert/protocol/src/index.ts",
+      "specifier": "./remote-info.ts",
+      "kind": "import-statement",
+      "target": "packages/typert/protocol/src/remote-info.ts"
+    },
+    {
+      "importer": "packages/typert/protocol/src/index.ts",
+      "specifier": "@deepseek-ai/cordis",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/index.ts"
+    },
+    {
+      "importer": "packages/typert/protocol/src/json-value.ts",
+      "specifier": "@deepseek-ai/dsh-util-values",
+      "kind": "import-statement",
+      "target": "packages/util/values/src/index.ts"
+    },
+    {
+      "importer": "packages/typert/protocol/src/remote-error.ts",
+      "specifier": "@deepseek-ai/dsh-error",
+      "kind": "import-statement",
+      "target": "packages/util/error/src/index.ts"
+    },
+    {
+      "importer": "packages/util/home-paths/src/index.ts",
+      "specifier": "node:fs/promises",
+      "kind": "import-statement",
+      "external": true,
+      "target": "node:fs/promises"
+    },
+    {
+      "importer": "packages/util/home-paths/src/index.ts",
+      "specifier": "node:os",
+      "kind": "import-statement",
+      "external": true,
+      "target": "node:os"
+    },
+    {
+      "importer": "packages/util/home-paths/src/index.ts",
+      "specifier": "node:path",
+      "kind": "import-statement",
+      "external": true,
+      "target": "node:path"
+    },
+    {
+      "importer": "packages/util/lazy-require/src/index.ts",
+      "specifier": "node:module",
+      "kind": "import-statement",
+      "external": true,
+      "target": "node:module"
+    },
+    {
+      "importer": "packages/util/values/src/index.ts",
+      "specifier": "./partial-json.ts",
+      "kind": "import-statement",
+      "target": "packages/util/values/src/partial-json.ts"
+    },
+    {
+      "importer": "packages/util/values/src/partial-json.ts",
+      "specifier": "./index.ts",
+      "kind": "import-statement",
+      "target": "packages/util/values/src/index.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/context.ts",
+      "specifier": "./events.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/events.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/context.ts",
+      "specifier": "./fiber.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/fiber.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/context.ts",
+      "specifier": "./logger.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/logger.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/context.ts",
+      "specifier": "./reflect.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/reflect.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/context.ts",
+      "specifier": "./registry.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/registry.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/context.ts",
+      "specifier": "./utils.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/utils.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/events.ts",
+      "specifier": "./context.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/context.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/events.ts",
+      "specifier": "./fiber.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/fiber.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/events.ts",
+      "specifier": "./utils.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/utils.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/events.ts",
+      "specifier": "@deepseek-ai/cosmokit",
+      "kind": "import-statement",
+      "target": "vendor/cosmokit/src/index.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/fiber.ts",
+      "specifier": "./utils.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/utils.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/fiber.ts",
+      "specifier": "@deepseek-ai/cosmokit",
+      "kind": "import-statement",
+      "target": "vendor/cosmokit/src/index.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/index.ts",
+      "specifier": "./context.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/context.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/index.ts",
+      "specifier": "./events.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/events.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/index.ts",
+      "specifier": "./fiber.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/fiber.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/index.ts",
+      "specifier": "./logger.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/logger.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/index.ts",
+      "specifier": "./registry.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/registry.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/index.ts",
+      "specifier": "./service.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/service.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/index.ts",
+      "specifier": "./utils.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/utils.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/logger.ts",
+      "specifier": "./service.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/service.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/logger.ts",
+      "specifier": "./utils.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/utils.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/logger.ts",
+      "specifier": "@deepseek-ai/cosmokit",
+      "kind": "import-statement",
+      "target": "vendor/cosmokit/src/index.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/reflect.ts",
+      "specifier": "./fiber.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/fiber.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/reflect.ts",
+      "specifier": "./utils.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/utils.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/reflect.ts",
+      "specifier": "@deepseek-ai/cosmokit",
+      "kind": "import-statement",
+      "target": "vendor/cosmokit/src/index.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/registry.ts",
+      "specifier": "./fiber.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/fiber.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/registry.ts",
+      "specifier": "./utils.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/utils.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/registry.ts",
+      "specifier": "@deepseek-ai/cosmokit",
+      "kind": "import-statement",
+      "target": "vendor/cosmokit/src/index.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/service.ts",
+      "specifier": "./context.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/context.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/service.ts",
+      "specifier": "./reflect.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/reflect.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/service.ts",
+      "specifier": "./utils.ts",
+      "kind": "import-statement",
+      "target": "vendor/cordis/src/utils.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/service.ts",
+      "specifier": "@deepseek-ai/cosmokit",
+      "kind": "import-statement",
+      "target": "vendor/cosmokit/src/index.ts"
+    },
+    {
+      "importer": "vendor/cordis/src/utils.ts",
+      "specifier": "@deepseek-ai/cosmokit",
+      "kind": "import-statement",
+      "target": "vendor/cosmokit/src/index.ts"
+    },
+    {
+      "importer": "vendor/cosmokit/src/array.ts",
+      "specifier": "./misc.ts",
+      "kind": "import-statement",
+      "target": "vendor/cosmokit/src/misc.ts"
+    },
+    {
+      "importer": "vendor/cosmokit/src/index.ts",
+      "specifier": "./array.ts",
+      "kind": "import-statement",
+      "target": "vendor/cosmokit/src/array.ts"
+    },
+    {
+      "importer": "vendor/cosmokit/src/index.ts",
+      "specifier": "./misc.ts",
+      "kind": "import-statement",
+      "target": "vendor/cosmokit/src/misc.ts"
+    },
+    {
+      "importer": "vendor/cosmokit/src/index.ts",
+      "specifier": "./string.ts",
+      "kind": "import-statement",
+      "target": "vendor/cosmokit/src/string.ts"
+    },
+    {
+      "importer": "vendor/cosmokit/src/index.ts",
+      "specifier": "./time.ts",
+      "kind": "import-statement",
+      "target": "vendor/cosmokit/src/time.ts"
+    },
+    {
+      "importer": "vendor/cosmokit/src/index.ts",
+      "specifier": "./types.ts",
+      "kind": "import-statement",
+      "target": "vendor/cosmokit/src/types.ts"
+    },
+    {
+      "importer": "vendor/cosmokit/src/index.ts",
+      "specifier": "./volatile.ts",
+      "kind": "import-statement",
+      "target": "vendor/cosmokit/src/volatile.ts"
+    },
+    {
+      "importer": "vendor/cosmokit/src/types.ts",
+      "specifier": "./misc.ts",
+      "kind": "import-statement",
+      "target": "vendor/cosmokit/src/misc.ts"
+    },
+    {
+      "importer": "vendor/cosmokit/src/types.ts",
+      "specifier": "./volatile.ts",
+      "kind": "import-statement",
+      "target": "vendor/cosmokit/src/volatile.ts"
+    },
+    {
+      "importer": "vendor/schemastery/src/index.ts",
+      "specifier": "@deepseek-ai/cosmokit",
+      "kind": "import-statement",
+      "target": "vendor/cosmokit/src/index.ts"
+    }
+  ],
+  "pi": {
+    "version": "1.8.0",
+    "file": "dist/core/messages.js",
+    "sha256": "a869a717c6971c91c40d0ad23afa1ab0ab802d8843a73a93c987815e4c97e84a",
+    "projection": {
+      "file": "dist/core/session-manager.js",
+      "sha256": "7662a737a79923e1e1263fa4e8744bb250f8df94f9ed6fa43d0fa6fa1981ff29"
+    }
+  },
+  "runtimeSha256": "307b609a23e1a028fb8993631aa3d7e4c4d4788943f7269af371e8808a8f443d"
+}

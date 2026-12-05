@@ -362,7 +362,7 @@ test('upstream differential: identical image offload selections and derived cont
     findModel: () => undefined,
     complete: async () => undefined,
     systemPrompt: () => '',
-  })
+  }, {}, undefined, '0.2.3-alpha.2')
   const direct = new Context()
   try {
     direct.provide('agents', new Map())
@@ -532,7 +532,7 @@ test('image admission and route heuristics price attachment references, not base
     complete: async () => undefined,
     systemPrompt: () => '',
   })
-  const session = bundle.sessions.prepare('meter')
+  const session = bundle.prepareSession('meter')
   const leave = enterSession(bundle, session)
   try {
     let seed = 1

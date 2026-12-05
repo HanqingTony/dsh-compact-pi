@@ -6,10 +6,12 @@ import type {
 import { DshBridge } from './bridge.ts'
 import { loadCompactionConfig, saveSummaryModel, summaryModelLabel } from './config.ts'
 import { describeSummary } from './compaction-info.ts'
+import { configureCompaction } from './settings-command.ts'
 
 export default function dcp(pi: ExtensionAPI): void {
   let bridge: DshBridge | undefined
   let displayContext: ExtensionContext | undefined
+  let settingsOpen = false
   pi.registerMarkdownTransformer(
     (markdown, context) => {
       if (context.messageType !== 'summary') return markdown
@@ -106,6 +108,21 @@ export default function dcp(pi: ExtensionAPI): void {
     description: 'Show DSH compaction policy and current branch checkpoints',
     handler: async (_args, ctx) => {
       ctx.ui.notify(bridge?.status() ?? 'dcp: not initialized', 'info')
+    },
+  })
+  pi.registerCommand('dcp-setting', {
+    description: 'Set the summary prompt or DSH engine for the workspace or user',
+    handler: async (args, ctx) => {
+      if (settingsOpen) return
+      settingsOpen = true
+      const active = bridge
+      try {
+        await configureCompaction(args, ctx, () =>
+          bridge === active && ctx.isIdle() && !active?.isCompacting,
+        )
+      } finally {
+        settingsOpen = false
+      }
     },
   })
   pi.registerCommand('dcp-summary-model', {

@@ -20,7 +20,8 @@ import type { SessionEntry } from '@earendil-works/pi-coding-agent'
 import { buildSessionPath, buildSessionProjection } from '../vendor/pi-session-projection.mjs'
 import { convertToLlm } from '../vendor/pi-messages.mjs'
 import { readTransactions, replay } from './bridge.ts'
-import { headerForSession, type DshHeader } from './dsh/session.ts'
+import { headerForSession, restoreSession, type DshHeader } from './dsh/session.ts'
+import { parseDshText } from './dsh/store.ts'
 import { projectSurface } from './dsh/projection.ts'
 export interface PiHeader {
   type: 'session'
@@ -124,18 +125,12 @@ function piHeader(header: DshHeader): PiHeader {
 export function readDshAsPi(
   file: string,
 ): { header: PiHeader; entries: any[] } | null {
-  const [header, ...events] = rows(file)
-  if (header?.version !== SESSION_FORMAT_VERSION)
-    throw new Error(`Unsupported DSH version ${header?.version}`)
+  const dsh = parseDshText(file, readFileSync(file, 'utf8'))
+  if (!dsh) return null
+  const { header, events } = dsh
   const archived = archivedPi(header, events)
   if (archived) return archived
-  const session = Session.create(
-    header.id,
-    events,
-    headerForSession(header),
-    0,
-    [imageOffloadProjection],
-  )
+  const session = restoreSession(header, events)
   let parentId: string | null = null
   const entries = projectSurface(session).map((message, index) => {
     const id = `m${String(index + 1).padStart(5, '0')}`

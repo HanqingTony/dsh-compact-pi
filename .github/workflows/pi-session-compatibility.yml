@@ -8,7 +8,7 @@ on:
     inputs:
       pi_version:
         description: Exact candidate pi version to test
-        default: '1.6.1'
+        default: '1.8.0'
         type: string
 
 permissions:
@@ -16,18 +16,15 @@ permissions:
 
 jobs:
   resume:
-    name: Pi ${{ matrix.pi_version }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        pi_version:
-          - '1.5.2'
-          - "${{ inputs.pi_version || '1.6.1' }}"
+    name: Pi ${{ inputs.pi_version || '1.8.0' }} on ${{ matrix.os }}
     env:
-      DCP_TEST_PI_VERSION: ${{ matrix.pi_version }}
+      DCP_TEST_PI_VERSION: ${{ inputs.pi_version || '1.8.0' }}
       PI_TELEMETRY: '0'
     steps:
       - uses: actions/checkout@v4
@@ -39,8 +36,7 @@ jobs:
           node-version: '24.22.3'
           cache: npm
       - run: npm ci
+      - run: npm run check
       - run: npm run test:resume
-      - if: matrix.pi_version == '1.5.2'
-        run: node --import tsx --test test/migration.test.ts
-      - if: matrix.os == 'ubuntu-latest' && matrix.pi_version == '1.5.2'
-        run: node --import tsx --test test/differential.test.ts test/images-convert.test.ts
+      - run: npm run test:dsh-backend
+      - run: npm run test:package

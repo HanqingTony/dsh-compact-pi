@@ -61,9 +61,7 @@ test('built installable extension summarizes images and resumes in the real pi a
     models: [modelConfig] as any,
     streamSimple: (model, context) => {
       calls.push(context)
-      const isSummary = JSON.stringify(context.messages.at(-1)).includes(
-        'You are now acting as a compaction engine',
-      )
+      const isSummary = /You are now acting as a compaction engine|CONTEXT CHECKPOINT COMPACTION/.test(JSON.stringify(context.messages.at(-1)))
       const message: any = {
         role: 'assistant',
         api: 'dcp-test',
@@ -183,9 +181,7 @@ test('built installable extension summarizes images and resumes in the real pi a
     const last = calls.at(-1)
     assert.ok(JSON.stringify(last).includes('Preserve the request.'))
     const summaryRequest = calls.find((context) =>
-      JSON.stringify(context.messages.at(-1)).includes(
-        'You are now acting as a compaction engine',
-      ),
+      /You are now acting as a compaction engine|CONTEXT CHECKPOINT COMPACTION/.test(JSON.stringify(context.messages.at(-1))),
     )
     assert.ok(
       summaryRequest.messages.some(
@@ -301,9 +297,7 @@ for (const keepsFailing of [false, true])
         },
       ],
       streamSimple: (model, context) => {
-        const summary = JSON.stringify(context.messages.at(-1)).includes(
-          'You are now acting as a compaction engine',
-        )
+        const summary = /You are now acting as a compaction engine|CONTEXT CHECKPOINT COMPACTION/.test(JSON.stringify(context.messages.at(-1)))
         if (summary) summaryCalls++
         else mainCalls++
         const failed = !summary && (keepsFailing || mainCalls === 1)

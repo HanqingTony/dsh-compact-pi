@@ -112,7 +112,7 @@ const host = {
   }),
 }
 
-const bundle = await createEngine(host as any)
+const bundle = await createEngine(host as any, {}, undefined, '0.2.3-alpha.2')
 const leave = enterSession(bundle, session)
 bundle.flush = async () =>
   writeDshFile(dshFile, header, session.snapshotEvents())

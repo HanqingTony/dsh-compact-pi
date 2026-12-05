@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, existsSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import assert from 'node:assert/strict'
-import { snapshotBuild, sha } from './dsh-vendor-lib.mjs'
+import { snapshotBuild, snapshotDirectories, sha } from './dsh-vendor-lib.mjs'
 import sharp from 'sharp'
 import { pathToFileURL } from 'node:url'
 import {
@@ -13,14 +13,14 @@ import {
 } from '@earendil-works/pi-coding-agent'
 const root = path.resolve(import.meta.dirname, '..')
 const dir = mkdtempSync(path.join(os.tmpdir(), 'dcp-package-'))
+const npm = (args, options) => execFileSync(process.execPath, [process.env.npm_execpath, ...args], options)
 try {
   const report = JSON.parse(
-    execFileSync('npm', ['pack', '--json'], { cwd: root, encoding: 'utf8' }),
+    npm(['pack', '--json'], { cwd: root, encoding: 'utf8' }),
   )
   const packed = Array.isArray(report) ? report : Object.values(report)
   const tarball = path.join(root, packed[0].filename)
-  execFileSync(
-    'npm',
+  npm(
     [
       'install',
       '--prefix',
@@ -40,26 +40,15 @@ try {
   )
   assert.ok(existsSync(path.join(installed, 'vendor/LICENSE-DeepSeek')))
   assert.ok(existsSync(path.join(installed, 'vendor/LICENSE-pi')))
-  const pinned = JSON.parse(
-    readFileSync(path.join(installed, 'vendor/manifest.json'), 'utf8'),
-  )
-  for (const input of pinned.inputs)
-    assert.equal(
-      sha(
-        readFileSync(
-          path.join(installed, 'vendor', pinned.sourceDirectory, input.file),
-        ),
-      ),
-      input.sha256,
-      input.file,
-    )
-  const rebuilt = path.join(dir, 'rebuilt-dsh.mjs')
-  await snapshotBuild(path.join(installed, 'vendor'), rebuilt)
-  assert.equal(
-    sha(readFileSync(rebuilt)),
-    pinned.runtimeSha256,
-    'source-only rebuild without a DSH checkout',
-  )
+  for (const directory of snapshotDirectories) {
+    const vendor = path.join(installed, 'vendor', directory)
+    const pinned = JSON.parse(readFileSync(path.join(vendor, 'manifest.json'), 'utf8'))
+    for (const input of pinned.inputs)
+      assert.equal(sha(readFileSync(path.join(vendor, pinned.sourceDirectory, input.file))), input.sha256, input.file)
+    const rebuilt = path.join(dir, 'rebuilt-dsh.mjs')
+    await snapshotBuild(vendor, rebuilt)
+    assert.equal(sha(readFileSync(rebuilt)), pinned.runtimeSha256, `source-only rebuild of ${pinned.version}`)
+  }
   const plugin = path.join(installed, manifest.pi.extensions[0])
   assert.equal(
     typeof (await import(pathToFileURL(plugin).href)).default,
@@ -142,6 +131,7 @@ try {
   await loader.reload()
   assert.deepEqual(loader.getExtensions().errors, [])
   assert.equal(loader.getExtensions().extensions.length, 1)
+  assert.ok(loader.getExtensions().extensions[0].commands.has('dcp-setting'))
   assert.ok(existsSync(path.join(installed, 'skills/dcp-import-from-dsh/SKILL.md')))
   const reverseCli = path.join(installed, 'dist/dcp-session.mjs')
   const probe = JSON.parse(execFileSync(process.execPath, [reverseCli, 'import-dsh', 'probe'], { cwd: dir, encoding: 'utf8' }))

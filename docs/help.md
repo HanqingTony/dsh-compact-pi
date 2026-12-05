@@ -9,7 +9,7 @@ pi install npm:dsh-compact-pi@latest
 Use the explicit tag while the npm release has a prerelease version. The GitHub tag is also available:
 
 ```bash
-pi install git:github.com/HanqingTony/dsh-compact-pi@v0.2.3-b6
+pi install git:github.com/HanqingTony/dsh-compact-pi@v0.2.3-b7-a4
 ```
 
 Restart pi or run `/reload` while idle. `/dcp-status` shows the loaded DCP and DSH versions. DCP needs Node.js `^24.22.3 || >=26.13.1`. See [testing](testing.md) for the compatibility matrix.
@@ -30,6 +30,12 @@ To try a built checkout for one run, use `pi --no-extensions -e /absolute/path/t
 - Expand a compaction card with `Ctrl+O` to check the engine, model and token estimates. See the [policy settings](#compaction-policy) for pressure, retention and output budgets.
 
 If a historical summary model is unavailable in pi, use the picker to select an available model. If a model has a small context window, check `/dcp-status` and set a headroom budget that fits. An unsupported attachment warning leaves the original context available. Use the exact warning and the version shown by `/dcp-status` when reporting a problem.
+
+### Configure the prompt and engine in Pi
+
+Run `/dcp-setting` while Pi is idle. Choose `prompt` or `engine` and save to the workspace or to your user-wide configuration. You can open a panel directly with `/dcp-setting prompt` or `/dcp-setting engine`. The prompt editor accepts multiple lines. The workspace scope can override or inherit the user setting.
+
+Choose `latest` for the newest validated engine bundled in DCP, or pin one of the displayed DSH versions. Confirm the effective engine and prompt mode with `/dcp-status`. The selected engine supplies the upstream instruction for `native` and `append`. The `override` text is used with either engine.
 
 ### Custom compaction prompt
 
@@ -90,7 +96,7 @@ To make a local backend available by name, add `dshBackends` to the current proj
 }
 ```
 
-Without a recorded backend, DCP suggests readable local stores from `DSH_HOME` and the default `~/.dsh`. You can supply another data home and session root from the same machine. The selector supports DSH v4 plaintext and Zstandard logs. Use Windows paths when running on native Windows. On the command line, `dcp-session import-dsh --help` lists the same five scripted steps.
+Without a recorded backend, DCP suggests readable local stores from `DSH_HOME` and the default `~/.dsh`. You can supply another data home and session root from the same machine. The selector supports DSH V4 plaintext and Zstandard logs. See the [version support list](support.md#dsh-migration-list). Use Windows paths when running on native Windows. On the command line, `dcp-session import-dsh --help` lists the same five scripted steps.
 
 ### Low-level conversion
 
@@ -103,7 +109,7 @@ dcp-session dsh2pi exported.dsh.jsonl imported.pi.jsonl
 pi --session imported.pi.jsonl
 ```
 
-`pi2dsh-import` writes a new session into the DSH 0.2.3-alpha.2 V4 store and prints its ID and working directory. Open it in DSH's session picker or run `dsh-tui --resume <session-id>` from that directory. The default store is `$DSH_HOME/sessions` with Zstandard encoding. Pass the configured session root as the second argument for a custom profile. Add `--plain` for profiles using plaintext JSONL. An existing session with the same ID and workspace is left intact.
+`pi2dsh-import` writes a new session into a supported DSH V4 store and prints its ID and working directory. Open it in DSH's session picker or run `dsh-tui --resume <session-id>` from that directory. The default store is `$DSH_HOME/sessions` with Zstandard encoding. Pass the configured session root as the second argument for a custom profile. Add `--plain` for profiles using plaintext JSONL. An existing session with the same ID and workspace is left intact.
 
 In Pi, request a migration or run `/skill:dcp-migrate-to-dsh`. To invoke it from DSH, copy the [skill directory](../skills/dcp-migrate-to-dsh) into `$DSH_HOME/skills` (default `~/.dsh/skills`). Both hosts need access to the converter and source file.
 

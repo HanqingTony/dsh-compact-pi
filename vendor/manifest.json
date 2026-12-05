@@ -3902,13 +3902,13 @@
     }
   ],
   "pi": {
-    "version": "1.5.2",
+    "version": "1.8.0",
     "file": "dist/core/messages.js",
-    "sha256": "5169b61fa3d18794fd4a0e26d109d6475745723e4286ea03720b8c9a2a224f9f",
+    "sha256": "a869a717c6971c91c40d0ad23afa1ab0ab802d8843a73a93c987815e4c97e84a",
     "projection": {
       "file": "dist/core/session-manager.js",
-      "sha256": "0b794a544b63721fb89a821d026b56d80ac24019729acaf8c4cf20af22105d0e"
+      "sha256": "7662a737a79923e1e1263fa4e8744bb250f8df94f9ed6fa43d0fa6fa1981ff29"
     }
   },
-  "runtimeSha256": "8453478a3843b6700f3f6ee2e3f6f187b45fa575817c3b6270234c73a9543e36"
+  "runtimeSha256": "048ec7ce683c71aa8f269ef7f5e2d992cc14e3f795970dd2b49854b7c6fbc95c"
 }

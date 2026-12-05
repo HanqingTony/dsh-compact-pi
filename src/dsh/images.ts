@@ -24,7 +24,7 @@ export class ImageBridge {
   private refs = new Map<string, Promise<any>>()
   private admitted = new Map<string, any>()
   private originals = new Map<string, PiImage>()
-  constructor(readonly store: LocalAttachmentStore) {}
+  constructor(readonly store: LocalAttachmentStore, private readonly ErrorType = LlmError) {}
 
   async prepare(messages: readonly any[], signal?: AbortSignal): Promise<void> {
     const active = new Set<string>(),
@@ -124,7 +124,7 @@ export class ImageBridge {
       Array.isArray(model.input) &&
       !model.input.includes('image')
     )
-      throw new LlmError(
+      throw new this.ErrorType(
         `pi model "${model.id}" does not support image input`,
         'UNSUPPORTED_CONTENT',
       )
@@ -153,7 +153,7 @@ export class ImageBridge {
           ),
         )
     if (count > 0)
-      throw new LlmError(
+      throw new this.ErrorType(
         `pi request image budget requires omitting ${count} oldest image occurrence(s)`,
         IMAGE_OFFLOAD_REQUIRED_CODE,
         { offloadImages: count },

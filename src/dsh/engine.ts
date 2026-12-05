@@ -1,20 +1,18 @@
 /** Real Cordis host: upstream plugins own all pressure, retention and retry policy. */
 import {
-  Context,
-  LocalAttachmentStore,
-  ImageOffloadPlugin,
   CONTEXT_WINDOW_EXCEEDED_CODE,
-  BasicCompactionEngine,
-  ToolResultPruner,
-  TokenMeter,
-  SessionProjectionRegistry,
-  SessionStore,
-  resolveConfig,
-  resolveTargetPolicy,
-  resolveCompactSpec,
+  type Context,
+  type BasicCompactionEngine,
+  type ToolResultPruner,
+  type TokenMeter,
+  type SessionStore,
+  type LlmError,
   type Session,
   type Policy,
 } from '../../vendor/dsh-runtime.mjs'
+import * as legacy from '../../vendor/dsh-runtime.mjs'
+import * as current from '../../vendor/alpha4/dsh-runtime.mjs'
+import type { EngineSelection } from './engines.ts'
 import { createLlm, type PiHost } from './llm.ts'
 import type { SummaryPrompt } from '../config.ts'
 import { ImageBridge } from './images.ts'
@@ -32,7 +30,9 @@ export interface EngineBundle {
   engine: BasicCompactionEngine
   pruner: ToolResultPruner
   meter: TokenMeter
-  sessions: SessionStore
+  sessions: Pick<SessionStore, 'enter' | 'announce'>
+  prepareSession(id: string, cwd?: string): Session
+  LlmError: typeof LlmError
   /** Installed by the pi carrier for the currently exclusive operation. */
   flush?: (session: Session) => Promise<void>
 }
@@ -40,8 +40,10 @@ export async function createEngine(
   host: PiHost,
   config: Policy = {},
   summaryPrompt?: SummaryPrompt,
+  selection: EngineSelection = 'latest',
 ): Promise<EngineBundle> {
-  const ctx = new Context()
+  const runtime = selection === '0.2.3-alpha.2' ? legacy : current
+  const ctx = new runtime.Context()
   try {
     if (host.notify)
       ctx.logger.exporter({
@@ -52,7 +54,7 @@ export async function createEngine(
             record.type === 'error' ? 'error' : 'warning',
           ),
       })
-    await ctx.plugin(LocalAttachmentStore, {
+    await ctx.plugin(runtime.LocalAttachmentStore, {
       dshHome:
         host.attachmentHome?.() ??
         path.join(
@@ -60,27 +62,36 @@ export async function createEngine(
           'dcp-assets',
         ),
     })
-    const images = new ImageBridge(ctx.get('attachments'))
+    const images = new ImageBridge(ctx.get('attachments'), runtime.LlmError)
     // The plugins consume agent lifecycle events; pi retains ownership of the actual loop.
     ctx.provide('agents', new Map<string, CompatibleAgent>())
     await ctx.plugin({
       name: 'pi-compaction-llm',
       apply: (service: Context) =>
-        service.provide('llm', createLlm(host, images, summaryPrompt)),
+        service.provide('llm', createLlm(host, images, summaryPrompt, runtime.LlmError)),
     })
-    await ctx.plugin(SessionStore)
-    await ctx.plugin(SessionProjectionRegistry)
-    await ctx.plugin(ImageOffloadPlugin)
-    await ctx.plugin(TokenMeter)
-    await ctx.plugin(ToolResultPruner)
-    await ctx.plugin(BasicCompactionEngine, config)
+    await ctx.plugin(runtime.SessionStore)
+    await ctx.plugin(runtime.SessionProjectionRegistry)
+    await ctx.plugin(runtime.ImageOffloadPlugin)
+    await ctx.plugin(runtime.TokenMeter)
+    await ctx.plugin(runtime.ToolResultPruner)
+    await ctx.plugin(runtime.BasicCompactionEngine, config)
+    const sessions = ctx.get('sessions')
     const bundle: EngineBundle = {
       ctx,
       images,
       engine: ctx.get('compaction'),
       pruner: ctx.get('toolResultPruner'),
       meter: ctx.get('tokenMeter'),
-      sessions: ctx.get('sessions'),
+      sessions,
+      LlmError: runtime.LlmError,
+      prepareSession(id, cwd) {
+        if (runtime === legacy)
+          return (sessions as SessionStore).prepare(id, { meta: { cwd, isSeeded: false, delegationDepth: 0 } })
+        const header = current.buildSessionHeader(id, { cwd })
+        const log = current.checkSessionLog(id, header, undefined, undefined, 'snapshot')
+        return (sessions as current.SessionStore).prepare(new current.ArraySessionData(log), { mode: 'create' })
+      },
     }
     ctx.on('session/flush', async (session: Session) => {
       if (!bundle.flush)
@@ -98,11 +109,12 @@ export async function createEngine(
 export function completionBudget(host: PiHost): number {
   return Number(host.model()?.maxTokens ?? 0)
 }
-export function budget(host: PiHost, config: Policy = {}) {
+export function budget(host: PiHost, config: Policy = {}, selection: EngineSelection = 'latest') {
   const model = host.model()
   if (!model?.contextWindow) return undefined
-  const spec = resolveCompactSpec(
-    resolveTargetPolicy(resolveConfig(config), {
+  const runtime = selection === '0.2.3-alpha.2' ? legacy : current
+  const spec = runtime.resolveCompactSpec(
+    runtime.resolveTargetPolicy(runtime.resolveConfig(config), {
       provider: model.provider,
       model: model.id,
     }),
@@ -147,7 +159,7 @@ export async function executeCompaction(
   else if (trigger === 'pressure') {
     await bundle.ctx.waterfall(
       'agent/pre-step',
-      { agent, signal },
+      { agent, signal, modelSelection: agent.options },
       async () => ({ kind: 'continue' }),
     )
   } else {

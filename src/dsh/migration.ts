@@ -6,7 +6,7 @@ import { exportPiSession, type PiSessionFile } from './convert.ts'
 import { DestinationConflict, escapeSegment, importPiToDsh, nativeDestination } from './import.ts'
 
 export const migrationTargets = ['portable', 'windows-desktop', 'linux-desktop', 'web', 'tui'] as const
-export const dshVersions = ['0.2.2-rc.1', '0.2.2-rc.5', '0.2.3-alpha.2'] as readonly string[]
+export const dshVersions = ['0.2.2-rc.1', '0.2.2-rc.5', '0.2.3-alpha.2', '0.2.3-alpha.4'] as readonly string[]
 
 export function migrationEnvironment() {
   const piHome = path.resolve(process.env.PI_CODING_AGENT_DIR ?? path.join(homedir(), '.pi', 'agent'))

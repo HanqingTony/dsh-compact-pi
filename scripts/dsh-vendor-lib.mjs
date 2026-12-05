@@ -21,6 +21,41 @@ export { toolPairingBalancedBefore } from '@deepseek-ai/dsh-compaction'
 export { selectCompactableRange } from '@deepseek-ai/dsh-compaction-basic/src/region.ts'
 export { resolveConfig, resolveTargetPolicy, resolveCompactSpec } from '@deepseek-ai/dsh-compaction-basic/src/config.ts'
 `
+function runtimeEntry(version) {
+  if (version === '0.2.3-alpha.2') return entry
+  return entry.replace(
+    "export { Session, SessionStore, appendPluginRecord } from '@deepseek-ai/dsh-session'",
+    "export { Session, SessionStore, appendPluginRecord } from '@deepseek-ai/dsh-session-store'\n" +
+    "export { buildSessionHeader, checkSessionLog } from '@deepseek-ai/dsh-session'\n" +
+    "export { ArraySessionData } from '@deepseek-ai/dsh-session-data'",
+  )
+}
+export const snapshotDirectories = ['.', 'alpha4']
+function bundledPackageIdentity(root) {
+  const file = path.join(root, 'packages/llm/llm/src/attribution.ts')
+  return {
+    name: 'dsh-package-identity',
+    setup(builder) {
+      builder.onResolve({ filter: /^node:module$/ }, args => {
+        if (args.importer === file) return { path: 'llm', namespace: 'dsh-package-identity' }
+      })
+      builder.onLoad({ filter: /^llm$/, namespace: 'dsh-package-identity' }, () => {
+        // The original relative require is scoped to dsh-llm, even inside our bundle.
+        const { version } = JSON.parse(readFileSync(path.join(root, 'packages/llm/llm/package.json'), 'utf8'))
+        return { contents: `
+          import { createRequire as nativeRequire } from 'node:module'
+          export function createRequire(url) {
+            const require = nativeRequire(url)
+            return (name) => name === '../package.json' ? { version: ${JSON.stringify(version)} } : require(name)
+          }
+        `, loader: 'js' }
+      })
+      builder.onResolve({ filter: /^node:module$/, namespace: 'dsh-package-identity' }, () =>
+        ({ path: 'node:module', external: true }),
+      )
+    },
+  }
+}
 export const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const builtins = new Set([
   ...builtinModules,
@@ -83,11 +118,11 @@ function sourceExport(dir, subpath) {
   }
   throw new Error(`No source export for ${dir}/${subpath}`)
 }
-export async function upstreamBuild(root, outfile) {
+export async function upstreamBuild(root, outfile, version) {
   const registry = packages(root),
     edges = new Map()
   const result = await build({
-    stdin: { contents: entry, resolveDir: root, loader: 'ts' },
+    stdin: { contents: runtimeEntry(version), resolveDir: root, loader: 'ts' },
     outfile,
     bundle: true,
     platform: 'node',
@@ -96,6 +131,7 @@ export async function upstreamBuild(root, outfile) {
     metafile: true,
     legalComments: 'eof',
     plugins: [
+      bundledPackageIdentity(root),
       {
         name: 'dsh-unmodified-source',
         setup(builder) {
@@ -160,7 +196,7 @@ export async function snapshotBuild(vendor, outfile) {
   )
   return build({
     absWorkingDir: sourceRoot,
-    stdin: { contents: entry, resolveDir: sourceRoot, loader: 'ts' },
+    stdin: { contents: runtimeEntry(manifest.version), resolveDir: sourceRoot, loader: 'ts' },
     outfile,
     bundle: true,
     platform: 'node',
@@ -168,6 +204,7 @@ export async function snapshotBuild(vendor, outfile) {
     target: 'node22',
     legalComments: 'eof',
     plugins: [
+      bundledPackageIdentity(sourceRoot),
       {
         name: 'dsh-snapshot-imports',
         setup(builder) {

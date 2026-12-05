@@ -42,7 +42,7 @@ for (const phase of ['tool', 'summary'] as const) {
         cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
         contextWindow: 8000, maxTokens: 1024 }] as any,
       streamSimple: (model, context, options) => {
-        const summary = JSON.stringify(context.messages.at(-1)).includes('You are now acting as a compaction engine')
+        const summary = /You are now acting as a compaction engine|CONTEXT CHECKPOINT COMPACTION/.test(JSON.stringify(context.messages.at(-1)))
         if (summary) summaryCalls++
         else mainCalls++
         const stream = createAssistantMessageEventStream()

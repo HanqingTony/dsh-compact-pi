@@ -6,6 +6,8 @@ DCP is a Pi plugin that brings DeepSeek Harness (DSH) context compaction to Pi a
 
 I tested several approaches to context compaction, and DSH's own implementation consistently gave me the best results on DeepSeek models. I find its compaction logic more carefully designed than that of most context compaction plugins in the Pi ecosystem. It also works well with other models. [The DSH Context System](https://deepseekdocs.com/en/docs/learn/core/context) · [How DeepSeek Harness Compacts Context](https://www.bytenote.net/article/deepseek-harness-compaction-subsystem)
 
+[Version support](docs/support.md)
+
 ## Install
 
 ```bash

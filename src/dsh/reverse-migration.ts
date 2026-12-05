@@ -10,6 +10,7 @@ import { absolute, digest, directory } from './migration.ts'
 import { resolvePiDestination } from './pi-destination.ts'
 import { DSH_FORMAT_VERSION } from './session.ts'
 import { parseDshFile } from './store.ts'
+import { archivedPi } from '../codec.ts'
 
 interface BackendSelection {
   project: string
@@ -159,7 +160,7 @@ export interface ReverseOptions extends BackendSelection {
   onConflict?: 'copy'
 }
 
-async function prepare(options: ReverseOptions, copyId?: string) {
+async function prepare(options: ReverseOptions, copyId?: string, expectedHash?: string) {
   if (!options.id) throw new Error('Confirm the DSH session ID')
   if (options.onConflict && options.onConflict !== 'copy') throw new Error('Use --on-conflict copy or choose another session')
   const backend = await selectBackend(options)
@@ -167,6 +168,13 @@ async function prepare(options: ReverseOptions, copyId?: string) {
   const selected = sessions.find(session => session.id === options.id)
   if (!selected) throw new Error('The selected DSH session is no longer uniquely available. Refresh the list.')
   const raw = await fs.readFile(selected.file)
+  const sha256 = digest(raw)
+  if (expectedHash && expectedHash !== sha256)
+    throw new Error('The source changed. Generate and confirm a new plan.')
+  const dsh = await parseDshFile(selected.file, raw)
+  if (!dsh || dsh.header.id !== selected.id) throw new Error('The selected DSH session changed')
+  const contextNotice = archivedPi(dsh.header, dsh.events) ? undefined
+    : 'Pi will receive the active DSH context as a linear session. Earlier compacted history and DSH-specific state remain in the source.'
   const { sdk, ...destination } = await resolvePiDestination(options)
   const timestamp = new Date(selected.createdAt).toISOString().replace(/[:.]/g, '-')
   const outputFor = (id: string) => path.join(destination.sessionDir, `${timestamp}_${id}.jsonl`)
@@ -192,10 +200,10 @@ async function prepare(options: ReverseOptions, copyId?: string) {
   }
   const plan = {
     host: hostname(), platform: process.platform, backend, source: selected.file,
-    sourceSessionId: selected.id, sourceCwd: selected.cwd, sha256: digest(raw),
+    sourceSessionId: selected.id, sourceCwd: selected.cwd, sha256, contextNotice,
     ...destination, output: outputFor(sessionId), sessionId, conflict,
   }
-  return { sdk, raw, plan }
+  return { sdk, dsh, plan }
 }
 
 export async function planReverseMigration(options: ReverseOptions) {
@@ -208,11 +216,9 @@ type ReversePlan = Awaited<ReturnType<typeof planReverseMigration>>
 export async function applyReverseMigration(saved: ReversePlan, confirmation: string) {
   if (saved.schema !== 1 || !confirmation || confirmation !== saved.confirmation)
     throw new Error('Apply requires the confirmation code from the approved plan')
-  const { plan, sdk, raw } = await prepare(saved.options, saved.sessionId)
+  const { plan, sdk, dsh } = await prepare(saved.options, saved.sessionId, saved.sha256)
   if (digest(JSON.stringify(plan)).slice(0, 12) !== confirmation)
     throw new Error('The source or destination changed. Generate and confirm a new plan.')
-  const dsh = await parseDshFile(plan.source, raw)
-  if (!dsh || dsh.header.id !== plan.sourceSessionId) throw new Error('The selected DSH session changed')
   const { header, entries } = await convertDshSession(dsh, plan.backend.home)
   await fs.mkdir(plan.sessionDir, { recursive: true, mode: 0o700 })
   if (await fs.realpath(plan.sessionDir) !== plan.sessionDir)
