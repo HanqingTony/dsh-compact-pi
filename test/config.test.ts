@@ -158,6 +158,7 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     let prompt = 'A factual summary'
     let idle = true
     let reloads = 0
+    let terminalRows = 32
     const ctx = {
       cwd: dir, mode: 'tui', hasUI: true, isIdle: () => idle,
       sessionManager: { getBranch: () => [] },
@@ -166,12 +167,17 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
         custom: async (factory: any) => {
           let result: unknown
           const panel = factory(
-            { requestRender() {} },
+            { requestRender() {}, terminal: { get rows() { return terminalRows } } },
             { bold: (line: string) => line, inverse: (line: string) => 'FOCUS ' + line, fg: (_color: string, line: string) => line },
             { matches: (data: string, key: string) => data === key },
             (value: unknown) => { result = value },
           )
-          const render = () => panel.render(100) as string[]
+          const render = () => {
+            const rows = panel.render(100) as string[]
+            assert.ok(rows.length <= terminalRows - 2)
+            assert.equal(rows.filter(row => row.startsWith('FOCUS ')).length, 1)
+            return rows
+          }
           frames.push(render().join('\n'))
           const choice = choices.shift()
           if (choice === undefined) panel.handleInput('tui.select.cancel')
@@ -221,10 +227,16 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'native' })
     assert.equal(reloads, 3)
     assert.deepEqual(choices, [])
+    terminalRows = 11
+    choices.push('0.2.3-alpha.2', 'Close')
+    await run('', ctx)
+    assert.match(frames.at(-1)!, /of \d+ · Enter to choose/)
+    assert.equal((await loadConfig(dir, agentDir)).compactionEngine, '0.2.3-alpha.2')
+    assert.equal(reloads, 4)
     await run('prompt', ctx)
     idle = false
     await run('engine', ctx)
-    assert.equal(reloads, 3)
+    assert.equal(reloads, 4)
   } finally {
     if (previous === undefined) delete process.env.PI_CODING_AGENT_DIR
     else process.env.PI_CODING_AGENT_DIR = previous

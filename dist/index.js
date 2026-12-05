@@ -71033,20 +71033,33 @@ async function pickSetting(ctx, rows, focus) {
   }
   return ctx.ui.custom((tui, theme, keys, done) => {
     let index = focus ? Math.max(0, choices.findIndex((row) => rowKey(row.choice) === rowKey(focus))) : 0;
+    const headerEnd = rows.findIndex((row) => row.label === "");
+    let offset = 0;
     return {
       invalidate() {
       },
       render(width) {
         const selected = choices[index];
+        const height = Math.max(1, tui.terminal.rows - 2);
+        const header = height >= headerEnd + 4 ? rows.slice(0, headerEnd) : [];
+        const body = header.length ? rows.slice(headerEnd) : rows;
+        const footer = height >= 3;
+        const available = height - header.length - Number(footer);
+        const selectedRow = body.indexOf(selected);
+        offset = Math.max(0, Math.min(offset, body.length - available, selectedRow));
+        offset = Math.max(offset, selectedRow - available + 1);
+        const end = Math.min(body.length, offset + available);
+        const more = offset > 0 || end < body.length;
+        const hint = more ? `${offset + 1}\u2013${end} of ${body.length} \xB7 Enter to choose \xB7 Esc to close` : "Enter to choose \xB7 Esc to close";
         return [
-          ...rows.map((row) => {
+          ...[...header, ...body.slice(offset, end)].map((row) => {
             const columns = row.label.startsWith("  Prompt: ") ? Math.floor(width / 2) : width;
             const chars = Array.from(row.label);
             const line = chars.length <= columns ? row.label : chars.slice(0, Math.max(0, columns - 1)).join("") + "\u2026";
             if (row === selected) return theme.inverse(line);
             return row.choice || !line ? line : theme.bold(line);
           }),
-          theme.fg("dim", "Use your selection keys to move. Enter to choose. Esc to close.".slice(0, width))
+          ...footer ? [theme.fg("dim", hint.slice(0, width))] : []
         ];
       },
       handleInput(data) {
@@ -71058,7 +71071,7 @@ async function pickSetting(ctx, rows, focus) {
         tui.requestRender();
       }
     };
-  });
+  }, { overlay: true, overlayOptions: { margin: 1 } });
 }
 async function configureCompaction(args, ctx, idle) {
   const option = args.trim();

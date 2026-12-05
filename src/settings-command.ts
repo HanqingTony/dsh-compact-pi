@@ -64,12 +64,28 @@ async function pickSetting(ctx: ExtensionCommandContext, rows: Row[], focus?: Ch
   }
   return ctx.ui.custom<Choice | undefined>((tui, theme, keys, done) => {
     let index = focus ? Math.max(0, choices.findIndex(row => rowKey(row.choice) === rowKey(focus))) : 0
+    const headerEnd = rows.findIndex(row => row.label === '')
+    let offset = 0
     return {
       invalidate() {},
       render(width) {
         const selected = choices[index]
+        const height = Math.max(1, tui.terminal.rows - 2)
+        const header = height >= headerEnd + 4 ? rows.slice(0, headerEnd) : []
+        const body = header.length ? rows.slice(headerEnd) : rows
+        const footer = height >= 3
+        const available = height - header.length - Number(footer)
+        const selectedRow = body.indexOf(selected)
+        // Keep the focused option inside the viewport after navigation or a resize.
+        offset = Math.max(0, Math.min(offset, body.length - available, selectedRow))
+        offset = Math.max(offset, selectedRow - available + 1)
+        const end = Math.min(body.length, offset + available)
+        const more = offset > 0 || end < body.length
+        const hint = more
+          ? `${offset + 1}–${end} of ${body.length} · Enter to choose · Esc to close`
+          : 'Enter to choose · Esc to close'
         return [
-          ...rows.map(row => {
+          ...[...header, ...body.slice(offset, end)].map(row => {
             // Only the prompt preview can contain wide or user-supplied characters.
             const columns = row.label.startsWith('  Prompt: ') ? Math.floor(width / 2) : width
             const chars = Array.from(row.label)
@@ -77,7 +93,7 @@ async function pickSetting(ctx: ExtensionCommandContext, rows: Row[], focus?: Ch
             if (row === selected) return theme.inverse(line)
             return row.choice || !line ? line : theme.bold(line)
           }),
-          theme.fg('dim', 'Use your selection keys to move. Enter to choose. Esc to close.'.slice(0, width)),
+          ...(footer ? [theme.fg('dim', hint.slice(0, width))] : []),
         ]
       },
       handleInput(data) {
@@ -89,7 +105,7 @@ async function pickSetting(ctx: ExtensionCommandContext, rows: Row[], focus?: Ch
         tui.requestRender()
       },
     }
-  })
+  }, { overlay: true, overlayOptions: { margin: 1 } })
 }
 
 export async function configureCompaction(args: string, ctx: ExtensionCommandContext, idle: () => boolean) {
