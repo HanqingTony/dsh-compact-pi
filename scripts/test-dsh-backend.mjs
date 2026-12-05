@@ -1,7 +1,7 @@
 /** Exercise the actual released JSONL backend and the Pi picker without provider calls. */
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -77,7 +77,11 @@ async function exerciseBackend(root) {
         const exact = run(...importArgs, '--plan-file', exactFile)
         assert.equal(exact.contextNotice, undefined)
         const restored = run('import-dsh', 'apply', '--plan-file', exactFile, '--confirm', exact.confirmation)
-        assert.deepEqual((await readFile(restored.output, 'utf8')).trim().split('\n').map(JSON.parse), rows)
+        // Import writes the approved workspace's canonical path, including Windows short-path aliases.
+        const canonicalWorkspace = await realpath(workspace)
+        assert.deepEqual((await readFile(restored.output, 'utf8')).trim().split('\n').map(JSON.parse), [
+          { ...rows[0], cwd: canonicalWorkspace }, rows[1],
+        ])
         const turn = Math.max(0, ...events.filter(event => event.type === 'turn/start').map(event => event.data.turn)) + 1
         await handle.append([
           { type: 'turn/start', seq: events.length, time: Date.now(), data: { turn } },
