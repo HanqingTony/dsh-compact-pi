@@ -12,9 +12,19 @@ import {
   SettingsManager,
 } from '@earendil-works/pi-coding-agent'
 const root = path.resolve(import.meta.dirname, '..')
-const dir = mkdtempSync(path.join(os.tmpdir(), 'dcp-package-'))
 const npm = (args, options) => execFileSync(process.execPath, [process.env.npm_execpath, ...args], options)
-try {
+
+function runPackageTest() {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'dcp-package-'))
+  try {
+    // Exit the process that loaded the installed sharp addon before deleting it on Windows.
+    execFileSync(process.execPath, [import.meta.filename, dir], { stdio: 'inherit' })
+  } finally {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5 })
+  }
+}
+
+async function exercisePackage(dir) {
   const report = JSON.parse(
     npm(['pack', '--json'], { cwd: root, encoding: 'utf8' }),
   )
@@ -168,6 +178,8 @@ try {
   console.log(
     `Isolated npm install, image execution, pi install and extension loading passed: ${packed[0].filename}`,
   )
-} finally {
-  rmSync(dir, { recursive: true, force: true })
 }
+
+const fixtureDir = process.argv[2]
+if (fixtureDir) await exercisePackage(fixtureDir)
+else runPackageTest()
