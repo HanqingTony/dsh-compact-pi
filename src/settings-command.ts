@@ -1,4 +1,5 @@
 import type { ExtensionCommandContext } from '@earendil-works/pi-coding-agent'
+import { truncateToWidth } from '@earendil-works/pi-tui/dist/utils.js'
 import {
   loadCompactionConfig, readCompactionSettings, saveCompactionSettings,
   type CompactionSettings, type SettingScope, type SummaryPrompt,
@@ -80,7 +81,10 @@ async function pickSetting(ctx: ExtensionCommandContext, rows: Row[], focus?: Ch
       invalidate() {},
       render(width) {
         const selected = choices[index]
-        const height = Math.max(1, tui.terminal.rows - 2)
+        const framed = width >= 3 && tui.terminal.rows >= 5
+        const inset = framed ? 2 : 0
+        const columns = width - inset
+        const height = Math.max(1, tui.terminal.rows - 2 - inset)
         const header = height >= headerEnd + 4 ? rows.slice(0, headerEnd) : []
         const body = header.length ? rows.slice(headerEnd) : rows
         const footer = height >= 3
@@ -94,16 +98,21 @@ async function pickSetting(ctx: ExtensionCommandContext, rows: Row[], focus?: Ch
         const hint = more
           ? `${offset + 1}–${end} of ${body.length} · Enter to choose · Esc to close`
           : 'Enter to choose · Esc to close'
-        return [
+        const lines = [
           ...[...header, ...body.slice(offset, end)].map(row => {
-            const wide = row.label.startsWith('  Prompt: ')
-            const columns = wide ? Math.floor(width / 2) : width
-            const chars = Array.from(row.label)
-            const line = chars.length <= columns ? row.label : chars.slice(0, Math.max(0, columns - 1)).join('') + '…'
+            const line = truncateToWidth(row.label, columns, '…', framed)
             if (row === selected) return theme.inverse(line)
-            return row.choice || !line ? line : theme.bold(line)
+            return row.choice || !row.label ? line : theme.bold(line)
           }),
-          ...(footer ? [theme.fg('dim', hint.slice(0, width))] : []),
+          ...(footer ? [theme.fg('dim', truncateToWidth(hint, columns, '…', framed))] : []),
+        ]
+        if (!framed) return lines
+        const rule = '─'.repeat(columns)
+        const edge = theme.fg('border', '│')
+        return [
+          theme.fg('border', `┌${rule}┐`),
+          ...lines.map(line => `${edge}${line}${edge}`),
+          theme.fg('border', `└${rule}┘`),
         ]
       },
       handleInput(data) {

@@ -174,8 +174,14 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
             (value: unknown) => { result = value },
           )
           const render = () => {
-            const rows = panel.render(100) as string[]
-            assert.ok(rows.length <= terminalRows - 2)
+            const window = panel.render(100) as string[]
+            assert.ok(window.length <= terminalRows - 2)
+            assert.match(window[0]!, /^┌─{98}┐$/)
+            assert.match(window.at(-1)!, /^└─{98}┘$/)
+            const rows = window.slice(1, -1).map(line => {
+              assert.match(line, /^│.*│$/)
+              return line.slice(1, -1).trimEnd()
+            })
             assert.equal(rows.filter(row => row.startsWith('FOCUS ')).length, 1)
             return rows
           }
