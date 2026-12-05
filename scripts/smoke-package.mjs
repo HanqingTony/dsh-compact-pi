@@ -1,6 +1,6 @@
 /** Verify the shipped tarball in a directory with no checkout or DSH links. */
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, existsSync } from 'node:fs'
+import { mkdtempSync, readFileSync, realpathSync, rmSync, existsSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import assert from 'node:assert/strict'
@@ -18,7 +18,7 @@ function runPackageTest() {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'dcp-package-'))
   try {
     // Exit the process that loaded the installed sharp addon before deleting it on Windows.
-    execFileSync(process.execPath, [import.meta.filename, dir], { stdio: 'inherit' })
+    execFileSync(process.execPath, [import.meta.filename, realpathSync(dir)], { stdio: 'inherit' })
   } finally {
     rmSync(dir, { recursive: true, force: true, maxRetries: 5 })
   }
