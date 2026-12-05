@@ -33,9 +33,9 @@ If a historical summary model is unavailable in pi, use the picker to select an 
 
 ### Configure the prompt and engine in Pi
 
-Run `/dcp-setting` while Pi is idle. The top of the menu shows the effective engine and summary prompt. Select **Workspace** or **Global** under **Save settings for**, then edit either setting. The selected scope applies to subsequent edits in that menu. A checkmark shows the saved choice in each group. Closing the menu reloads Pi after edits. Use `/dcp-setting prompt` to focus **编辑摘要提示词** (Edit summary prompt) or `/dcp-setting engine` to start in the engine group.
+Run `/dcp-setting` while Pi is idle. The top of the menu shows the effective engine and summary prompt. Select **Workspace** or **Global** under **Save settings for**, then edit either setting. The selected scope applies to subsequent edits in that menu. A checkmark shows the saved choice in each group. Closing the menu reloads Pi after edits. Use `/dcp-setting prompt` to focus **Edit custom summary prompt** or `/dcp-setting engine` to start in the engine group.
 
-The edit action opens a multiline editor prefilled with the current custom text for that scope. It keeps the existing custom mode. If the scope uses the upstream prompt, the labeled **编辑摘要提示词（启用覆盖）** action enables override mode when you save the new text. Switching between append and override preserves saved text.
+DCP stores the custom text in its configuration and applies it when requesting a summary. The edit action opens a multiline editor prefilled with the current custom text for that scope. It keeps the existing custom mode. If the scope uses the upstream prompt, the labeled **Edit custom summary prompt (enable override)** action enables override mode when you save the new text. Switching between append and override preserves saved text.
 
 Choose `latest` for the newest validated engine bundled in DCP, or pin one of the displayed DSH versions. Confirm the effective engine and prompt mode with `/dcp-status`. The selected engine supplies the upstream instruction for `native` and `append`. The `override` text is used with either engine.
 

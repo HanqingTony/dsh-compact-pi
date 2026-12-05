@@ -198,7 +198,8 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
           }
           return result
         },
-        editor: async (_title: string, prefill: string | undefined) => {
+        editor: async (title: string, prefill: string | undefined) => {
+          assert.equal(title, 'Edit custom summary prompt')
           editorInputs.push(prefill)
           return prompt
         },
@@ -207,19 +208,19 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     }
     await events.get('session_start')({}, ctx)
     const run = commands.get('dcp-setting').handler
-    choices.push('Global', '编辑摘要提示词（启用覆盖）', '0.2.3-alpha.4', 'Close')
+    choices.push('Global', 'Edit custom summary prompt (enable override)', '0.2.3-alpha.4', 'Close')
     await run('', ctx)
     assert.equal(reloads, 1)
     assert.match(frames[0]!, /^Effective configuration\n  Compact engine: \(DSH\)0\.2\.3-alpha\.4 \(latest\)\n  Prompt: native/)
-    assert.ok(frames[0]!.includes('自定义摘要提示词'))
-    assert.ok(frames[0]!.indexOf('Save settings for') < frames[0]!.indexOf('自定义摘要提示词'))
+    assert.ok(frames[0]!.includes('Custom summary prompt'))
+    assert.ok(frames[0]!.indexOf('Save settings for') < frames[0]!.indexOf('Custom summary prompt'))
     assert.match(frames[0]!, /\[✓\] Workspace/)
     assert.ok(frames.some(frame => frame.includes('[✓] Global') && frame.includes('[✓] override')
       && frame.includes('Prompt modified: override') && frame.includes('Prompt: A factual summary')))
     assert.equal((await loadConfig(dir, agentDir)).compactionEngine, '0.2.3-alpha.4')
     assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'override', text: prompt })
     prompt = 'Preserve exact decisions'
-    choices.push('0.2.3-alpha.2', 'append', '编辑摘要提示词', 'Close')
+    choices.push('0.2.3-alpha.2', 'append', 'Edit custom summary prompt', 'Close')
     await run('engine', ctx)
     assert.deepEqual(await loadConfig(dir, agentDir), {
       audit: true, policy: { retainTokens: 123 },
@@ -241,7 +242,7 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     assert.equal((await loadConfig(dir, agentDir)).compactionEngine, '0.2.3-alpha.2')
     assert.equal(reloads, 4)
     prompt = undefined
-    choices.push('编辑摘要提示词（启用覆盖）', 'Close')
+    choices.push('Edit custom summary prompt (enable override)', 'Close')
     await run('prompt', ctx)
     assert.deepEqual((await loadConfig(dir, agentDir)).summaryPrompt, { mode: 'native' })
     idle = false

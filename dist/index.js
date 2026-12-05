@@ -70993,6 +70993,7 @@ Persistence: pi append-only log (current branch)`;
 };
 
 // src/settings-command.ts
+var editPromptLabel = "Edit custom summary prompt";
 var check3 = (selected) => selected ? "[\u2713]" : "[ ]";
 var rowKey = (choice) => JSON.stringify(choice);
 var promptForScope = (scope, current, scoped) => {
@@ -71015,9 +71016,9 @@ function settingsRows(current, scoped, scope, saved) {
   rows.push({ label: "" }, { label: "Save settings for" });
   for (const value of ["workspace", "global"])
     rows.push({ label: `  ${check3(scope === value)} ${value === "workspace" ? "Workspace" : "Global"}`, choice: { kind: "scope", value } });
-  rows.push({ label: "" }, { label: "\u81EA\u5B9A\u4E49\u6458\u8981\u63D0\u793A\u8BCD" });
+  rows.push({ label: "" }, { label: "Custom summary prompt" });
   rows.push({
-    label: promptForScope(scope, current, scoped) ? "  \u7F16\u8F91\u6458\u8981\u63D0\u793A\u8BCD" : "  \u7F16\u8F91\u6458\u8981\u63D0\u793A\u8BCD\uFF08\u542F\u7528\u8986\u76D6\uFF09",
+    label: promptForScope(scope, current, scoped) ? `  ${editPromptLabel}` : `  ${editPromptLabel} (enable override)`,
     choice: { kind: "edit-prompt" }
   });
   for (const value of [void 0, "native", "override", "append"])
@@ -71033,7 +71034,7 @@ async function pickSetting(ctx, rows, focus) {
   const title = rows.slice(0, rows.findIndex((row) => row.label === "")).map((row) => row.label).join("\n");
   if (ctx.mode !== "tui") {
     const labels = choices.map(({ choice, label }) => {
-      const group = { scope: "Save settings for", prompt: "\u81EA\u5B9A\u4E49\u6458\u8981\u63D0\u793A\u8BCD", "edit-prompt": "", engine: "Engine", close: "" }[choice.kind];
+      const group = { scope: "Save settings for", prompt: "Custom summary prompt", "edit-prompt": "", engine: "Engine", close: "" }[choice.kind];
       return group ? `${group}  ${label.trim()}` : label.trim();
     });
     const answer = await ctx.ui.select(title, labels);
@@ -71061,7 +71062,7 @@ async function pickSetting(ctx, rows, focus) {
         const hint = more ? `${offset + 1}\u2013${end} of ${body.length} \xB7 Enter to choose \xB7 Esc to close` : "Enter to choose \xB7 Esc to close";
         return [
           ...[...header, ...body.slice(offset, end)].map((row) => {
-            const wide = row.label.startsWith("  Prompt: ") || /[\u2e80-\uffef]/.test(row.label);
+            const wide = row.label.startsWith("  Prompt: ");
             const columns = wide ? Math.floor(width / 2) : width;
             const chars = Array.from(row.label);
             const line = chars.length <= columns ? row.label : chars.slice(0, Math.max(0, columns - 1)).join("") + "\u2026";
@@ -71114,7 +71115,7 @@ async function configureCompaction(args, ctx, idle) {
         const previous = promptForScope(scope, current, scoped);
         const mode = choice.kind === "edit-prompt" ? previous?.mode ?? "override" : choice.value;
         if (mode !== "override" && mode !== "append") continue;
-        const text = choice.kind === "edit-prompt" || !previous ? await ctx.ui.editor("\u7F16\u8F91\u6458\u8981\u63D0\u793A\u8BCD", previous?.text) : previous.text;
+        const text = choice.kind === "edit-prompt" || !previous ? await ctx.ui.editor(editPromptLabel, previous?.text) : previous.text;
         if (text === void 0) continue;
         if (!text.trim()) {
           ctx.ui.notify("dcp: a custom summary prompt needs text", "warning");

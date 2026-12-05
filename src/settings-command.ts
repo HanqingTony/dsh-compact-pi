@@ -17,6 +17,7 @@ interface Row {
   choice?: Choice
 }
 
+const editPromptLabel = 'Edit custom summary prompt'
 const check = (selected: boolean) => selected ? '[✓]' : '[ ]'
 const rowKey = (choice: Choice) => JSON.stringify(choice)
 const promptForScope = (scope: SettingScope, current: CompactionSettings, scoped: CompactionSettings) => {
@@ -46,9 +47,9 @@ function settingsRows(
   rows.push({ label: '' }, { label: 'Save settings for' })
   for (const value of ['workspace', 'global'] as const)
     rows.push({ label: `  ${check(scope === value)} ${value === 'workspace' ? 'Workspace' : 'Global'}`, choice: { kind: 'scope', value } })
-  rows.push({ label: '' }, { label: '自定义摘要提示词' })
+  rows.push({ label: '' }, { label: 'Custom summary prompt' })
   rows.push({
-    label: promptForScope(scope, current, scoped) ? '  编辑摘要提示词' : '  编辑摘要提示词（启用覆盖）',
+    label: promptForScope(scope, current, scoped) ? `  ${editPromptLabel}` : `  ${editPromptLabel} (enable override)`,
     choice: { kind: 'edit-prompt' },
   })
   for (const value of [undefined, 'native', 'override', 'append'] as const)
@@ -65,7 +66,7 @@ async function pickSetting(ctx: ExtensionCommandContext, rows: Row[], focus?: Ch
   const title = rows.slice(0, rows.findIndex(row => row.label === '')).map(row => row.label).join('\n')
   if (ctx.mode !== 'tui') {
     const labels = choices.map(({ choice, label }) => {
-      const group = { scope: 'Save settings for', prompt: '自定义摘要提示词', 'edit-prompt': '', engine: 'Engine', close: '' }[choice.kind]
+      const group = { scope: 'Save settings for', prompt: 'Custom summary prompt', 'edit-prompt': '', engine: 'Engine', close: '' }[choice.kind]
       return group ? `${group}  ${label.trim()}` : label.trim()
     })
     const answer = await ctx.ui.select(title, labels)
@@ -95,7 +96,7 @@ async function pickSetting(ctx: ExtensionCommandContext, rows: Row[], focus?: Ch
           : 'Enter to choose · Esc to close'
         return [
           ...[...header, ...body.slice(offset, end)].map(row => {
-            const wide = row.label.startsWith('  Prompt: ') || /[\u2e80-\uffef]/.test(row.label)
+            const wide = row.label.startsWith('  Prompt: ')
             const columns = wide ? Math.floor(width / 2) : width
             const chars = Array.from(row.label)
             const line = chars.length <= columns ? row.label : chars.slice(0, Math.max(0, columns - 1)).join('') + '…'
@@ -151,7 +152,7 @@ export async function configureCompaction(args: string, ctx: ExtensionCommandCon
         const mode = choice.kind === 'edit-prompt' ? previous?.mode ?? 'override' : choice.value
         if (mode !== 'override' && mode !== 'append') continue
         const text = choice.kind === 'edit-prompt' || !previous
-          ? await ctx.ui.editor('编辑摘要提示词', previous?.text)
+          ? await ctx.ui.editor(editPromptLabel, previous?.text)
           : previous.text
         if (text === undefined) continue
         if (!text.trim()) {
