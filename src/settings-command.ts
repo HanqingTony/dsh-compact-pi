@@ -34,8 +34,8 @@ function settingsRows(
   const inherit = scope === 'global' ? 'Use default' : 'Inherit global'
   const rows: Row[] = [
     { label: saved ? 'Effective configuration after closing' : 'Effective configuration' },
-    { label: `  DSH engine: ${engineInfo(current.compactionEngine).version}${!current.compactionEngine || current.compactionEngine === 'latest' ? ' (latest)' : ' (pinned)'}` },
-    { label: `  Summary prompt: ${mode}` },
+    { label: `  Compact engine: (DSH)${engineInfo(current.compactionEngine).version}${!current.compactionEngine || current.compactionEngine === 'latest' ? ' (latest)' : ' (pinned)'}` },
+    { label: mode === 'native' ? '  Prompt: native' : `  Prompt modified: ${mode}` },
   ]
   if (current.summaryPrompt && current.summaryPrompt.mode !== 'native') {
     const preview = current.summaryPrompt.text.split(/\r?\n/, 1)[0]!
