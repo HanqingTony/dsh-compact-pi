@@ -26,6 +26,8 @@ DCP runs the upstream DSH plugins unchanged, with Cordis dependency injection an
 
 [Compatibility](docs/compatibility.md) · [Maintaining the upstream source](docs/upstream-update.md)
 
+Use `/dcp-setting engine` to follow the latest bundled engine with `latest` or pin a specific version. Run `/dcp-history` to preview checkpoints or add search terms to find original messages on the current branch.
+
 ### Two-way session migration between DSH and Pi
 
 DCP includes migration wizard skills you can start by asking in chat. Choose a session and confirm the destination in the wizard to write the migrated session. A Pi export gives DSH the compacted context of the active branch and archives the original Pi entries. Importing an unchanged export restores the full branch tree and metadata.

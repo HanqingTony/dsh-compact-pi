@@ -3,12 +3,14 @@ import type {
   ExtensionAPI,
   ExtensionContext,
 } from '@earendil-works/pi-coding-agent'
+import { registerHistory } from './history.ts'
 import { DshBridge } from './bridge.ts'
 import { loadCompactionConfig, saveSummaryModel, summaryModelLabel } from './config.ts'
 import { describeSummary } from './compaction-info.ts'
 import { configureCompaction } from './settings-command.ts'
 
 export default function dcp(pi: ExtensionAPI): void {
+  registerHistory(pi)
   let bridge: DshBridge | undefined
   let displayContext: ExtensionContext | undefined
   let settingsOpen = false

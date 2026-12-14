@@ -20,7 +20,7 @@ const root = path.resolve(process.argv[2] ?? '../deepseek-harness')
 const version = JSON.parse(readFileSync(
   path.join(root, 'packages/compaction/compaction-basic/package.json'), 'utf8',
 )).version
-const directories = { '0.2.3-alpha.2': '.', '0.2.3-alpha.4': 'alpha4' }
+const directories = { '0.2.3-alpha.2': '.', '0.2.3-alpha.4': 'alpha4', '0.3.0-rc.1': 'rc1' }
 if (!Object.hasOwn(directories, version)) throw new Error(`No DCP adapter for DSH ${version}`)
 const revision = (ref) => execFileSync('git', ['-C', root, 'rev-parse', ref], { encoding: 'utf8' }).trim()
 const commit = revision('HEAD')

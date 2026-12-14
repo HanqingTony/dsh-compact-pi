@@ -5,6 +5,8 @@ description: Guide a user through exporting a selected Pi session or importing i
 
 # Migrate a Pi session to DSH
 
+Direct migration supports the JSONL versions in `docs/support.md`. Stop on a SQLite warning and ask for a confirmed JSONL location. Never pick a substitute store. For a rewind, explain that only its active branch will be imported before requesting approval.
+
 Use `dcp-session migrate` or `node <package-root>/dist/dcp-session.mjs migrate`. Check `--help`. The bundled skill is two directories below the package root. When installed under a skill home, resolve its symlink or locate the DCP package from Pi's package list.
 
 ## Ask one question and wait for the answer

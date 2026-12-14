@@ -114,8 +114,8 @@ for (const phase of ['tool', 'summary'] as const) {
       assert.deepEqual(errors, [])
       assert.equal(session.agent.state.messages.at(-1).stopReason, 'stop')
     } finally {
-      session?.dispose()
-      rmSync(dir, { recursive: true, force: true })
+      await session?.dispose()
+      rmSync(dir, { recursive: true, force: true, maxRetries: 5 })
     }
   })
 }

@@ -12,7 +12,7 @@ const root = path.resolve(import.meta.dirname, '..')
 const piPackage = '@earendil-works/pi-coding-agent'
 const baselinePi = '1.5.2'
 const baselineRevision = '1f43099c0273a3edcbe5353a4aaf32884efd1fc9' // DCP 0.2.2b3
-const candidate = process.argv[2] ?? process.env.DCP_TEST_PI_VERSION ?? '1.8.0'
+const candidate = process.argv[2] ?? process.env.DCP_TEST_PI_VERSION ?? '1.10.0'
 assert.match(candidate, /^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/, 'Pass an exact pi version')
 const summary = 'DCP_RESUME_SUMMARY'
 const tail = 'DCP_RETAINED_TAIL'
@@ -230,8 +230,8 @@ async function verify() {
     }).png().toBuffer()).toString('base64'),
   }
   for (const [mode, trigger] of [['automatic', 'pressure'], ['manual', 'manual']]) {
-    const engine = trigger === 'manual' ? '0.2.3-alpha.2' : '0.2.3-alpha.4'
-    const nextEngine = trigger === 'manual' ? '0.2.3-alpha.4' : '0.2.3-alpha.2'
+    const engine = trigger === 'manual' ? '0.2.3-alpha.2' : '0.3.0-rc.1'
+    const nextEngine = trigger === 'manual' ? '0.3.0-rc.1' : '0.2.3-alpha.2'
     const file = await run(upgraded, mode, extension, { image, manual: trigger === 'manual', engine })
     const session = readFileSync(file, 'utf8').trimEnd().split('\n').map(JSON.parse)
     const checkpoint = session.find((entry) => entry.type === 'compaction' && entry.summary.includes(summary))

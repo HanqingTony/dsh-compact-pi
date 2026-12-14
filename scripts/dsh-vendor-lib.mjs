@@ -23,14 +23,17 @@ export { resolveConfig, resolveTargetPolicy, resolveCompactSpec } from '@deepsee
 `
 function runtimeEntry(version) {
   if (version === '0.2.3-alpha.2') return entry
-  return entry.replace(
+  const extra = version === '0.3.0-rc.1'
+    ? "export { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit/src/session-data.ts'\n"
+    : ''
+  return extra + entry.replace(
     "export { Session, SessionStore, appendPluginRecord } from '@deepseek-ai/dsh-session'",
     "export { Session, SessionStore, appendPluginRecord } from '@deepseek-ai/dsh-session-store'\n" +
     "export { buildSessionHeader, checkSessionLog } from '@deepseek-ai/dsh-session'\n" +
     "export { ArraySessionData } from '@deepseek-ai/dsh-session-data'",
   )
 }
-export const snapshotDirectories = ['.', 'alpha4']
+export const snapshotDirectories = ['.', 'alpha4', 'rc1']
 function bundledPackageIdentity(root) {
   const file = path.join(root, 'packages/llm/llm/src/attribution.ts')
   return {

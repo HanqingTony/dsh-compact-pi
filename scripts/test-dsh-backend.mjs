@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url'
 import { zstdDecompressSync } from 'node:zlib'
 import sharp from 'sharp'
 
-const version = '0.2.3-alpha.4'
+const version = process.env.DCP_TEST_DSH_VERSION ?? '0.3.0-rc.1'
 const backendPackage = '@deepseek-ai/dsh-session-persistence-jsonl'
 const cli = path.resolve(import.meta.dirname, '../dist/dcp-session.mjs')
 const moduleAt = (file) => import(pathToFileURL(file).href)

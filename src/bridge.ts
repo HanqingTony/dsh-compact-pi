@@ -49,18 +49,18 @@ export interface Transaction {
   events?: DshEvent[]
   info?: CompactionInfo
 }
-function canonical(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`
+function canonical(value: unknown, legacy = false, root = true): string {
+  if (Array.isArray(value)) return `[${value.map(item => canonical(item, legacy, false)).join(',')}]`
   if (value && typeof value === 'object')
     return `{${Object.entries(value)
-      .filter(([key, value]) => key !== 'timestamp' && value !== undefined)
+      .filter(([key, value]) => (key !== 'timestamp' || (!root && !legacy)) && value !== undefined)
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([key, value]) => `${JSON.stringify(key)}:${canonical(value)}`)
+      .map(([key, value]) => `${JSON.stringify(key)}:${canonical(value, legacy, false)}`)
       .join(',')}}`
   return JSON.stringify(value) ?? 'null'
 }
 export function fingerprint(message: AgentMessage): string {
-  return createHash('sha256').update(canonical(message)).digest('hex')
+  return 'v2:' + createHash('sha256').update(canonical(message)).digest('hex')
 }
 export function replay(
   messages: readonly AgentMessage[],
@@ -80,7 +80,9 @@ function replayWithTransactions(
     if (record.version !== 1 || record.before.length > current.length) continue
     if (
       !record.before.every(
-        (hash, index) => hash === fingerprint(current[index]!),
+        (hash, index) => hash === (hash.startsWith('v2:')
+          ? fingerprint(current[index]!)
+          : createHash('sha256').update(canonical(current[index], true)).digest('hex')),
       )
     )
       continue
@@ -114,23 +116,18 @@ export function readTransactions(entries: readonly SessionEntry[]): Transaction[
       return []
     const record = entry.data as Transaction | undefined
     if (record?.version !== 1) return []
-    if (
-      !Array.isArray(record.before) ||
-      !record.before.every((hash) => typeof hash === 'string') ||
-      !Array.isArray(record.after) ||
-      !record.after.every(
-        (slot) =>
-          slot &&
-          (('keep' in slot &&
-            Number.isInteger(slot.keep) &&
-            slot.keep >= 0 &&
-            slot.keep < record.before.length) ||
-            ('message' in slot &&
-              slot.message &&
-              typeof slot.message.role === 'string')),
-      )
-    )
-      throw new Error('dcp: malformed transaction in session log')
+    const valid = Array.isArray(record.before) && record.before.every(hash => typeof hash === 'string')
+      && Array.isArray(record.after) && record.after.every(slot => {
+        if (!slot || typeof slot !== 'object') return false
+        const inRange = (index: number) => Number.isInteger(index) && index >= 0 && index < record.before.length
+        if ('keep' in slot) return inRange(slot.keep) && !('message' in slot)
+        return slot.message && typeof slot.message.role === 'string'
+          && (slot.origin === undefined || inRange(slot.origin))
+      })
+    if (!valid) {
+      console.warn('dcp: skipped malformed transaction', entry.id)
+      return []
+    }
     return [record]
   })
 }
@@ -546,7 +543,7 @@ export class DshBridge {
     const raw: AgentMessage[] = projection.messages.filter(
       (message) => message.role !== 'system',
     )
-    const current = replay(raw, this.records())
+    const { messages: current, origins } = replayWithTransactions(raw, this.records())
     const result = await this.run(
       current,
       event.signal,
@@ -567,13 +564,10 @@ export class DshBridge {
       (index) => index !== undefined,
     )
     if (!result.transaction || firstOriginal <= 0) return undefined
-    const kept = result.messages[firstOriginal]!
-    // The retained boundary must refer to a real pi entry, never to a synthetic
-    // checkpoint. Content hashes survive ordinary projection/reload cloning.
-    const hash = fingerprint(kept)
-    const owner = projection.entries.find((entry) =>
-      entry.messages.some((message) => fingerprint(message) === hash),
-    )
+    // Map across earlier journal rewrites before locating the exact Pi entry.
+    const sourceIndex = origins[result.origins[firstOriginal]!]
+    const kept = sourceIndex === undefined ? undefined : raw[sourceIndex]
+    const owner = kept && projection.entries.find(entry => entry.messages.includes(kept))
     if (!owner)
       throw new Error(
         'dcp: retained boundary no longer belongs to the current pi projection',
@@ -747,6 +741,6 @@ export class DshBridge {
     } catch (error) {
       policy = `policy unavailable: ${String(error)}; configure .pi/dcp.json for this model`
     }
-    return `dcp v${packageInfo.dcpVersion} (dsh-compact-pi) | DSH ${dshInfo.version} (${dshInfo.commit.slice(0, 12)})\ncheckpoints=${this.records().length}; tokens~${this.lastTokens}\n${policy}\n${this.summaryModelStatus()}\nSummary prompt: ${this.config.summaryPrompt?.mode ?? 'native'}\nCompatibility: fixed model; text/tools/images; no input during compaction\nHost: real Cordis plugins, unmodified source snapshot\nPersistence: pi append-only log (current branch)`
+    return `dcp v${packageInfo.dcpVersion} (dsh-compact-pi) | DSH ${dshInfo.version} [${this.config.compactionEngine && this.config.compactionEngine !== 'latest' ? 'pinned' : 'latest'}] (${dshInfo.commit.slice(0, 12)})\ncheckpoints=${this.records().length}; tokens~${this.lastTokens}\n${policy}\n${this.summaryModelStatus()}\nSummary prompt: ${this.config.summaryPrompt?.mode ?? 'native'}\nCompatibility: fixed model; text/tools/images; no input during compaction\nHost: real Cordis plugins, unmodified source snapshot\nPersistence: pi append-only log (current branch)`
   }
 }

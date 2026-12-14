@@ -1,8 +1,9 @@
 /** DSH Session construction and header helpers. */
 
+import { checkSessionLog } from '../../vendor/rc1/dsh-runtime.mjs'
 import { Session } from '../../vendor/dsh-runtime.mjs'
 import {
-  ArraySessionData, checkSessionLog, imageOffloadProjection, Session as CurrentSession,
+  ArraySessionData, imageOffloadProjection, Session as CurrentSession,
 } from '../../vendor/alpha4/dsh-runtime.mjs'
 import {
   SESSION_FORMAT_VERSION,
@@ -18,7 +19,7 @@ export interface DshHeader {
   createdAt: number
   cwd?: string
   parentSession?: string
-  origin?: 'side' | 'subagent'
+  origin?: 'side' | 'subagent' | 'rewind'
   inheritedEventCount?: number
   isSeeded: boolean
   delegationDepth: number

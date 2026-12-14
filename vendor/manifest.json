@@ -3902,7 +3902,7 @@
     }
   ],
   "pi": {
-    "version": "1.8.0",
+    "version": "1.10.0",
     "file": "dist/core/messages.js",
     "sha256": "a869a717c6971c91c40d0ad23afa1ab0ab802d8843a73a93c987815e4c97e84a",
     "projection": {

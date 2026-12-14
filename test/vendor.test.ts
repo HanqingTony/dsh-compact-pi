@@ -4,10 +4,14 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import path from 'node:path'
-import manifest from '../vendor/manifest.json' with { type: 'json' }
-test('the complete vendored source closure is unchanged and core imports never use lib artifacts', () => {
+import { engineInfo, engineVersions } from '../src/dsh/engines.ts'
+const directories = { '0.2.3-alpha.2': '.', '0.2.3-alpha.4': 'alpha4', '0.3.0-rc.1': 'rc1' }
+for (const version of engineVersions)
+test(version + ' the complete vendored source closure is unchanged and core imports never use lib artifacts', () => {
+  const manifest = engineInfo(version)
+  assert.equal(manifest.version, version)
   for (const input of manifest.inputs) {
-    const file = path.resolve('vendor', manifest.sourceDirectory, input.file)
+    const file = path.resolve('vendor', directories[version], manifest.sourceDirectory, input.file)
     assert.equal(
       createHash('sha256').update(readFileSync(file)).digest('hex'),
       input.sha256,

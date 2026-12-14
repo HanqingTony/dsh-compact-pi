@@ -1,6 +1,6 @@
 # Publishing dsh-compact-pi
 
-Use Node.js `^24.22.3 || >=26.13.1`. The package version `0.2.3-b7-a4` denotes DCP build 7 with DSH alpha.4. See the [release naming and support rules](support.md#release-names).
+Use Node.js `^24.22.3 || >=26.13.1`. The package version `0.3.0-b1-rc1` denotes DCP build 1 with DSH 0.3.0-rc.1. See the [release naming and support rules](support.md#release-names).
 
 ## Verify a release
 
@@ -8,7 +8,7 @@ Use Node.js `^24.22.3 || >=26.13.1`. The package version `0.2.3-b7-a4` denotes D
 npm ci
 npm run check
 npm run test:package
-npm run test:resume -- 1.8.0
+npm run test:resume -- 1.10.0
 npm run test:dsh-backend
 ```
 
@@ -21,13 +21,13 @@ See [testing](testing.md) for the resume and migration matrix. If the source sna
 Authenticate interactively with `npm login`, then verify the intended publisher with `npm whoami`. Do not put authentication tokens in this repository.
 
 ```bash
-npm publish ./dsh-compact-pi-0.2.3-b7-a4.tgz --access public --tag latest
+npm publish ./dsh-compact-pi-0.3.0-b1-rc1.tgz --access public --tag latest
 ```
 
 The package's `publishConfig` defaults to the public npm registry and the `beta` tag for candidate builds. Use the tested tarball and set `--tag latest` for the public release. Verify with `npm view dsh-compact-pi dist-tags`. Users can install with `pi install npm:dsh-compact-pi@latest` or pin the exact version.
 
 ```bash
-pi install npm:dsh-compact-pi@0.2.3-b7-a4
+pi install npm:dsh-compact-pi@0.3.0-b1-rc1
 ```
 
 Restart pi or run `/reload`, then `/dcp-status`. Remove a previous local DCP package entry before loading the published package to avoid registering the extension twice. Run `pi list` to identify the installed source and `pi remove <source>` to remove it.
@@ -39,7 +39,7 @@ The package is listed in the [Pi package catalog](https://pi.dev/packages/dsh-co
 GitHub also hosts tagged releases:
 
 ```bash
-pi install git:github.com/HanqingTony/dsh-compact-pi@v0.2.3-b7-a4
+pi install git:github.com/HanqingTony/dsh-compact-pi@v0.3.0-b1-rc1
 ```
 
 A Git release must include `dist/`, `vendor/` and the package manifest so installing it does not require development dependencies or an upstream checkout. Tag only the verified release commit. Keep source provenance and third-party licenses in the repository and tarball.

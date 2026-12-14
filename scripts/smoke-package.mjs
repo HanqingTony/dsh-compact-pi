@@ -69,6 +69,7 @@ async function exercisePackage(dir) {
   const activate = (await import(pathToFileURL(plugin).href)).default
   activate({
     registerMarkdownTransformer() {},
+    registerTool() {},
     registerCommand() {},
     on: (name, handler) => handlers.set(name, handler),
     getAllTools: () => [],

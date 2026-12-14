@@ -8,7 +8,7 @@ on:
     inputs:
       pi_version:
         description: Exact candidate pi version to test
-        default: '1.8.0'
+        default: '1.10.0'
         type: string
 
 permissions:
@@ -22,9 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-    name: Pi ${{ inputs.pi_version || '1.8.0' }} on ${{ matrix.os }}
+    name: Pi ${{ inputs.pi_version || '1.10.0' }} on ${{ matrix.os }}
     env:
-      DCP_TEST_PI_VERSION: ${{ inputs.pi_version || '1.8.0' }}
+      DCP_TEST_PI_VERSION: ${{ inputs.pi_version || '1.10.0' }}
       PI_TELEMETRY: '0'
     steps:
       - uses: actions/checkout@v4

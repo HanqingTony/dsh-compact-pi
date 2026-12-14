@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.0-b1-rc1]
+
+### Engine selection and host
+
+- Target Pi 1.10.0 and bundle the unmodified DSH 0.3.0-rc.1 plugins with the upstream in-memory session data service.
+- Keep `latest`, `0.3.0-rc.1`, `0.2.3-alpha.4` and `0.2.3-alpha.2` as independent choices. The first follows validated updates. Each exact version stays pinned. The settings panel and status show the active policy.
+
+### Session integrity and recall
+
+- Map manual compaction boundaries back to the original Pi entry when messages repeat. Preserve nested tool argument timestamps in new fingerprints and replay older journals with their original fingerprint rules. Skip malformed journal slots with a warning.
+- Preview checkpoints with `/dcp-history` and search original text with `/dcp-history <query>`. The read-only `dcp_history` tool pages through current-branch entries and excludes thinking, image data, tool arguments and its own outputs.
+
+### Migration
+
+- Support the RC1 JSONL backend in plaintext and Zstandard, including image round trips and sessions continued in DSH. Import a rewind from its active branch even when it inherited Pi archive records.
+- Detect SQLite stores before direct migration and request a separate JSONL location.
+
 ## [0.2.3-b7-a4]
 
 ### Pi and compaction engines

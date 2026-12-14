@@ -5,7 +5,7 @@ import path from 'node:path'
 import { createZstdDecompress } from 'node:zlib'
 import { loadConfig, type DshBackend } from '../config.ts'
 import { convertDshSession, readPiSession, writePiSession } from './convert.ts'
-import { DestinationConflict } from './import.ts'
+import { assertJsonlRoot, DestinationConflict } from './import.ts'
 import { absolute, digest, directory } from './migration.ts'
 import { resolvePiDestination } from './pi-destination.ts'
 import { DSH_FORMAT_VERSION } from './session.ts'
@@ -25,6 +25,7 @@ async function checkBackend(name: string, backend: DshBackend, origin: 'config' 
   try {
     const home = await directory(backend.home, 'DSH home')
     const root = await directory(sessionRoot, 'DSH session root')
+    await assertJsonlRoot(root)
     await fs.access(home, fs.constants.R_OK | fs.constants.X_OK)
     await fs.access(root, fs.constants.R_OK | fs.constants.X_OK)
     return { ...details, home, sessionRoot: root, available: true as const }
@@ -173,7 +174,9 @@ async function prepare(options: ReverseOptions, copyId?: string, expectedHash?: 
     throw new Error('The source changed. Generate and confirm a new plan.')
   const dsh = await parseDshFile(selected.file, raw)
   if (!dsh || dsh.header.id !== selected.id) throw new Error('The selected DSH session changed')
-  const contextNotice = archivedPi(dsh.header, dsh.events) ? undefined
+  const contextNotice = dsh.header.origin === 'rewind'
+    ? 'Rewound DSH session. Pi will receive only the active branch as a linear session. The parent remains in DSH.'
+    : archivedPi(dsh.header, dsh.events) ? undefined
     : 'Pi will receive the active DSH context as a linear session. Earlier compacted history and DSH-specific state remain in the source.'
   const { sdk, ...destination } = await resolvePiDestination(options)
   const timestamp = new Date(selected.createdAt).toISOString().replace(/[:.]/g, '-')

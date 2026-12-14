@@ -14,6 +14,7 @@ import {
   type DshEvent,
 } from '../vendor/dsh-runtime.mjs'
 import * as alpha2 from '../vendor/dsh-runtime.mjs'
+import * as rc1 from '../vendor/rc1/dsh-runtime.mjs'
 import * as alpha4 from '../vendor/alpha4/dsh-runtime.mjs'
 import { engineVersions, type EngineVersion } from '../src/dsh/engines.ts'
 import {
@@ -158,7 +159,7 @@ async function reference(
   failure?: 'error' | 'length' | 'flush',
   version: EngineVersion = '0.2.3-alpha.2',
 ): Promise<EngineBundle> {
-  const runtime = version === '0.2.3-alpha.2' ? alpha2 : alpha4
+  const runtime = version === '0.2.3-alpha.2' ? alpha2 : version === '0.2.3-alpha.4' ? alpha4 : rc1
   const ctx = new runtime.Context()
   await ctx.plugin({
     name: 'reference-model',
@@ -191,6 +192,7 @@ async function reference(
       })
     },
   })
+  if (runtime === rc1) await ctx.plugin(rc1.MemorySessionDataService)
   await ctx.plugin(runtime.SessionStore)
   await ctx.plugin(runtime.SessionProjectionRegistry)
   await ctx.plugin(runtime.TokenMeter)
@@ -203,6 +205,12 @@ async function reference(
     sessions,
     prepareSession(id: string) {
       if (runtime === alpha2) return sessions.prepare(id)
+      if (runtime === rc1) {
+        const header = rc1.buildSessionHeader(id)
+        const log = rc1.checkSessionLog(id, header, undefined, undefined, 'snapshot')
+        const data = new rc1.ArraySessionData(log, ctx.get('sessionData'))
+        return sessions.prepare(data, { mode: 'create' })
+      }
       const header = alpha4.buildSessionHeader(id)
       const log = alpha4.checkSessionLog(id, header, undefined, undefined, 'snapshot')
       return sessions.prepare(new alpha4.ArraySessionData(log), { mode: 'create' })

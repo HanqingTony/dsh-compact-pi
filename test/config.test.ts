@@ -21,6 +21,7 @@ test('summary model command saves and resets the project default without losing 
     const events = new Map<string, any>()
     dcp({
       registerMarkdownTransformer() {},
+      registerTool() {},
       registerCommand: (name: string, command: unknown) => commands.set(name, command),
       on: (name: string, handler: unknown) => events.set(name, handler),
     } as any)
@@ -150,6 +151,7 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     const events = new Map<string, any>()
     dcp({
       registerMarkdownTransformer() {},
+      registerTool() {},
       registerCommand: (name: string, command: unknown) => commands.set(name, command),
       on: (name: string, handler: unknown) => events.set(name, handler),
     } as any)
@@ -233,7 +235,7 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     choices.push('Global', 'Edit custom summary prompt (external)', 'override', '0.2.3-alpha.4', 'Close')
     await run('', ctx)
     assert.equal(reloads, 1)
-    assert.match(frames[0]!, /^Effective configuration\n  Compact engine: \(DSH\)0\.2\.3-alpha\.4 \(latest\)\n  Prompt: dsh native/)
+    assert.match(frames[0]!, /^Effective configuration\n  Compact engine: \(DSH\)0\.3\.0-rc\.1 \(latest\)\n  Prompt: dsh native/)
     assert.ok(frames[0]!.includes('Custom summary prompt'))
     assert.ok(frames[0]!.indexOf('Save settings for') < frames[0]!.indexOf('Custom summary prompt'))
     assert.match(frames[0]!, /\[✓\] Workspace/)
@@ -306,6 +308,21 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     idle = false
     await run('engine', ctx)
     assert.equal(reloads, 10)
+    idle = true
+    for (const [choice, other, policy] of [
+      ['0.3.0-rc.1', 'latest', 'pinned'],
+      ['latest', '0.3.0-rc.1', 'latest'],
+    ] as const) {
+      choices.push(choice, 'Close')
+      await run('engine', ctx)
+      assert.equal(JSON.parse(readFileSync(workspaceFile, 'utf8')).compactionEngine, choice)
+      assert.equal((await loadConfig(dir, agentDir)).compactionEngine, choice)
+      const menu = frames.at(-1)!
+      assert.ok(menu.includes('Compact engine: (DSH)0.3.0-rc.1 (' + policy + ')'), menu)
+      assert.ok(menu.includes('[✓] ' + choice), menu)
+      assert.ok(menu.includes('[ ] ' + other), menu)
+      assert.equal(JSON.parse(readFileSync(globalFile, 'utf8')).compactionEngine, '0.2.3-alpha.4')
+    }
   } finally {
     if (previous === undefined) delete process.env.PI_CODING_AGENT_DIR
     else process.env.PI_CODING_AGENT_DIR = previous

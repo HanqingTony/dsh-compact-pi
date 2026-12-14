@@ -14,7 +14,9 @@ DCP releases use `<DSH base>-b<DCP build>-<DSH prerelease>`. Git tags add `v`. F
 | DSH engines | Follow the newest validated engine bundled with DCP by default. Keep selected older versions as stable options. Each engine uses its own unmodified upstream source snapshot and matching Cordis services. |
 | Session migration | Validate each DSH version, direction, and backend separately. Engine selection has no bearing on which sessions can be migrated. A matching file-format version alone does not establish compatibility. |
 
-The target Pi version for this build is **1.8.0**. Its engines are **DSH 0.2.3-alpha.4** (default) and **0.2.3-alpha.2**. Use `/dcp-setting engine` to follow `latest` or pin a version. The workspace setting overrides the user default. A switch applies to future compactions. Existing Pi checkpoints and committed DCP journals remain readable independently of the selected engine.
+The target Pi version for this build is **1.10.0**. Its engines are **DSH 0.3.0-rc.1** (default), **0.2.3-alpha.4** and **0.2.3-alpha.2**. Use `/dcp-setting engine` to follow `latest` or pin a version. The workspace setting overrides the user default. A switch applies to future compactions. Existing Pi checkpoints and committed DCP journals remain readable independently of the selected engine.
+
+`latest` and `0.3.0-rc.1` are separate choices. They run RC1 today. When a DCP update changes the default, only `latest` follows it. Explicit workspace `latest` overrides a global pin.
 
 ## DSH migration list
 
@@ -24,6 +26,7 @@ The target Pi version for this build is **1.8.0**. Its engines are **DSH 0.2.3-a
 | 0.2.2-rc.5 | V4 JSONL | V4 JSONL with supported records |
 | 0.2.3-alpha.2 | V4 JSONL | V4 JSONL with supported records |
 | 0.2.3-alpha.4 | V4 JSONL | V4 JSONL with supported records |
+| 0.3.0-rc.1 | V4 JSONL | V4 JSONL with supported records |
 
 The list covers plaintext and Zstandard JSONL stores. DSH SQLite and remote stores are outside this list. A Pi archive imported unchanged restores the original Pi entries. Native DSH sessions and exports continued in DSH import as a linear Pi session from the active surface. The guided workflow previews the exact destination and any known change in retained context before it writes. If essential data cannot be converted, it stops and preserves the source.
 

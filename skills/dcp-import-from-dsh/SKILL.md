@@ -5,6 +5,8 @@ description: Import an existing DeepSeek Harness session into the local Pi sessi
 
 # Import a DSH session into Pi
 
+Direct migration supports the JSONL versions in `docs/support.md`. Stop on a SQLite warning and ask for a confirmed JSONL location. Never pick a substitute store. For a rewind, explain that only its active branch will be imported before requesting approval.
+
 Use `dcp-session import-dsh` for every step. If the command is unavailable, use `node <DCP-package-root>/dist/dcp-session.mjs import-dsh` from the installation that contains this skill. Run `--help` to see arguments. Run on the machine where the destination Pi runs and use that host's native paths. Use the directory where the user is working as the script's project or pass it explicitly with `--project`.
 
 Ask one question and wait for the reply before proceeding. Use a host selection tool when available and include an option to enter a different answer. Otherwise ask in chat and wait. Show short choices in the user's language.

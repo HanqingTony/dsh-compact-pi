@@ -18,12 +18,23 @@ export function escapeSegment(value: string): string {
 
 export class DestinationConflict extends Error {}
 
+export async function assertJsonlRoot(root: string) {
+  try {
+    await fs.lstat(path.join(root, '.segments', 'sessions.sqlite'))
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return
+    throw error
+  }
+  throw new Error('DSH SQLite store detected. Choose a separate JSONL session root.')
+}
+
 export async function nativeDestination(root: string, sessionId: string, cwd: string, plaintext: boolean) {
   try {
     if (!(await fs.stat(root)).isDirectory()) throw new Error(`DSH session root is not a directory: ${root}`)
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
   }
+  await assertJsonlRoot(root)
   const id = sessionId === '.' || sessionId === '..'
     ? sessionId.replaceAll('.', '~002E')
     : escapeSegment(sessionId)

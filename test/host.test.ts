@@ -11,7 +11,7 @@ import {
   type ExtensionContext,
 } from '@earendil-works/pi-coding-agent'
 import type { AgentMessage } from '@earendil-works/pi-agent-core'
-import { DshBridge, JOURNAL } from '../src/bridge.ts'
+import { DshBridge, JOURNAL, fingerprint, readTransactions } from '../src/bridge.ts'
 import { loadConfig } from '../src/config.ts'
 
 const usage = {
@@ -728,9 +728,9 @@ test('manual flush is a real pi journal commit and persistence failure cannot re
 })
 
 test('engine switches in either direction replay a committed checkpoint and use the new engine', async () => {
-  const versions = ['0.2.3-alpha.2', '0.2.3-alpha.4'] as const
-  for (const first of versions) {
-    const second = versions.find(version => version !== first)!
+  const versions = ['0.2.3-alpha.2', '0.2.3-alpha.4', '0.3.0-rc.1'] as const
+  for (const first of versions) for (const second of versions) {
+    if (second === first) continue
     const h = setup(20000)
     const config = { policy: { headroomTokens: 512, retainTokens: 256, maxTokens: 1024 }, audit: true }
     const event = {
@@ -759,6 +759,63 @@ test('engine switches in either direction replay a committed checkpoint and use 
     } finally {
       await older.close()
       await newer.close()
+      h.cleanup()
+    }
+  }
+})
+
+test('manual compaction keeps the right occurrence of identical answers after resume', async () => {
+  const h = setup(20000)
+  const bridge = h.bridge()
+  try {
+    for (const message of [user('继续'), assistant('好的'), user('old '.repeat(3000)), assistant('好的'), user('继续')])
+      h.manager.appendMessage(message)
+    const last = h.manager.appendMessage(assistant('好的'))
+    const draft = await bridge.prepareNative({
+      reason: 'manual', signal: new AbortController().signal, preparation: { tokensBefore: 5000 },
+    } as any)
+    assert.ok(draft)
+    assert.equal(draft.firstKeptEntryId, last)
+    h.manager.appendCompaction(draft.summary, last, draft.tokensBefore, draft.details, true)
+    h.reload()
+    assert.equal(h.manager.buildSessionProjection().messages.length, 2)
+  } finally {
+    await bridge.close()
+    h.cleanup()
+  }
+})
+
+test('fingerprints preserve tool argument timestamps and invalid journals cannot replay', () => {
+  const call = (timestamp: number) => ({ ...assistant(''), content: [{ type: 'toolCall', arguments: { timestamp } }] })
+  assert.equal(fingerprint(call(1)), fingerprint({ ...call(1), timestamp: 0 }))
+  assert.notEqual(fingerprint(call(1)), fingerprint(call(2)))
+  for (const after of [[null], [{ keep: 1 }], [{ keep: 0, message: user('bad') }]]) {
+    assert.deepEqual(readTransactions([{ type: 'custom', customType: JOURNAL, id: 'invalid',
+      data: { version: 1, before: ['hash'], after } } as any]), [])
+  }
+})
+
+test('existing latest settings advance from alpha.4 while exact pins survive loading unchanged', async () => {
+  for (const selection of ['latest', '0.2.3-alpha.4', '0.3.0-rc.1'] as const) {
+    const h = setup(20000)
+    const file = path.join(h.dir, '.pi', 'dcp.json')
+    const saved = JSON.stringify({ compactionEngine: selection })
+    await mkdir(path.dirname(file))
+    await writeFile(file, saved)
+    const bridge = new DshBridge(h.api, h.ctx, await loadConfig(h.dir, h.dir))
+    try {
+      const expected = selection === 'latest' ? '0.3.0-rc.1' : selection
+      const policy = selection === 'latest' ? 'latest' : 'pinned'
+      assert.ok(bridge.status().includes('DSH ' + expected + ' [' + policy + ']'))
+      h.manager.appendMessage(user('prior task '.repeat(1800)))
+      h.manager.appendMessage(assistant('answer'))
+      const checkpoint = await bridge.prepareNative({
+        reason: 'manual', signal: new AbortController().signal, preparation: { tokensBefore: 5000 },
+      } as any)
+      assert.equal((checkpoint?.details as any)?.dcp.dshVersion, expected)
+      assert.equal(readFileSync(file, 'utf8'), saved)
+    } finally {
+      await bridge.close()
       h.cleanup()
     }
   }

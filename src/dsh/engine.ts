@@ -12,12 +12,20 @@ import {
 } from '../../vendor/dsh-runtime.mjs'
 import * as legacy from '../../vendor/dsh-runtime.mjs'
 import * as current from '../../vendor/alpha4/dsh-runtime.mjs'
-import type { EngineSelection } from './engines.ts'
+import * as rc1 from '../../vendor/rc1/dsh-runtime.mjs'
+
+import { resolveEngine, type EngineSelection, type EngineVersion } from './engines.ts'
 import { createLlm, type PiHost } from './llm.ts'
 import type { SummaryPrompt } from '../config.ts'
 import { ImageBridge } from './images.ts'
 import { homedir } from 'node:os'
 import path from 'node:path'
+
+const runtimes = {
+  '0.3.0-rc.1': rc1,
+  '0.2.3-alpha.4': current,
+  '0.2.3-alpha.2': legacy,
+} satisfies Record<EngineVersion, unknown>
 
 export interface CompatibleAgent {
   session: Session
@@ -42,7 +50,7 @@ export async function createEngine(
   summaryPrompt?: SummaryPrompt,
   selection: EngineSelection = 'latest',
 ): Promise<EngineBundle> {
-  const runtime = selection === '0.2.3-alpha.2' ? legacy : current
+  const runtime = runtimes[resolveEngine(selection)]
   const ctx = new runtime.Context()
   try {
     if (host.notify)
@@ -70,6 +78,7 @@ export async function createEngine(
       apply: (service: Context) =>
         service.provide('llm', createLlm(host, images, summaryPrompt, runtime.LlmError)),
     })
+    if (runtime === rc1) await ctx.plugin(rc1.MemorySessionDataService)
     await ctx.plugin(runtime.SessionStore)
     await ctx.plugin(runtime.SessionProjectionRegistry)
     await ctx.plugin(runtime.ImageOffloadPlugin)
@@ -88,6 +97,12 @@ export async function createEngine(
       prepareSession(id, cwd) {
         if (runtime === legacy)
           return (sessions as SessionStore).prepare(id, { meta: { cwd, isSeeded: false, delegationDepth: 0 } })
+        if (runtime === rc1) {
+          const header = rc1.buildSessionHeader(id, { cwd })
+          const log = rc1.checkSessionLog(id, header, undefined, undefined, 'snapshot')
+          const data = new rc1.ArraySessionData(log, ctx.get('sessionData'))
+          return sessions.prepare(data, { mode: 'create' })
+        }
         const header = current.buildSessionHeader(id, { cwd })
         const log = current.checkSessionLog(id, header, undefined, undefined, 'snapshot')
         return (sessions as current.SessionStore).prepare(new current.ArraySessionData(log), { mode: 'create' })
@@ -112,7 +127,7 @@ export function completionBudget(host: PiHost): number {
 export function budget(host: PiHost, config: Policy = {}, selection: EngineSelection = 'latest') {
   const model = host.model()
   if (!model?.contextWindow) return undefined
-  const runtime = selection === '0.2.3-alpha.2' ? legacy : current
+  const runtime = runtimes[resolveEngine(selection)]
   const spec = runtime.resolveCompactSpec(
     runtime.resolveTargetPolicy(runtime.resolveConfig(config), {
       provider: model.provider,

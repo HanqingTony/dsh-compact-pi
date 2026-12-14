@@ -6,8 +6,8 @@ Clone the repository with its Git history and install dependencies with `npm ci`
 |---|---|
 | `npm run check` | Type checks, verifies and rebuilds the vendored runtime, builds the extension and CLI, and runs the regression suite |
 | `npm run test:package` | Packs the release, installs it in isolation, verifies bundled upstream sources, rebuilds them, and exercises image handling and the pi loader |
-| `npm run test:resume -- 1.8.0` | Installs the DCP tarball, tests automatic and manual image compaction on pi 1.8.0, and checks resume and DSH migration from released DCP 0.2.2b3 sessions. Pass another exact version to check a candidate upgrade |
-| `npm run test:dsh-backend` | Installs the released DSH alpha.4 JSONL backend in isolation and checks listing, history, and Pi round trips with a retained image in both encodings |
+| `npm run test:resume -- 1.10.0` | Installs the DCP tarball, tests automatic and manual image compaction on pi 1.10.0, and checks resume and DSH migration from released DCP 0.2.2b3 sessions. Pass another exact version to check a candidate upgrade |
+| `npm run test:dsh-backend` | Installs the released DSH 0.3.0-rc.1 JSONL backend in isolation and checks listing, history, and Pi round trips with a retained image in both encodings |
 | `npm run vendor:verify -- /path/to/deepseek-harness` | Compares the vendored source closure byte for byte with the matching upstream checkout and dependencies |
 
 The normal regression suite covers DSH pressure and overflow policy, Esc cancellation, signed thinking and tool schemas, summary model selection, journal replay, native checkpoints, attachment handling, and a native DSH checkpoint import. To rerun the image migration and upstream differential tests after a build, use:
@@ -20,7 +20,7 @@ The resume test installs the built npm tarball in a temporary directory and load
 
 Run `node --import tsx --test test/migration.test.ts` on Windows or Linux to test explicit destination selection, read-only planning, stale plans, duplicate IDs, encoding conflicts, and opt-in recovery of Pi entries. The GitHub Actions matrix runs this test on both hosts. For desktop release checks, also open a synthetic imported session in the target app and verify its history.
 
-Engine-switch tests verify history replay and the next checkpoint in both directions. Settings tests cover workspace precedence, user defaults, scope resets, and cancelled changes.
+Engine-switch tests verify history replay and the next checkpoint in all six directions across the three engines. The settings suite checks that explicit `latest` and a pin on the current version persist separately over a global pin. History tests cover two checkpoints, sibling exclusion, journal previews, pagination and omitted blocks. Migration fixtures cover rewind and SQLite detection. Settings tests cover workspace precedence, user defaults, scope resets, and cancelled changes.
 
 The reverse workflow test probes configured and missing local stores, lists a Zstandard session from a custom store, and imports it into a different Pi workspace. It uses Pi's own session manager to open the history and confirm that the default picker lists it from the chosen workspace.
 
@@ -28,7 +28,7 @@ The test also generates a native pi checkpoint and a separate snapshot cut at th
 
 The baseline bundle comes from Git commit `1f43099c0273a3edcbe5353a4aaf32884efd1fc9`. The candidate pi package is installed from npm into a temporary directory. If a shallow clone lacks the baseline, fetch the `v0.2.2-b3` tag before running the test. Other builds and the unit suite can run without that Git history.
 
-The **Pi session compatibility** workflow runs the same test on Ubuntu and native Windows for the current supported Pi version. Run it manually with an exact candidate pi version when qualifying its successor. On Windows, run `npm ci` and `npm run test:resume -- 1.8.0` in a native terminal with Windows Node.js and Git for Windows available on `PATH`. Both platforms use stubbed provider responses to verify session behavior. Summary quality with a live model is outside the test's scope.
+The **Pi session compatibility** workflow runs the same test on Ubuntu and native Windows for the current supported Pi version. Run it manually with an exact candidate pi version when qualifying its successor. On Windows, run `npm ci` and `npm run test:resume -- 1.10.0` in a native terminal with Windows Node.js and Git for Windows available on `PATH`. Both platforms use stubbed provider responses to verify session behavior. Summary quality with a live model is outside the test's scope.
 
 ## Observation: task corrections carry over after compaction
 

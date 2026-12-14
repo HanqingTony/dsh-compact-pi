@@ -1,3 +1,4 @@
+import { zstdCompressSync, zstdDecompressSync } from 'node:zlib'
 import assert from 'node:assert/strict'
 import { promises as fs } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -69,6 +70,10 @@ test('plan and apply require explicit paths and preserve conflicts and source ch
     assert.equal(exported.status, 'exported')
     assert.equal(exported.attachmentHome, path.dirname(exported.output))
     assert.equal(await fs.readFile(hybrid, 'utf8'), hybridRows)
+    await fs.mkdir(path.join(sessionRoot, '.segments'))
+    await fs.writeFile(path.join(sessionRoot, '.segments', 'sessions.sqlite'), '')
+    await assert.rejects(planMigration({ ...options, dshVersion: '0.3.0-rc.1' }), /SQLite/)
+    await assert.rejects(listDshSessions({ project, dshHome, sessionRoot }), /SQLite/)
   } finally {
     await fs.rm(temp, { recursive: true, force: true, maxRetries: 5 })
   }
@@ -136,6 +141,15 @@ test('DSH import validates profiles and opens the approved workspace history in 
     assert.equal((await applyReverseMigration(copy, copy.confirmation)).status, 'verified')
     assert.deepEqual(await fs.readFile(receipt.output), before)
     assert.deepEqual(await fs.readFile(exportReceipt.output), original)
+
+    const rows = zstdDecompressSync(original).toString().split('\n')
+    rows[0] = JSON.stringify({ ...JSON.parse(rows[0]!), origin: 'rewind', parentSession: 'parent' })
+    await fs.writeFile(exportReceipt.output, zstdCompressSync(Buffer.from(rows.join('\n'))))
+    const rewind = await planReverseMigration({ ...options, onConflict: 'copy' })
+    assert.match(rewind.contextNotice!, /Rewound/)
+    const rewound = await applyReverseMigration(rewind, rewind.confirmation)
+    assert.equal(rewound.status, 'verified')
+    assert.equal(rewound.messages, 1)
   } finally {
     if (previousPiHome === undefined) delete process.env.PI_CODING_AGENT_DIR
     else process.env.PI_CODING_AGENT_DIR = previousPiHome

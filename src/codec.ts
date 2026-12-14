@@ -54,6 +54,8 @@ export function archivedPi(
   header: DshHeader,
   events: any[],
 ): { header: PiHeader; entries: any[] } | undefined {
+  // A rewind can inherit archive records from a different active branch.
+  if (header.origin === 'rewind') return
   const isPiEntry = (event: any) => [PI_ARCHIVE, 'plugin:zcp/pi-entry'].includes(event.type)
   const entries = events
     .filter(isPiEntry)
