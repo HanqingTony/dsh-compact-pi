@@ -6,7 +6,7 @@ DCP 是一个 Pi 插件，它将 DeepSeek Harness（DSH）的上下文压缩能�
 
 我测试过多种上下文压缩方案，对于 DeepSeek 模型而言，DSH 自身的压缩效果始终是最好的。DSH 的压缩逻辑经过精心设计，比 Pi 生态中现有的多数上下文压缩插件更加科学合理（参见 [DSH 上下文系统](https://deepseekdocs.com/en/docs/learn/core/context) 和 [DeepSeek Harness 怎么做上下文压缩](https://www.bytenote.net/article/deepseek-harness-compaction-subsystem)）。同时，这套压缩机制对其他模型的效果也相当出色。
 
-[版本支持策略](docs/support.zh-CN.md)
+Pi 1.10.0 已在 Linux 和原生 Windows 上通过验证。DCP 默认使用 DSH 0.3.0-rc.1。RC2 已通过压缩行为对照测试，暂不能选作引擎或直接迁移目标。[验证结果与支持范围](docs/support.zh-CN.md#已验证的上游版本)
 
 ## 安装
 

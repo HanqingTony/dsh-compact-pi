@@ -4,7 +4,9 @@
 
 ## Release names
 
-DCP releases use `<DSH base>-b<DCP build>-<DSH prerelease>`. Git tags add `v`. For example, `v0.2.3-b7-a4` is DCP build 7 for the DSH 0.2.3 series, with **0.2.3-alpha.4** as its default engine. Use `a` for alpha, `b` for beta, and `rc` for release candidates. A final DSH release uses the `stable` suffix. Increment the DCP build number within the same DSH base version.
+Starting with the next release, DCP uses `<DSH base>-b<DCP build>`. Git tags add `v`. Increment the build number only when shipping a release in the same series. Omit upstream version suffixes and keep published versions and tags unchanged. For example, the next release in the 0.3.0 series would be `0.3.0-b2`, tagged `v0.3.0-b2`.
+
+When upstream compaction behavior is unchanged and compatibility checks pass, record the results without adding an engine, incrementing the build number or publishing a release solely for that update. Keep exact DSH versions in release notes and engine manifests. Users can check the active engine with `/dcp-status`.
 
 ## Three independent support rules
 
@@ -17,6 +19,16 @@ DCP releases use `<DSH base>-b<DCP build>-<DSH prerelease>`. Git tags add `v`. F
 The target Pi version for this build is **1.10.0**. Its engines are **DSH 0.3.0-rc.1** (default), **0.2.3-alpha.4** and **0.2.3-alpha.2**. Use `/dcp-setting engine` to follow `latest` or pin a version. The workspace setting overrides the user default. A switch applies to future compactions. Existing Pi checkpoints and committed DCP journals remain readable independently of the selected engine.
 
 `latest` and `0.3.0-rc.1` are separate choices. They run RC1 today. When a DCP update changes the default, only `latest` follows it. Explicit workspace `latest` overrides a global pin.
+
+## Upstream compatibility checks
+
+On 2026-12-15 we ran the following checks with DCP `0.3.0-b1-rc1` on Linux and native Windows.
+
+- **Pi 1.10.0** passed 99 regression tests on each platform. Separate checks covered isolated installation, automatic and manual compaction with images, and recovery of native checkpoints and journal-only sessions from Pi 1.5.2.
+- **[DSH 0.3.0-rc.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.2)** passed 15 comparison tests on each platform. Upstream RC2 and the bundled RC1 engine showed the same compaction behavior in the tested cases.
+- **Two-way migration** passed with plaintext and Zstandard JSONL. The RC2 backend listed and opened sessions exported for RC1 with images. Both unchanged archives and sessions continued in RC2 imported back into Pi.
+
+**Support boundary**  DCP still defaults to RC1. RC2 is unavailable in the engine selector, and the migration wizard rejects RC2 as a direct target before writing. These checks used synthetic sessions and stub providers. They did not assess live summary quality or the desktop UI.
 
 ## DSH migration list
 
