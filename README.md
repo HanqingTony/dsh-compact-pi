@@ -6,7 +6,7 @@ DCP is a Pi plugin that brings DeepSeek Harness (DSH) context compaction to Pi a
 
 I tested several approaches to context compaction, and DSH's own implementation consistently gave me the best results on DeepSeek models. I find its compaction logic more carefully designed than that of most context compaction plugins in the Pi ecosystem. It also works well with other models. [The DSH Context System](https://deepseekdocs.com/en/docs/learn/core/context) · [How DeepSeek Harness Compacts Context](https://www.bytenote.net/article/deepseek-harness-compaction-subsystem)
 
-DCP supports Pi 1.10.0 on Linux and native Windows and defaults to DSH 0.3.0-rc.1. RC2 passed the compaction comparison tests. It is not yet selectable as an engine or direct migration target. [Validation results and support scope](docs/support.md#upstream-compatibility-checks)
+DCP supports Pi 1.12.0 and defaults to DSH 0.4.0-rc.1. See the [support matrix and upgrade results](docs/support.md#upstream-compatibility-checks). From a full Git clone, run [`npm run compat`](docs/testing.md#check-an-upstream-update) to check new Pi and DSH versions in isolation.
 
 ## Install
 
@@ -26,7 +26,7 @@ DCP runs the upstream DSH plugins unchanged, with Cordis dependency injection an
 
 [Compatibility](docs/compatibility.md) · [Maintaining the upstream source](docs/upstream-update.md)
 
-Use `/dcp-setting engine` to follow the latest bundled engine with `latest` or pin a specific version. Run `/dcp-history` to preview checkpoints or add search terms to find original messages on the current branch.
+Use `/dcp-setting engine` to follow the latest bundled engine with `latest` or pin a specific version. Both 0.4 engines can include recent dialogue and tool steps with the summary. With 0.4.0-rc.1, automatic compaction starts later by default and skips the initial tool-result pruning pass. Run `/dcp-history` to preview checkpoints or add search terms to find original messages on the current branch.
 
 ### Two-way session migration between DSH and Pi
 

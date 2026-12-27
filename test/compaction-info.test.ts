@@ -24,6 +24,7 @@ const info: CompactionInfo = {
   messagesBefore: 30,
   messagesAfter: 8,
   summaries: 1,
+  summaryOmissions: 4,
   prunedResults: 2,
   durationMs: 1250,
   targets: ['fake/model'],
@@ -78,6 +79,7 @@ test('Ctrl+O expansion shows DCP provenance and stats without changing the model
       '3,000',
       '75.0%',
       '1.25',
+      '省略了 4 条历史消息',
       'MODEL SUMMARY',
     ])
       assert.ok(expanded.includes(expected), expected)

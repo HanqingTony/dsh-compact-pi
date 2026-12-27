@@ -10,7 +10,7 @@ If upstream compaction is unchanged and compatibility checks pass, record the re
 npm ci
 npm run check
 npm run test:package
-npm run test:resume -- 1.10.0
+npm run test:resume -- 1.12.0
 npm run test:dsh-backend
 ```
 

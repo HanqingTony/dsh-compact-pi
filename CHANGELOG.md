@@ -1,5 +1,53 @@
 # Changelog
 
+## [0.4.0-b1] · 2026-12-27
+
+### 中文
+
+DCP 0.4.0-b1 支持 Pi 1.12.0，默认压缩引擎为 DSH 0.4.0-rc.1。原来选择 `latest` 的会话会从下一次压缩起使用新引擎。固定版本的用户继续使用原来的引擎。
+
+#### 压缩与恢复
+
+- 新增 0.4.0-rc.1 和 0.4.0-alpha.1 两套原版 Cordis 插件。保留 0.3.0-rc.1、0.2.3-alpha.4、0.2.3-alpha.2。可用 `/dcp-setting engine` 在五个固定版本和 `latest` 之间切换。
+- 默认引擎将触发比例从 80% 调至 90%，预留空间从 65,536 降至 32,768 tokens，不再从触发点额外扣除单次输出预算。达到阈值后直接生成摘要。上下文溢出时仍可裁剪工具结果。
+- 0.4 系列检查点默认引用近期对话和工具步骤。已回答的历史可以全部收进检查点，尚未处理的输入和工具结果仍保留在活动上下文。再次压缩时保护开头的旧摘要。展开压缩卡片可查看摘要请求省略的消息数。
+- 同模型摘要请求沿用 Pi 当前支持的推理档位。小窗口只调整未显式指定的预算，具体数值见 `/dcp-status`。已有配置文件保持不变。自定义最低摘要预算过高时，请检查 `minSummaryTokens`、`thresholdRatio` 和 `headroomTokens`。
+
+#### 迁移与升级
+
+- 迁移向导新增 DSH 0.4.0-rc.1 直接目标，覆盖明文和 Zstandard 两种 V4 JSONL 存储。验证了带图会话的列表、历史读取、原样导回及续写后导回。选择 Alpha 1 引擎不会把它加入迁移目标。
+- Pi 版本声明和锁文件同步到 1.12.0。新增 `npm run compat`，用于隔离检查上游版本、插件加载、压缩恢复和会话迁移。
+- Linux 和原生 Windows 上验证了五个引擎间 20 种切换，覆盖原生检查点与仅含 DCP 日志的会话。测试使用合成会话和模拟模型，未测真实模型缓存命中率或桌面端界面。
+
+### English
+
+DCP 0.4.0-b1 targets Pi 1.12.0. The next compaction on `latest` uses DSH 0.4.0-rc.1. Existing exact engine pins stay in effect.
+
+#### Compaction and recovery
+
+- Bundle the original Cordis plugins for 0.4.0-rc.1 and 0.4.0-alpha.1 alongside 0.3.0-rc.1, 0.2.3-alpha.4 and 0.2.3-alpha.2. Use `/dcp-setting engine` to choose a pin or follow `latest`.
+- The default engine raises the pressure ratio from 80% to 90%, reduces headroom from 65,536 to 32,768 tokens and stops deducting the per-request output budget from the trigger. Automatic compaction goes straight to summarization. Overflow recovery can still prune tool results.
+- Both 0.4 engines quote recent dialogue and tool steps by default. A checkpoint can replace all answered history while pending input and unread tool results stay active. Input reduction protects a leading checkpoint. Expand the card to see omitted message counts.
+- Same-model summary requests inherit the active supported Pi thinking level. DCP adjusts implicit budgets for small windows in memory. Use `/dcp-status` to inspect the effective limits. If an explicit summary floor no longer fits, review `minSummaryTokens`, `thresholdRatio` and `headroomTokens`.
+
+#### Migration and upgrades
+
+- Add DSH 0.4.0-rc.1 as a direct V4 JSONL destination. Tests cover plaintext and Zstandard, listing, history reads, retained images and round trips with and without continuation. Selecting Alpha 1 as an engine does not enable it as a migration destination.
+- Align the Pi peer declaration and lockfile with 1.12.0. Use `npm run compat` for isolated upstream version, loading, recovery and migration checks.
+- Tests on Linux and native Windows cover all 20 engine switches with native and journal-only checkpoints. They use synthetic sessions and stub models. Live model cache hits and desktop UI behavior were outside this run.
+
+### Installation and update
+
+```bash
+pi install npm:dsh-compact-pi@0.4.0-b1
+# Or install from GitHub
+pi install git:github.com/HanqingTony/dsh-compact-pi@v0.4.0-b1
+```
+
+已安装 npm 版并跟随最新版本的用户可运行 `pi update npm:dsh-compact-pi@latest`。只保留一个安装来源。在 Pi 中执行 `/reload`，再用 `/dcp-status` 检查版本与引擎。
+
+For an existing npm installation following `latest`, run `pi update npm:dsh-compact-pi@latest`. Keep one installation source. Run `/reload` in Pi and check the version and engine with `/dcp-status`.
+
 ## [0.3.0-b1-rc1]
 
 ### Engine selection and host

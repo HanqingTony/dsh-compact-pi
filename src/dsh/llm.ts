@@ -1,7 +1,9 @@
 /** DSH LLM seam backed by pi's model registry. */
 
 import { dshMessageToPi as mapMessage } from './messages.ts'
-import { LlmError } from '../../vendor/dsh-runtime.mjs'
+import { isContextOverflow } from '@earendil-works/pi-ai/utils/overflow'
+import { getSupportedThinkingLevels } from '@earendil-works/pi-ai/models'
+import { CONTEXT_WINDOW_EXCEEDED_CODE, LlmError } from '../../vendor/dsh-runtime.mjs'
 import type { ImageBridge } from './images.ts'
 import type { SummaryPrompt } from '../config.ts'
 
@@ -105,21 +107,36 @@ export function createLlm(
           }))
         : undefined
 
-      const response = await host.complete(
-        model,
-        {
-          systemPrompt: systemPrompts.join('\n\n') || host.systemPrompt(),
-          messages,
-          ...(tools && tools.length > 0 ? { tools } : {}),
-        },
-        {
-          maxTokens: options.maxTokens,
-          signal: options.signal,
-          sessionId: options.sessionId,
-          cacheRetention: 'short',
-        },
-      )
+      // The upstream retry path requires an LlmError from this engine's bundle.
+      // Translate provider errors only. A normal output cap or cancellation is
+      // not a request to discard older messages.
+      let response
+      try {
+        response = await host.complete(
+          model,
+          {
+            systemPrompt: systemPrompts.join('\n\n') || host.systemPrompt(),
+            messages,
+            ...(tools && tools.length > 0 ? { tools } : {}),
+          },
+          {
+            maxTokens: options.maxTokens,
+            ...(options.reasoningEffort ? { reasoning: options.reasoningEffort } : {}),
+            signal: options.signal,
+            sessionId: options.sessionId,
+            cacheRetention: 'short',
+          },
+        )
+      } catch (error) {
+        options.signal?.throwIfAborted()
+        if (error instanceof Error && error.name !== 'AbortError' &&
+            isContextOverflow({ stopReason: 'error', errorMessage: error.message } as any))
+          throw new ErrorType(error.message, CONTEXT_WINDOW_EXCEEDED_CODE, { cause: error })
+        throw error
+      }
       options.signal?.throwIfAborted()
+      if (response?.stopReason === 'error' && isContextOverflow(response))
+        throw new ErrorType(response.errorMessage, CONTEXT_WINDOW_EXCEEDED_CODE)
       if (
         response?.stopReason === 'error' ||
         response?.stopReason === 'aborted'
@@ -159,7 +176,11 @@ export function createLlm(
 
     async resolveModelInfo(provider: string, modelId: string): Promise<any> {
       const model = host.findModel(provider, modelId) ?? host.model()
+      const efforts = model?.reasoning
+        ? getSupportedThinkingLevels(model).filter(id => id !== 'off').map(id => ({ id, name: id }))
+        : []
       return {
+        ...(efforts.length ? { reasoning: { efforts } } : {}),
         context: model?.contextWindow
           ? { contextWindow: model.contextWindow }
           : undefined,

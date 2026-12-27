@@ -50,6 +50,15 @@ export interface Policy {
   auto?: boolean
   thresholdRatio?: number
   headroomTokens?: number
+  retainTail?: boolean
+  quoteRatio?: number
+  quoteTokens?: number
+  quoteBeforeSummary?: boolean
+  includeFailedToolCalls?: boolean
+  minSummaryTokens?: number
+  maxSummaryOmissions?: number
+  maxPressureFailures?: number
+  summaryToolResultLimits?: { thresholdChars?: number; headChars?: number; tailChars?: number }
   retainRatio?: number
   retainTokens?: number
   maxTokens?: number

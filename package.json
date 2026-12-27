@@ -1,7 +1,7 @@
 {
   "name": "dsh-compact-pi",
-  "version": "0.3.0-b1-rc1",
-  "dcpVersion": "0.3.0-b1-rc1",
+  "version": "0.4.0-b1",
+  "dcpVersion": "0.4.0-b1",
   "type": "module",
   "description": "DeepSeek Harness context compaction for pi: upstream engine, policy, token meter and pruner",
   "repository": {
@@ -26,6 +26,7 @@
     "vendor:dsh": "node scripts/vendor-dsh.mjs",
     "check": "npm run typecheck && npm run build && npm test",
     "test:package": "node scripts/smoke-package.mjs",
+    "compat": "node scripts/compat.mjs",
     "test:resume": "npm run build && node scripts/test-resume.mjs",
     "vendor:verify": "node scripts/check-vendor.mjs --upstream",
     "test:dsh-backend": "node scripts/test-dsh-backend.mjs"
@@ -58,7 +59,7 @@
     "tsconfig.json"
   ],
   "devDependencies": {
-    "@earendil-works/pi-coding-agent": "1.10.0",
+    "@earendil-works/pi-coding-agent": "1.12.0",
     "@types/node": "26.6.6",
     "esbuild": "0.28.2",
     "tsx": "4.23.13",
@@ -85,7 +86,7 @@
   "peerDependencies": {
     "@earendil-works/pi-agent-core": "*",
     "@earendil-works/pi-ai": "*",
-    "@earendil-works/pi-coding-agent": "1.10.0"
+    "@earendil-works/pi-coding-agent": "1.12.0"
   },
   "peerDependenciesMeta": {
     "@earendil-works/pi-coding-agent": {

@@ -122,7 +122,9 @@ function appendUser(
     {
       role: 'user',
       id: entry.id,
-      source: { kind: 'user', pi: piMetadata(message) },
+      source: entry.checkpoint && !state.persistent
+        ? { kind: 'compact-checkpoint', compactionId: entry.id }
+        : { kind: entry.injected && !state.persistent ? 'pi-context' : 'user', pi: piMetadata(message) },
       content: piContentToDsh(message.content as any, state.imageToDsh),
     },
     { surfaceOp: 'append' },

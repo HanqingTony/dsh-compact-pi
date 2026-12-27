@@ -7,8 +7,10 @@ on:
   workflow_dispatch:
     inputs:
       pi_version:
-        description: Exact candidate pi version to test
-        default: '1.10.0'
+        description: Exact Pi version (blank follows npm latest)
+        type: string
+      dsh_version:
+        description: Exact DSH version (blank follows the CLI npm latest)
         type: string
 
 permissions:
@@ -17,14 +19,13 @@ permissions:
 jobs:
   resume:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-    name: Pi ${{ inputs.pi_version || '1.10.0' }} on ${{ matrix.os }}
+    name: Pi ${{ inputs.pi_version || (github.event_name == 'workflow_dispatch' && 'latest' || 'pinned') }} on ${{ matrix.os }}
     env:
-      DCP_TEST_PI_VERSION: ${{ inputs.pi_version || '1.10.0' }}
       PI_TELEMETRY: '0'
     steps:
       - uses: actions/checkout@v4
@@ -35,8 +36,32 @@ jobs:
         with:
           node-version: '24.22.3'
           cache: npm
-      - run: npm ci
-      - run: npm run check
-      - run: npm run test:resume
-      - run: npm run test:dsh-backend
-      - run: npm run test:package
+      - name: Verify pinned dependencies
+        if: github.event_name != 'workflow_dispatch'
+        run: |
+          npm ci
+          npm run check
+          npm run test:resume
+          npm run test:dsh-backend
+          npm run test:package
+        shell: bash
+      - name: Rehearse an upgrade
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          DCP_COMPAT_PI: ${{ inputs.pi_version }}
+          DCP_COMPAT_DSH: ${{ inputs.dsh_version }}
+        run: npm run compat -- --out compatibility-reports
+      - name: Show compatibility findings
+        if: always() && github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          cat compatibility-reports/*/report.md >> "$GITHUB_STEP_SUMMARY"
+          if grep -q '· REVIEW' compatibility-reports/*/report.md; then
+            echo "::warning::Compatibility checks need review. See the job summary."
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'workflow_dispatch'
+        with:
+          name: compatibility-${{ matrix.os }}
+          path: compatibility-reports/
+          if-no-files-found: error

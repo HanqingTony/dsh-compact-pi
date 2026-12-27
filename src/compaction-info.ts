@@ -17,6 +17,7 @@ export interface CompactionInfo {
   messagesBefore: number
   messagesAfter: number
   summaries: number
+  summaryOmissions?: number
   imageOffloads?: number
   prunedResults: number
   durationMs: number
@@ -39,8 +40,10 @@ export function compactionInfo(
   const summaries = events.filter(
     (event) => event.type === 'compaction/summary',
   )
+  const omitted = summaries.reduce((total, event) => total + (event.data.omittedSeqs?.length ?? 0), 0)
   return {
     ...stats,
+    ...(omitted ? { summaryOmissions: omitted } : {}),
     pluginVersion: packageInfo.dcpVersion,
     dshVersion: engine.version,
     dshCommit: engine.commit,
@@ -107,6 +110,7 @@ export function describeCompaction(
     `- 摘要模型：${info.targets.map((target) => `\`${target}\``).join(', ') || '未调用摘要模型'}`,
     `- 压缩时 token 估算：**${n(info.tokensBefore)} → ${n(info.tokensAfter)}**；减少 ${n(saved)}（${percent}%），包含系统提示和工具声明`,
     `- 事务内消息：${n(info.messagesBefore)} → ${n(info.messagesAfter)}；摘要 ${info.summaries} 次；工具结果裁剪 ${info.prunedResults} 条；图片省略 ${info.imageOffloads ?? 0} 处`,
+    ...(info.summaryOmissions ? [`- 摘要请求因容量限制省略了 ${info.summaryOmissions} 条历史消息。可用 /dcp-history 搜索原文。`] : []),
     `- 事务耗时：${(info.durationMs / 1000).toFixed(2)} 秒`,
   ]
   return `### DCP 压缩 · DeepSeek Harness\n\n${rows.join('\n')}\n\n---\n\n${markdown}`

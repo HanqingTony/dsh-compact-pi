@@ -1,6 +1,6 @@
 # 原样同步 DSH 源码
 
-`vendor/dsh-source/` 保存 alpha.2 的上游文件原样副本，`vendor/alpha4/dsh-source/` 保存 alpha.4 的对应副本，`vendor/rc1/dsh-source/` 保存 0.3.0-rc.1 的对应副本。同步脚本按上游标签更新对应目录。压缩代码、会话和计量代码保留原路径、文件内容与 import；`dependencies/` 保存解析到的第三方运行时源码。DCP 的解析表代替 import 改写，使普通构建不需要上游的 node_modules 或工作区链接。
+`vendor/dsh-source/` 保存 alpha.2 的上游文件原样副本，`vendor/alpha4/dsh-source/` 保存 alpha.4 的对应副本，`vendor/rc1/dsh-source/` 保存 0.3.0-rc.1 的对应副本，`vendor/v0.4.0-alpha.1/dsh-source/` 保存 0.4.0-alpha.1 的对应副本，`vendor/v0.4.0-rc.1/dsh-source/` 保存 0.4.0-rc.1 的对应副本。同步脚本按上游标签更新对应目录。压缩代码、会话和计量代码保留原路径、文件内容与 import；`dependencies/` 保存解析到的第三方运行时源码。DCP 的解析表代替 import 改写，使普通构建不需要上游的 node_modules 或工作区链接。
 
 更新步骤：
 

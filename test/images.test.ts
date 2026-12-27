@@ -43,7 +43,7 @@ const assistant = (text = 'answer'): any => ({
   usage,
   timestamp: 2,
 })
-function fixture(policy: any = {}, limits?: any) {
+function fixture(policy: any = {}, limits?: any, compactionEngine: 'latest' | '0.4.0-alpha.1' | '0.4.0-rc.1' = 'latest') {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'dcp-images-'))
   let manager = SessionManager.create(dir, dir)
   const calls: any[] = [],
@@ -52,7 +52,7 @@ function fixture(policy: any = {}, limits?: any) {
     provider: 'fake',
     id: 'fake',
     input: ['text', 'image'],
-    contextWindow: 6000,
+    contextWindow: 32000,
     maxTokens: 1024,
     inputLimits: { images: limits },
   }
@@ -78,8 +78,10 @@ function fixture(policy: any = {}, limits?: any) {
   }
   const make = () =>
     new DshBridge(api, ctx, {
-      audit: true,
+      compactionEngine, audit: true,
       policy: {
+        // Trigger pressure early enough to fit the complete image prefix in the summary request.
+        thresholdRatio: 0.14,
         headroomTokens: 512,
         maxTokens: 1024,
         retainTokens: 256,
@@ -178,8 +180,9 @@ test('automatic summary sees prefix images and preserves the latest image tail',
   }
 })
 
-test('mixed tool-result pruning preserves images and pi metadata', async () => {
-  const h = fixture()
+for (const engine of ['latest', '0.4.0-alpha.1'] as const)
+test(engine + ' pressure preserves an unread tool screenshot and metadata', async () => {
+  const h = fixture({}, undefined, engine)
   try {
     h.manager.appendMessage(user('read screenshot'))
     h.manager.appendMessage({
@@ -204,6 +207,14 @@ test('mixed tool-result pruning preserves images and pi metadata', async () => {
     } as any)
     h.manager.appendMessage(user('continue'))
     const output = await h.bridge.context(h.messages())
+    if (engine === 'latest') {
+      assert.equal(h.calls.length, 1)
+      assert.equal(images(h.calls[0].messages).length, 0)
+      assert.ok(!h.journals().some(j => j.events.some((e: any) => e.type === 'compaction/prune')))
+      assert.deepEqual(output.find(m => m.role === 'toolResult'), h.messages().find(m => m.role === 'toolResult'))
+      assert.deepEqual(images(output), [image()])
+      return
+    }
     assert.equal(h.calls.length, 0)
     const tool: any = output.find((m) => m.role === 'toolResult')
     assert.deepEqual(tool.details, { keep: true })
@@ -567,5 +578,26 @@ test('image admission and route heuristics price attachment references, not base
     leave()
     await bundle.ctx.fiber.dispose()
     rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+for (const engine of ['0.4.0-alpha.1', '0.4.0-rc.1'] as const)
+test(engine + ' reports a prefix image omitted from a small summary window and keeps original bytes', async () => {
+  const h = fixture({}, undefined, engine)
+  try {
+    h.model.contextWindow = 6000
+    h.manager.appendMessage(user([{ type: 'text', text: 'history '.repeat(3500) }, image()]))
+    h.manager.appendMessage(assistant('recent answer'))
+    h.manager.appendMessage(user('still pending'))
+    const original = h.messages()
+    const result = await h.bridge.context(original)
+    assert.equal(h.calls.length, 1)
+    assert.equal(images(h.calls[0].messages).length, 0)
+    assert.equal(h.journals()[0].info.summaryOmissions, 1)
+    assert.match(JSON.stringify(result), /recent answer/)
+    assert.equal(result.at(-1), original.at(-1))
+    assert.equal(images(h.messages())[0].data, data)
+  } finally {
+    await h.close()
   }
 })

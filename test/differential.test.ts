@@ -14,6 +14,8 @@ import {
   type DshEvent,
 } from '../vendor/dsh-runtime.mjs'
 import * as alpha2 from '../vendor/dsh-runtime.mjs'
+import * as rc040 from '../vendor/v0.4.0-rc.1/dsh-runtime.mjs'
+import * as alpha1 from '../vendor/v0.4.0-alpha.1/dsh-runtime.mjs'
 import * as rc1 from '../vendor/rc1/dsh-runtime.mjs'
 import * as alpha4 from '../vendor/alpha4/dsh-runtime.mjs'
 import { engineVersions, type EngineVersion } from '../src/dsh/engines.ts'
@@ -39,6 +41,9 @@ const policy = {
   maxTokens: 2048,
   maxOverflowRetries: 1,
 }
+function fixturePolicy(version: EngineVersion) {
+  return version === '0.4.0-rc.1' ? { ...policy, minSummaryTokens: 512 } : policy
+}
 const model = {
   provider: 'fixed',
   id: 'text',
@@ -46,6 +51,7 @@ const model = {
   maxTokens: 2048,
 }
 const summary = 'STRUCTURED SUMMARY'
+const overflowFailure = { code: 'CONTEXT_WINDOW_EXCEEDED', message: 'Provider confirmed context window exceeded' }
 function content(item: Item) {
   return item.call
     ? [
@@ -141,6 +147,8 @@ function trace(session: Session) {
           }
         : undefined,
       shadowed: event.data.shadowedSeqs?.map(ref),
+      omitted: event.data.omittedSeqs?.map(ref),
+      toolLimits: event.data.toolResultLimits,
       summary: event.data.summary,
       error: Boolean(event.data.error),
       op:
@@ -159,7 +167,10 @@ async function reference(
   failure?: 'error' | 'length' | 'flush',
   version: EngineVersion = '0.2.3-alpha.2',
 ): Promise<EngineBundle> {
-  const runtime = version === '0.2.3-alpha.2' ? alpha2 : version === '0.2.3-alpha.4' ? alpha4 : rc1
+  const runtime = {
+    '0.4.0-rc.1': rc040, '0.4.0-alpha.1': alpha1, '0.3.0-rc.1': rc1,
+    '0.2.3-alpha.4': alpha4, '0.2.3-alpha.2': alpha2,
+  }[version]
   const ctx = new runtime.Context()
   await ctx.plugin({
     name: 'reference-model',
@@ -192,12 +203,12 @@ async function reference(
       })
     },
   })
-  if (runtime === rc1) await ctx.plugin(rc1.MemorySessionDataService)
+  if ('MemorySessionDataService' in runtime) await ctx.plugin(runtime.MemorySessionDataService)
   await ctx.plugin(runtime.SessionStore)
   await ctx.plugin(runtime.SessionProjectionRegistry)
   await ctx.plugin(runtime.TokenMeter)
   await ctx.plugin(runtime.ToolResultPruner)
-  await ctx.plugin(runtime.BasicCompactionEngine, policy)
+  await ctx.plugin(runtime.BasicCompactionEngine, fixturePolicy(version))
   const sessions = ctx.get('sessions')
   const bundle = {
     ctx,
@@ -205,10 +216,10 @@ async function reference(
     sessions,
     prepareSession(id: string) {
       if (runtime === alpha2) return sessions.prepare(id)
-      if (runtime === rc1) {
-        const header = rc1.buildSessionHeader(id)
-        const log = rc1.checkSessionLog(id, header, undefined, undefined, 'snapshot')
-        const data = new rc1.ArraySessionData(log, ctx.get('sessionData'))
+      if ('MemorySessionDataService' in runtime) {
+        const header = runtime.buildSessionHeader(id)
+        const log = runtime.checkSessionLog(id, header, undefined, undefined, 'snapshot')
+        const data = new runtime.ArraySessionData(log, ctx.get('sessionData'))
         return sessions.prepare(data, { mode: 'create' })
       }
       const header = alpha4.buildSessionHeader(id)
@@ -500,9 +511,9 @@ const fixtures: {
     ],
   },
 ]
-test('pi imports the effective surface of a checkpoint produced by the pinned DSH engine', async () => {
+for (const version of engineVersions) test(`pi imports the effective checkpoint from ${version}`, async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'dcp-native-migration-'))
-  const upstream = await reference([])
+  const upstream = await reference([], undefined, version)
   try {
     const session = seedReference(upstream, [
       { role: 'user', text: 'SHORTEN THIS HISTORY '.repeat(500) },
@@ -560,7 +571,7 @@ for (const version of engineVersions) for (const fixture of fixtures)
           }
         },
       },
-      policy, undefined, version,
+      fixturePolicy(version), undefined, version,
     )
     const manual = fixture.trigger === 'manual',
       expected = seedReference(baseline, fixture.items, manual),
@@ -609,15 +620,10 @@ for (const version of engineVersions) for (const fixture of fixtures)
           retryA =
             (
               await baseline.ctx.waterfall(
-                'agent/request-error',
-                {
-                  agent: agentA,
-                  signal,
-                  failure: {
-                    code: 'CONTEXT_WINDOW_EXCEEDED',
-                    message: 'Provider confirmed context window exceeded',
-                  },
-                },
+                version.startsWith('0.4.0-') ? 'agent/request-finish' : 'agent/request-error',
+                version.startsWith('0.4.0-')
+                  ? { agent: agentA, signal, reason: { kind: 'error', failure: overflowFailure } }
+                  : { agent: agentA, signal, failure: overflowFailure },
                 async () => ({ kind: 'throw' }),
               )
             ).kind === 'retry'
@@ -656,8 +662,8 @@ for (const version of engineVersions) for (const fixture of fixtures)
     }
   })
 
-test('upstream differential: retry budget survives successive pi projections and resets only at a completed activity', async () => {
-  const baseline = await reference([])
+for (const version of engineVersions) test(`upstream differential ${version}: overflow retry budget across pi projections`, async () => {
+  const baseline = await reference([], undefined, version)
   const candidate = await createEngine(
     {
       model: () => model,
@@ -668,7 +674,7 @@ test('upstream differential: retry budget survives successive pi projections and
         stopReason: 'stop',
       }),
     },
-    policy, undefined, '0.2.3-alpha.2',
+    fixturePolicy(version), undefined, version,
   )
   const signal = new AbortController().signal
   const items: Item[] = [
@@ -694,15 +700,10 @@ test('upstream differential: retry budget survives successive pi projections and
       agentB.session = b.session
       try {
         const referenceAction = await baseline.ctx.waterfall(
-          'agent/request-error',
-          {
-            agent: agentA,
-            signal,
-            failure: {
-              code: 'CONTEXT_WINDOW_EXCEEDED',
-              message: 'Provider confirmed context window exceeded',
-            },
-          },
+          version.startsWith('0.4.0-') ? 'agent/request-finish' : 'agent/request-error',
+          version.startsWith('0.4.0-')
+            ? { agent: agentA, signal, reason: { kind: 'error', failure: overflowFailure } }
+            : { agent: agentA, signal, failure: overflowFailure },
           async () => ({ kind: 'throw' }),
         )
         const actual = await executeCompaction(

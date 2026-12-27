@@ -1,10 +1,11 @@
 /** DSH transactions over exact pi request snapshots; pi owns every durable write. */
+import { isContextOverflow } from '@earendil-works/pi-ai/utils/overflow'
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { homedir } from 'node:os'
 import { IMAGE_OFFLOAD_REQUIRED_CODE } from '../vendor/dsh-runtime.mjs'
 import packageInfo from '../package.json' with { type: 'json' }
-import { engineInfo } from './dsh/engines.ts'
+import { engineInfo, resolveEngine } from './dsh/engines.ts'
 import type { AgentMessage } from '@earendil-works/pi-agent-core'
 import { convertToLlm } from '../vendor/pi-messages.mjs'
 import type {
@@ -141,6 +142,7 @@ export class DshBridge {
   private readonly config: DcpConfig
   private running = false
   private bundle: Promise<EngineBundle> | undefined
+  private bundleRoute?: string
   private agent: CompatibleAgent | undefined
   private agentLeaf: string | null | undefined
   private lastTokens = 0
@@ -181,8 +183,9 @@ export class DshBridge {
         provider && model
           ? this.ctx.modelRegistry.find(provider, model)
           : undefined,
-      complete: (model, context, options) =>
-        this.ctx.modelRegistry.complete(model, context, options),
+      complete: (model, context, options) => options.reasoning
+        ? this.ctx.modelRegistry.streamSimple(model, context, options).result()
+        : this.ctx.modelRegistry.complete(model, context, options),
       systemPrompt: () => this.ctx.getSystemPrompt(),
     }
   }
@@ -194,7 +197,7 @@ export class DshBridge {
 
   /** Runs only over a captured request. Never opens or rewrites pi's session file. */
   private async run(
-    input: readonly AgentMessage[],
+    { messages: input, applied }: ReturnType<typeof replayWithTransactions>,
     signal: AbortSignal | undefined,
     force: boolean,
     instructions?: string,
@@ -215,6 +218,18 @@ export class DshBridge {
       this.agent = undefined
     this.agentLeaf = baseLeaf
     const host = this.host()
+    const route = JSON.stringify([this.ctx.model?.provider, this.ctx.model?.id,
+      this.ctx.model?.contextWindow, this.ctx.model?.maxTokens])
+    // RC1's small-window defaults are resolved for the active Pi route.
+    if (this.bundle && this.bundleRoute !== route) {
+      try {
+        await this.close()
+      } catch (error) {
+        this.running = false
+        throw error
+      }
+    }
+    this.bundleRoute = route
     const bundle = await (this.bundle ??= createEngine(
       host,
       this.config.policy,
@@ -248,6 +263,12 @@ export class DshBridge {
       )
       const model = host.model()
       if (!model) throw new Error('dcp: select a model before compacting')
+      const level = this.ctx.thinkingLevel
+      const routeOptions = {
+        provider: model.provider, model: model.id,
+        ...(resolveEngine(this.config.compactionEngine) === '0.4.0-rc.1' &&
+          level && level !== 'off' && model.reasoning ? { reasoningEffort: level } : {}),
+      }
       const active = new Set(this.pi.getActiveTools())
       const tools = this.pi
         .getAllTools()
@@ -266,8 +287,7 @@ export class DshBridge {
           JSON.stringify({
             header: {
               config: {
-                provider: model.provider,
-                model: model.id,
+                ...routeOptions,
                 maxTokens: completionBudget(host),
               },
               ...(tools.length ? { tools } : {}),
@@ -311,7 +331,16 @@ export class DshBridge {
               },
             },
           }
-        return { type: 'message', id: `input-${index}`, message: mapped }
+        // A leading checkpoint is protected when Alpha 1 reduces an oversized
+        // summary input. Only trust Pi's role or a committed journal replacement.
+        const checkpoint = index === 0 && (message.role === 'compactionSummary' ||
+          (message.role === 'user' && applied.some(record => {
+            const first = record.after[0]
+            return record.info?.summaries && first && 'message' in first &&
+              first.origin === undefined && first.message === message
+          })))
+        const injected = mapped.role === 'user' && message.role !== 'user'
+        return { type: 'message', id: `input-${index}`, message: mapped, checkpoint, injected }
       })
       await bundle.images.prepare(
         entries.map((entry) => entry.message),
@@ -453,7 +482,7 @@ export class DshBridge {
           runMaintenance: (task) => task(operationSignal),
         }
       this.agent.session = session
-      this.agent.options = { provider: model.provider, model: model.id }
+      this.agent.options = routeOptions
       // The bridge and pi compaction controller already own the exclusive slot.
       // We deliberately do not emulate DSH's queue-during-maintenance feature.
       this.agent.runMaintenance = (task) => task(operationSignal)
@@ -466,7 +495,7 @@ export class DshBridge {
           operationSignal,
         )
         // This is the adapter's request-admission failure, handled by the unmodified
-        // upstream agent/request-error listener. Each pass must make durable progress.
+        // upstream image-offload listener. Each pass must make durable progress.
         while (trigger !== 'manual') {
           operationSignal.throwIfAborted()
           const surface = session.surface.nodes
@@ -482,16 +511,8 @@ export class DshBridge {
             )
               throw error
             const revision = session.seq
-            const action = await bundle.ctx.waterfall(
-              'agent/request-error',
-              {
-                agent: this.agent,
-                signal: operationSignal,
-                failure: error.failure,
-              },
-              async () => ({ kind: 'throw' }),
-            )
-            if (action?.kind !== 'retry' || session.seq === revision)
+            const retry = await bundle.requestFailure(this.agent, operationSignal, error.failure)
+            if (!retry || session.seq === revision)
               throw error
           }
         }
@@ -523,7 +544,7 @@ export class DshBridge {
     messages: readonly AgentMessage[],
     signal?: AbortSignal,
   ): Promise<AgentMessage[]> {
-    const current = replay(messages, this.records())
+    const current = replayWithTransactions(messages, this.records())
     const result = await this.run(current, signal, false)
     if (result.transaction && !result.persisted)
       this.pi.appendEntry(JOURNAL, result.transaction)
@@ -543,7 +564,7 @@ export class DshBridge {
     const raw: AgentMessage[] = projection.messages.filter(
       (message) => message.role !== 'system',
     )
-    const { messages: current, origins } = replayWithTransactions(raw, this.records())
+    const current = replayWithTransactions(raw, this.records())
     const result = await this.run(
       current,
       event.signal,
@@ -563,16 +584,18 @@ export class DshBridge {
     const firstOriginal = result.origins.findIndex(
       (index) => index !== undefined,
     )
-    if (!result.transaction || firstOriginal <= 0) return undefined
+    if (!result.transaction || firstOriginal === 0) return undefined
+    const whole = firstOriginal < 0
+    if (whole && (result.messages.length !== 1 || !result.transaction.info?.summaries)) return undefined
     // Map across earlier journal rewrites before locating the exact Pi entry.
-    const sourceIndex = origins[result.origins[firstOriginal]!]
+    const sourceIndex = whole ? undefined : current.origins[result.origins[firstOriginal]!]
     const kept = sourceIndex === undefined ? undefined : raw[sourceIndex]
     const owner = kept && projection.entries.find(entry => entry.messages.includes(kept))
-    if (!owner)
+    if (!whole && !owner)
       throw new Error(
         'dcp: retained boundary no longer belongs to the current pi projection',
       )
-    const summary = convertToLlm(result.messages.slice(0, firstOriginal))
+    const summary = convertToLlm(whole ? result.messages : result.messages.slice(0, firstOriginal))
       .map((message) =>
         typeof message.content === 'string'
           ? message.content
@@ -584,7 +607,9 @@ export class DshBridge {
       .join('\n\n')
     return {
       summary,
-      firstKeptEntryId: owner.sourceEntry.id,
+      // Pi forwards the hook result to appendCompaction, whose null boundary
+      // keeps no earlier entries. CompactionResult still declares only string.
+      firstKeptEntryId: (owner?.sourceEntry.id ?? null) as string,
       tokensBefore: event.preparation.tokensBefore,
       estimatedTokensAfter: result.transaction.tokensAfter,
       details: {
@@ -651,17 +676,17 @@ export class DshBridge {
     }
     const head = current[0]
     const firstKept = current.findIndex((message) => raw.includes(message))
+    const whole = current.length === 1 && firstKept < 0 && Boolean(checkpoint?.info?.summaries)
     if (
       head?.role === 'user' &&
       JSON.stringify(head.content).includes('<compacted-summary>') &&
-      firstKept > 0
+      (whole || firstKept > 0)
     ) {
-      const kept = current[firstKept]!
-      const owner = projection.entries.find((entry) =>
-        entry.messages.includes(kept),
+      const owner = whole ? undefined : projection.entries.find((entry) =>
+        entry.messages.includes(current[firstKept]!),
       )
-      if (owner && owner.sourceEntry.type !== 'compaction') {
-        const summary = convertToLlm(current.slice(0, firstKept))
+      if (whole || (owner && owner.sourceEntry.type !== 'compaction')) {
+        const summary = convertToLlm(whole ? current : current.slice(0, firstKept))
           .map((message) =>
             typeof message.content === 'string'
               ? message.content
@@ -674,7 +699,7 @@ export class DshBridge {
         drafts.push({
           type: 'compaction',
           summary,
-          firstKeptEntryId: owner.sourceEntry.id,
+          firstKeptEntryId: owner?.sourceEntry.id ?? null,
           details: {
             ...compactionDetails(checkpoint?.info),
             source: 'request-checkpoint',
@@ -690,11 +715,7 @@ export class DshBridge {
       .reverse()
       .find((message) => message.role === 'assistant')
     if (!message || message.role !== 'assistant') return
-    const overflow =
-      message.stopReason === 'error' &&
-      /context.{0,20}(window|length|limit)|too many tokens|maximum context|token limit|context_length_exceeded|input.{0,10}too long/i.test(
-        message.errorMessage ?? '',
-      )
+    const overflow = message.stopReason === 'error' && isContextOverflow(message)
     this.overflowPending = overflow
     if (!overflow && this.bundle && this.agent)
       void this.bundle.then((bundle) =>
@@ -707,7 +728,7 @@ export class DshBridge {
   async recoverOverflow(signal?: AbortSignal): Promise<boolean> {
     if (!this.overflowPending) return false
     this.overflowPending = false
-    const current = replay(this.snapshotMessages(), this.records())
+    const current = replayWithTransactions(this.snapshotMessages(), this.records())
     const result = await this.run(current, signal, true, undefined, 'overflow')
     if (!result.transaction || !result.outcome?.retry) return false
     if (!result.persisted) this.pi.appendEntry(JOURNAL, result.transaction)
@@ -736,7 +757,8 @@ export class DshBridge {
     try {
       const limits = budget(this.host(), this.config.policy, this.config.compactionEngine)
       policy = limits
-        ? `window=${limits.contextWindow} threshold=${limits.threshold} retain=${limits.retain}`
+        ? `window=${limits.contextWindow} threshold=${limits.threshold} ${limits.quote === undefined ? 'retain=' + limits.retain : 'quote=' + limits.quote}` +
+          (limits.minSummary === undefined ? '' : ` headroom=${limits.headroom} minSummary=${limits.minSummary}`)
         : 'no model selected'
     } catch (error) {
       policy = `policy unavailable: ${String(error)}; configure .pi/dcp.json for this model`

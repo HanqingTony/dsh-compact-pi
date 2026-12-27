@@ -12,6 +12,7 @@ import {
 } from '@earendil-works/pi-coding-agent'
 import type { AgentMessage } from '@earendil-works/pi-agent-core'
 import { DshBridge, JOURNAL, fingerprint, readTransactions } from '../src/bridge.ts'
+import { engineVersions } from '../src/dsh/engines.ts'
 import { loadConfig } from '../src/config.ts'
 
 const usage = {
@@ -70,8 +71,9 @@ function setup(window = 6000) {
     getAllTools: () => [],
     getActiveTools: () => [],
   }
-  const bridge = () =>
+  const bridge = (compactionEngine: typeof engineVersions[number] | 'latest' = 'latest') =>
     new DshBridge(api, ctx, {
+      compactionEngine,
       policy: { headroomTokens: 512, retainTokens: 256, maxTokens: 1024 },
       audit: true,
     })
@@ -198,7 +200,7 @@ test('prune-only progress is durable across restart and preserves metadata', asy
     } as any)
     h.manager.appendMessage(user('continue'))
     const before = h.manager.buildSessionProjection().messages
-    const out = await h.bridge().context(before)
+    const out = await h.bridge('0.4.0-alpha.1').context(before)
     assert.equal(h.calls.length, 0)
     assert.ok(JSON.stringify(out).length < 10000)
     const journal = h.manager
@@ -430,7 +432,8 @@ test('in-flight cancellation leaves the session untouched', async () => {
   }
 })
 
-test('pruning survives a later summarizer failure and records the original pressure', async () => {
+for (const engine of ['0.4.0-alpha.1', '0.4.0-rc.1'] as const)
+test(engine + ' persists only committed changes on pressure summary failure', async () => {
   const h = setup()
   try {
     h.manager.appendMessage(user('x'.repeat(20000)))
@@ -446,12 +449,23 @@ test('pruning survives a later summarizer failure and records the original press
       isError: false,
       timestamp: Date.now(),
     })
+    h.manager.appendMessage(assistant('tool handled'))
     h.manager.appendMessage(user('tail'))
+    let attempts = 0
     h.ctx.modelRegistry.complete = async () => {
+      attempts++
       throw new Error('provider unavailable')
     }
     const input = h.manager.buildSessionProjection().messages
-    const output = await h.bridge().context(input)
+    const bridge = h.bridge(engine)
+    const output = await bridge.context(input)
+    await bridge.close()
+    assert.equal(attempts, 1)
+    if (engine === '0.4.0-rc.1') {
+      assert.deepEqual(output, input)
+      assert.equal(readTransactions(h.manager.getBranch()).length, 0)
+      return
+    }
     assert.ok(JSON.stringify(output).length < JSON.stringify(input).length)
     const record = h.manager
       .getEntries()
@@ -728,8 +742,8 @@ test('manual flush is a real pi journal commit and persistence failure cannot re
 })
 
 test('engine switches in either direction replay a committed checkpoint and use the new engine', async () => {
-  const versions = ['0.2.3-alpha.2', '0.2.3-alpha.4', '0.3.0-rc.1'] as const
-  for (const first of versions) for (const second of versions) {
+  const versions = engineVersions
+  for (const native of [true, false]) for (const first of versions) for (const second of versions) {
     if (second === first) continue
     const h = setup(20000)
     const config = { policy: { headroomTokens: 512, retainTokens: 256, maxTokens: 1024 }, audit: true }
@@ -746,6 +760,8 @@ test('engine switches in either direction replay a committed checkpoint and use 
       const checkpoint = await older.prepareNative(event)
       assert.ok(checkpoint)
       assert.equal((checkpoint.details as any).dcp.dshVersion, first)
+      if (native) h.manager.appendCompaction(checkpoint.summary, checkpoint.firstKeptEntryId,
+        checkpoint.tokensBefore, checkpoint.details, true)
       await older.close()
       h.reload()
       const replayed = newer.replay(h.manager.buildSessionProjection().messages)
@@ -764,9 +780,9 @@ test('engine switches in either direction replay a committed checkpoint and use 
   }
 })
 
-test('manual compaction keeps the right occurrence of identical answers after resume', async () => {
+test('RC1 manual compaction keeps the right occurrence of identical answers after resume', async () => {
   const h = setup(20000)
-  const bridge = h.bridge()
+  const bridge = new DshBridge(h.api, h.ctx, { compactionEngine: '0.3.0-rc.1', policy: {}, audit: true })
   try {
     for (const message of [user('继续'), assistant('好的'), user('old '.repeat(3000)), assistant('好的'), user('继续')])
       h.manager.appendMessage(message)
@@ -795,16 +811,16 @@ test('fingerprints preserve tool argument timestamps and invalid journals cannot
   }
 })
 
-test('existing latest settings advance from alpha.4 while exact pins survive loading unchanged', async () => {
-  for (const selection of ['latest', '0.2.3-alpha.4', '0.3.0-rc.1'] as const) {
-    const h = setup(20000)
+test('existing latest settings advance to 0.4 RC1 while exact pins survive loading unchanged', async () => {
+  for (const selection of ['latest', ...engineVersions] as const) {
+    const h = setup(200000)
     const file = path.join(h.dir, '.pi', 'dcp.json')
     const saved = JSON.stringify({ compactionEngine: selection })
     await mkdir(path.dirname(file))
     await writeFile(file, saved)
     const bridge = new DshBridge(h.api, h.ctx, await loadConfig(h.dir, h.dir))
     try {
-      const expected = selection === 'latest' ? '0.3.0-rc.1' : selection
+      const expected = selection === 'latest' ? '0.4.0-rc.1' : selection
       const policy = selection === 'latest' ? 'latest' : 'pinned'
       assert.ok(bridge.status().includes('DSH ' + expected + ' [' + policy + ']'))
       h.manager.appendMessage(user('prior task '.repeat(1800)))
@@ -814,6 +830,243 @@ test('existing latest settings advance from alpha.4 while exact pins survive loa
       } as any)
       assert.equal((checkpoint?.details as any)?.dcp.dshVersion, expected)
       assert.equal(readFileSync(file, 'utf8'), saved)
+    } finally {
+      await bridge.close()
+      h.cleanup()
+    }
+  }
+})
+
+const manualEvent = () => ({
+  reason: 'manual', signal: new AbortController().signal, preparation: { tokensBefore: 6000 },
+}) as any
+
+for (const compactionEngine of ['0.4.0-alpha.1', '0.4.0-rc.1'] as const)
+test(compactionEngine + ' quotes the last answer once and persists a self-retaining native checkpoint', async () => {
+  for (const quoteBeforeSummary of [false, true]) {
+    const h = setup(32000)
+    const bridge = new DshBridge(h.api, h.ctx, {
+      compactionEngine, audit: false, policy: { headroomTokens: 1024, quoteBeforeSummary, quoteTokens: 300 },
+    })
+    try {
+      assert.match(bridge.status(), /quote=300/)
+      h.manager.appendMessage(user('large earlier task '.repeat(900)))
+      h.manager.appendMessage(assistant('response to keep'))
+      const result = await bridge.prepareNative(manualEvent())
+      assert.ok(result)
+      assert.equal(result.firstKeptEntryId, null)
+      assert.match(result.summary, /<recent-messages>[\s\S]*response to keep[\s\S]*<\/recent-messages>/)
+      assert.equal(result.summary.lastIndexOf('<recent-messages>') < result.summary.lastIndexOf('<compacted-summary>'), quoteBeforeSummary)
+      const id = h.manager.appendCompaction(result.summary, result.firstKeptEntryId, result.tokensBefore, result.details, true)
+      h.reload()
+      assert.equal((h.manager.getEntry(id) as any).firstKeptEntryId, id)
+      const projected = bridge.replay(h.manager.buildSessionProjection().messages)
+      assert.equal(projected.length, 1)
+      assert.equal(JSON.stringify(projected).split('response to keep').length, 2)
+      assert.doesNotMatch(JSON.stringify(projected), /large earlier task/)
+    } finally {
+      await bridge.close()
+      h.cleanup()
+    }
+  }
+})
+
+for (const compactionEngine of ['0.4.0-alpha.1', '0.4.0-rc.1'] as const)
+test(compactionEngine + ' preserves the previous checkpoint while fitting an oversized summary request', async () => {
+  for (const native of [true, false]) {
+    const h = setup(8000)
+    const bridge = h.bridge(compactionEngine)
+    try {
+      h.manager.appendMessage(user('first '.repeat(1200)))
+      h.manager.appendMessage(assistant('first answer'))
+      const first = await bridge.prepareNative(manualEvent())
+      assert.ok(first)
+      if (native) h.manager.appendCompaction(first.summary, first.firstKeptEntryId, first.tokensBefore, first.details, true)
+      h.reload()
+      h.manager.appendMessage(user('oversized middle '.repeat(5000)))
+      h.manager.appendMessage(assistant('most recent answer'))
+      const second = await bridge.prepareNative(manualEvent())
+      assert.ok(second)
+      const request = JSON.stringify(h.calls.at(-1).context.messages)
+      assert.match(request, /COMPACTED SUMMARY/)
+      assert.match(request, /most recent answer/)
+      assert.doesNotMatch(request, /oversized middle/)
+      assert.ok((second.details as any).dcp.summaryOmissions > 0)
+      assert.equal(h.calls.length, 2)
+      assert.ok(h.manager.getEntries().some(e => JSON.stringify(e).includes('oversized middle')))
+    } finally {
+      await bridge.close()
+      h.cleanup()
+    }
+  }
+})
+
+for (const compactionEngine of ['0.4.0-alpha.1', '0.4.0-rc.1'] as const)
+test(compactionEngine + ' retries provider size errors with a smaller summary but never retries throttling', async () => {
+  for (const mode of ['returned', 'thrown', 'rate limit']) {
+    const h = setup(32000)
+    const bridge = h.bridge(compactionEngine)
+    const requests: string[] = []
+    try {
+      h.manager.appendMessage(user('big history '.repeat(1200)))
+      h.manager.appendMessage(assistant('recent answer'))
+      h.ctx.modelRegistry.complete = async (_model: unknown, context: any) => {
+        requests.push(JSON.stringify(context.messages))
+        if (requests.length > 1) return assistant('smaller summary')
+        if (mode === 'thrown') throw new Error('prompt is too long')
+        return { ...assistant(''), stopReason: 'error',
+          errorMessage: mode === 'returned' ? 'context_length_exceeded' : 'rate limit: too many tokens' }
+      }
+      if (mode === 'rate limit') {
+        await assert.rejects(bridge.prepareNative(manualEvent()))
+        assert.equal(requests.length, 1)
+        assert.equal(readTransactions(h.manager.getEntries()).length, 0)
+        continue
+      }
+      const result = await bridge.prepareNative(manualEvent())
+      assert.ok(result)
+      assert.equal(requests.length, 2)
+      assert.match(requests[0]!, /big history/)
+      assert.doesNotMatch(requests[1]!, /big history/)
+      assert.match(requests[1]!, /recent answer/)
+      assert.match(result.summary, /smaller summary/)
+    } finally {
+      await bridge.close()
+      h.cleanup()
+    }
+  }
+})
+
+for (const compactionEngine of ['0.4.0-alpha.1', '0.4.0-rc.1'] as const)
+test(compactionEngine + ' derives the output cap from the separate summary model window', async () => {
+  const h = setup(100000)
+  const bridge = new DshBridge(h.api, h.ctx, { compactionEngine, audit: true, policy: {
+    summarizationProvider: 'fake', summarizationModel: 'small',
+    headroomTokens: 512, maxTokens: 8192, minSummaryTokens: 512,
+  } })
+  try {
+    h.ctx.modelRegistry.find = (_provider: string, id: string) => id === 'small'
+      ? { ...h.ctx.model, id, contextWindow: 6000 } : h.ctx.model
+    h.manager.appendMessage(user('first '.repeat(800)))
+    h.manager.appendMessage(assistant('latest'))
+    assert.ok(await bridge.prepareNative(manualEvent()))
+    assert.equal(h.calls.length, 1)
+    assert.ok(h.calls[0].options.maxTokens >= 512 && h.calls[0].options.maxTokens < 4500)
+  } finally {
+    await bridge.close()
+    h.cleanup()
+  }
+})
+
+for (const compactionEngine of ['0.4.0-alpha.1', '0.4.0-rc.1'] as const)
+test(compactionEngine + ' preserves unread tools and excludes injected context from recent dialogue', async () => {
+  const h = setup(32000)
+  const bridge = h.bridge(compactionEngine)
+  try {
+    h.manager.appendMessage(user('early history '.repeat(1000)))
+    h.manager.appendMessage(assistant('previous answer'))
+    h.manager.appendCustomMessageEntry('test-injection', 'NOT A USER REQUEST', false)
+    h.manager.appendMessage(user('read the file'))
+    const tool = h.manager.appendMessage({ ...assistant(''), content: [
+      { type: 'toolCall', id: 'pending', name: 'read', arguments: {} },
+    ] })
+    h.manager.appendMessage({ role: 'toolResult', toolName: 'read', toolCallId: 'pending',
+      content: [{ type: 'text', text: 'unread tool result' }], isError: false, timestamp: Date.now() })
+    const draft = await bridge.prepareNative(manualEvent())
+    assert.ok(draft)
+    assert.equal(draft.firstKeptEntryId, tool)
+    assert.match(JSON.stringify(h.calls[0].context), /NOT A USER REQUEST/)
+    assert.doesNotMatch(draft.summary, /NOT A USER REQUEST|unread tool result/)
+    assert.match(draft.summary, /read the file/)
+    h.manager.appendCompaction(draft.summary, draft.firstKeptEntryId, draft.tokensBefore, draft.details, true)
+    h.reload()
+    assert.deepEqual(h.manager.buildSessionProjection().messages.map(m => m.role),
+      ['compactionSummary', 'assistant', 'toolResult'])
+  } finally {
+    await bridge.close()
+    h.cleanup()
+  }
+})
+
+test('0.4 RC1 fits only implicit summary floors and refreshes the policy on a Pi route change', async () => {
+  const h = setup(12000)
+  const policy = {
+    maxTokens: 2048, headroomTokens: 512,
+    modelPolicies: [{ provider: 'fake', model: 'fake', quoteTokens: 99 }],
+  }
+  const original = structuredClone(policy)
+  const bridge = new DshBridge(h.api, h.ctx, { policy, audit: true })
+  try {
+    assert.match(bridge.status(), /threshold=10800 quote=99 headroom=512 minSummary=900/)
+    await bridge.context([user('small input')])
+    h.ctx.model = { ...h.ctx.model, id: 'large', contextWindow: 262144 }
+    assert.match(bridge.status(), /threshold=235929 .*minSummary=2048/)
+    await bridge.context([user('small input')])
+    h.ctx.model = { ...h.ctx.model, id: 'fake', contextWindow: 12000 }
+    const messages = [user('x'.repeat(50000)), assistant('answer'), user('next')]
+    await bridge.context(messages)
+    assert.equal(h.calls.length, 1)
+    assert.deepEqual(policy, original)
+  } finally {
+    await bridge.close()
+    h.cleanup()
+  }
+})
+
+test('0.4 RC1 distinguishes default and explicit budgets, including exact model overrides', async () => {
+  const h = setup(32000)
+  const defaults = new DshBridge(h.api, h.ctx)
+  const explicit = new DshBridge(h.api, h.ctx, { audit: true, policy: {
+    headroomTokens: 512, maxTokens: 4096,
+    modelPolicies: [{ provider: 'fake', model: 'fake', minSummaryTokens: 3000 }],
+  } })
+  try {
+    assert.match(defaults.status(), /threshold=28800 .*headroom=3200 minSummary=2400/)
+    await defaults.context([user('small input')])
+    assert.match(explicit.status(), /policy unavailable: .*minSummaryTokens/)
+    const notices: string[] = []
+    h.ctx.ui.notify = (message: string) => notices.push(message)
+    const input = [user('small input')]
+    assert.deepEqual(await explicit.context(input), input)
+    assert.deepEqual(await explicit.context(input), input)
+    assert.equal(notices.filter(text => text.includes('minSummaryTokens')).length, 1)
+    h.ctx.model.contextWindow = 262144
+    assert.match(defaults.status(), /threshold=229376 .*headroom=32768 minSummary=16384/)
+    assert.match(explicit.status(), /minSummary=3000/)
+    assert.equal(h.calls.length, 0)
+  } finally {
+    await defaults.close()
+    await explicit.close()
+    h.cleanup()
+  }
+})
+
+test('only 0.4 RC1 summaries on the same model inherit a supported active thinking level', async () => {
+  for (const mode of ['same', 'off', 'unsupported', 'other', 'alpha', 'plain']) {
+    const h = setup(64000)
+    h.ctx.model.reasoning = mode !== 'plain'
+    h.ctx.model.thinkingLevelMap = mode === 'unsupported' ? { high: null } : {}
+    h.ctx.thinkingLevel = mode === 'off' ? 'off' : 'high'
+    h.ctx.modelRegistry.find = (_provider: string, id: string) => ({ ...h.ctx.model, id })
+    const levels: string[] = []
+    h.ctx.modelRegistry.streamSimple = (model: any, context: any, options: any) => ({
+      result: () => {
+        levels.push(options.reasoning)
+        return h.ctx.modelRegistry.complete(model, context, options)
+      },
+    })
+    const bridge = new DshBridge(h.api, h.ctx, {
+      compactionEngine: mode === 'alpha' ? '0.4.0-alpha.1' : 'latest',
+      policy: mode === 'other' ? { summarizationProvider: 'fake', summarizationModel: 'separate' } : {},
+      audit: true,
+    })
+    try {
+      h.manager.appendMessage(user('question '.repeat(1500)))
+      h.manager.appendMessage(assistant('answer'))
+      await bridge.prepareNative(manualEvent())
+      assert.equal(h.calls.length, 1, mode)
+      assert.deepEqual(levels, mode === 'same' ? ['high'] : [], mode)
+      assert.equal(h.calls[0].options.reasoning, mode === 'same' ? 'high' : undefined, mode)
     } finally {
       await bridge.close()
       h.cleanup()

@@ -97,7 +97,7 @@ test('configuration validates upstream policy fields and exact model overrides',
     assert.equal((await loadConfig(dir)).audit, false)
     for (const invalid of [
       { unknown: true },
-      { policy: { retainRatio: 0.9, thresholdRatio: 0.5 } },
+      { policy: { retainTail: true, retainRatio: 0.9, thresholdRatio: 0.5 } },
       { policy: { summarizationProvider: 'only-provider' } },
       { policy: { misspelled: 1 } },
       { audit: 'yes' },
@@ -235,7 +235,7 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     choices.push('Global', 'Edit custom summary prompt (external)', 'override', '0.2.3-alpha.4', 'Close')
     await run('', ctx)
     assert.equal(reloads, 1)
-    assert.match(frames[0]!, /^Effective configuration\n  Compact engine: \(DSH\)0\.3\.0-rc\.1 \(latest\)\n  Prompt: dsh native/)
+    assert.match(frames[0]!, /^Effective configuration\n  Compact engine: \(DSH\)0\.4\.0-rc\.1 \(latest\)\n  Prompt: dsh native/)
     assert.ok(frames[0]!.includes('Custom summary prompt'))
     assert.ok(frames[0]!.indexOf('Save settings for') < frames[0]!.indexOf('Custom summary prompt'))
     assert.match(frames[0]!, /\[✓\] Workspace/)
@@ -310,19 +310,46 @@ test('dcp-setting saves prompt and engine independently at either scope', async 
     assert.equal(reloads, 10)
     idle = true
     for (const [choice, other, policy] of [
-      ['0.3.0-rc.1', 'latest', 'pinned'],
-      ['latest', '0.3.0-rc.1', 'latest'],
+      ['0.4.0-rc.1', 'latest', 'pinned'],
+      ['latest', '0.4.0-rc.1', 'latest'],
     ] as const) {
       choices.push(choice, 'Close')
       await run('engine', ctx)
       assert.equal(JSON.parse(readFileSync(workspaceFile, 'utf8')).compactionEngine, choice)
       assert.equal((await loadConfig(dir, agentDir)).compactionEngine, choice)
       const menu = frames.at(-1)!
-      assert.ok(menu.includes('Compact engine: (DSH)0.3.0-rc.1 (' + policy + ')'), menu)
+      assert.ok(menu.includes('Compact engine: (DSH)0.4.0-rc.1 (' + policy + ')'), menu)
       assert.ok(menu.includes('[✓] ' + choice), menu)
       assert.ok(menu.includes('[ ] ' + other), menu)
       assert.equal(JSON.parse(readFileSync(globalFile, 'utf8')).compactionEngine, '0.2.3-alpha.4')
     }
+  } finally {
+    if (previous === undefined) delete process.env.PI_CODING_AGENT_DIR
+    else process.env.PI_CODING_AGENT_DIR = previous
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('engine pins preserve inactive settings and validate the effective policy before writing', async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'dcp-policy-'))
+  const previous = process.env.PI_CODING_AGENT_DIR
+  const { saveCompactionSettings } = await import('../src/config.ts')
+  try {
+    process.env.PI_CODING_AGENT_DIR = dir
+    mkdirSync(path.join(dir, '.pi'))
+    const file = path.join(dir, '.pi/dcp.json')
+    const policy = { compactionRetries: 0, quoteTokens: 1024, maxSummaryOmissions: 1,
+      modelPolicies: [{ provider: 'fake', model: 'small', quoteTokens: 300, compactionRetries: 1 }] }
+    writeFileSync(file, JSON.stringify({ policy }))
+    for (const compactionEngine of ['0.3.0-rc.1', '0.4.0-alpha.1', '0.4.0-rc.1', 'latest'] as const) {
+      await saveCompactionSettings(dir, 'workspace', { compactionEngine })
+      assert.deepEqual((await loadConfig(dir)).policy, policy)
+      assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')).policy, policy)
+    }
+    const before = JSON.stringify({ compactionEngine: '0.3.0-rc.1', policy: { quoteTokens: -1 } })
+    writeFileSync(file, before)
+    await assert.rejects(saveCompactionSettings(dir, 'workspace', { compactionEngine: 'latest' }), /quoteTokens/)
+    assert.equal(readFileSync(file, 'utf8'), before)
   } finally {
     if (previous === undefined) delete process.env.PI_CODING_AGENT_DIR
     else process.env.PI_CODING_AGENT_DIR = previous

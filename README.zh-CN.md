@@ -6,7 +6,7 @@ DCP 是一个 Pi 插件，它将 DeepSeek Harness（DSH）的上下文压缩能�
 
 我测试过多种上下文压缩方案，对于 DeepSeek 模型而言，DSH 自身的压缩效果始终是最好的。DSH 的压缩逻辑经过精心设计，比 Pi 生态中现有的多数上下文压缩插件更加科学合理（参见 [DSH 上下文系统](https://deepseekdocs.com/en/docs/learn/core/context) 和 [DeepSeek Harness 怎么做上下文压缩](https://www.bytenote.net/article/deepseek-harness-compaction-subsystem)）。同时，这套压缩机制对其他模型的效果也相当出色。
 
-Pi 1.10.0 已在 Linux 和原生 Windows 上通过验证。DCP 默认使用 DSH 0.3.0-rc.1。RC2 已通过压缩行为对照测试，暂不能选作引擎或直接迁移目标。[验证结果与支持范围](docs/support.zh-CN.md#已验证的上游版本)
+DCP 支持 Pi 1.12.0，默认使用 DSH 0.4.0-rc.1。各版本的支持范围和实测结果见[兼容性记录](docs/support.zh-CN.md#已验证的上游版本)。在完整克隆的仓库中运行 [`npm run compat`](docs/testing.md#check-an-upstream-update)，即可在临时环境中检查新版 Pi 和 DSH。
 
 ## 安装
 
@@ -26,7 +26,7 @@ pi install npm:dsh-compact-pi@latest
 
 [兼容范围](https://github.com/HanqingTony/dsh-compact-pi/blob/main/docs/compatibility.md) · [上游源码维护](https://github.com/HanqingTony/dsh-compact-pi/blob/main/docs/upstream-update.md)
 
-用 `/dcp-setting engine` 选择压缩引擎。选择 `latest` 会随 DCP 更新自动跟进，选择具体版本则固定使用该版本。用 `/dcp-history` 查看历次摘要，或在命令后加关键词，查找当前分支压缩前的原文。
+用 `/dcp-setting engine` 选择压缩引擎。选择 `latest` 会随 DCP 更新自动跟进，选择具体版本则固定使用该版本。两个 0.4 系列引擎都可以在摘要后附上最近的对话和工具调用记录。0.4.0-rc.1 默认更晚触发自动压缩，触发后直接生成摘要，跳过预先裁剪工具结果的步骤。用 `/dcp-history` 查看历次摘要，或在命令后加关键词，查找当前分支压缩前的原文。
 
 ### DSH ↔ Pi 双向会话迁移
 

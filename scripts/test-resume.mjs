@@ -12,7 +12,8 @@ const root = path.resolve(import.meta.dirname, '..')
 const piPackage = '@earendil-works/pi-coding-agent'
 const baselinePi = '1.5.2'
 const baselineRevision = '1f43099c0273a3edcbe5353a4aaf32884efd1fc9' // DCP 0.2.2b3
-const candidate = process.argv[2] ?? process.env.DCP_TEST_PI_VERSION ?? '1.10.0'
+const supported = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).devDependencies[piPackage]
+const candidate = process.argv[2] ?? process.env.DCP_TEST_PI_VERSION ?? supported
 assert.match(candidate, /^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/, 'Pass an exact pi version')
 const summary = 'DCP_RESUME_SUMMARY'
 const tail = 'DCP_RETAINED_TAIL'
@@ -42,7 +43,7 @@ async function host(prefix, expectedVersion) {
   return { ...sdk, ...ai }
 }
 
-async function run(pi, kind, extension, { source, expected = [], manual = false, image, engine } = {}) {
+async function run(pi, kind, extension, { source, expected = [], manual = false, image, engine, whole = false } = {}) {
   const cwd = path.join(dir, kind)
   mkdirSync(path.join(cwd, '.pi'), { recursive: true })
   writeFileSync(path.join(cwd, '.pi/dcp.json'), JSON.stringify({
@@ -101,7 +102,15 @@ async function run(pi, kind, extension, { source, expected = [], manual = false,
       role: 'assistant', api: model.api, provider: model.provider, model: model.id,
       content: [{ type: 'text', text: 'Earlier answer' }], timestamp: 2, usage, stopReason: 'stop',
     })
-    if (manual) {
+    if (whole) {
+      // Pi needs a second turn before admitting manual compaction. End with
+      // an answer so Alpha 1 can replace both turns without a retained tail.
+      manager.appendMessage({ role: 'user', content: 'second task '.repeat(200), timestamp: 3 })
+      manager.appendMessage({
+        role: 'assistant', api: model.api, provider: model.provider, model: model.id,
+        content: [{ type: 'text', text: tail }], timestamp: 4, usage, stopReason: 'stop',
+      })
+    } else if (manual) {
       manager.appendMessage({
         role: 'user', content: [{ type: 'text', text: tailText }, image], timestamp: 3,
       })
@@ -229,9 +238,34 @@ async function verify() {
       create: { width: 24, height: 16, channels: 3, background: 'red' },
     }).png().toBuffer()).toString('base64'),
   }
-  for (const [mode, trigger] of [['automatic', 'pressure'], ['manual', 'manual']]) {
-    const engine = trigger === 'manual' ? '0.2.3-alpha.2' : '0.3.0-rc.1'
-    const nextEngine = trigger === 'manual' ? '0.3.0-rc.1' : '0.2.3-alpha.2'
+  // Exercise the immediate upgrade as well as the historical 1.5.2 fixture.
+  // Use the same packaged extension on both sides to isolate host changes.
+  if (candidate !== supported) {
+    const previous = await host(root, supported)
+    const source = await run(previous, 'previous', extension, { image })
+    const prior = readFileSync(source, 'utf8').trimEnd().split('\n')
+    const index = prior.findIndex(row => {
+      const entry = JSON.parse(row)
+      return entry.customType === 'dcp/transaction-v1' && entry.data?.info?.summaries > 0
+    })
+    assert.ok(index > 0 && prior.slice(index + 1).some(row => JSON.parse(row).type === 'compaction'),
+      'supported Pi did not save both checkpoint forms')
+    const log = path.join(path.dirname(source), 'journal-only.jsonl')
+    writeFileSync(log, prior.slice(0, index + 1).join('\n') + '\n')
+    await run(upgraded, 'upgrade-native', extension, { source, image })
+    await run(upgraded, 'upgrade-journal', extension, { source: log, image })
+    console.log(`pi ${supported} → ${candidate}: native and journal-only image resume passed`)
+  }
+  for (const [mode, trigger, engine, nextEngine] of [
+    ['automatic', 'pressure', '0.3.0-rc.1', '0.2.3-alpha.2'],
+    ['manual', 'manual', '0.2.3-alpha.2', '0.3.0-rc.1'],
+    ['alpha-automatic', 'pressure', '0.4.0-alpha.1', '0.3.0-rc.1'],
+    ['alpha-manual', 'manual', '0.4.0-alpha.1', '0.3.0-rc.1'],
+    ['rc040-automatic', 'pressure', '0.4.0-rc.1', '0.4.0-alpha.1'],
+    ['rc040-manual', 'manual', '0.4.0-rc.1', '0.3.0-rc.1'],
+    ['alpha-rc040', 'manual', '0.4.0-alpha.1', '0.4.0-rc.1'],
+    ['rc1-manual', 'manual', '0.3.0-rc.1', '0.4.0-alpha.1'],
+  ]) {
     const file = await run(upgraded, mode, extension, { image, manual: trigger === 'manual', engine })
     const session = readFileSync(file, 'utf8').trimEnd().split('\n').map(JSON.parse)
     const checkpoint = session.find((entry) => entry.type === 'compaction' && entry.summary.includes(summary))
@@ -244,6 +278,23 @@ async function verify() {
     assert.ok(assets.some((entry) => entry.isFile()), `${mode}: no image assets saved`)
     await run(upgraded, `${mode}-reopen`, extension, { source: file, image, engine: nextEngine })
     console.log(`${process.platform}: pi ${candidate} ${mode} compaction and image resume (${engine} → ${nextEngine}) passed`)
+  }
+  for (const [label, engine] of [['alpha', '0.4.0-alpha.1'], ['rc040', '0.4.0-rc.1']]) {
+    const wholeFile = await run(upgraded, label + '-whole', extension, {
+      engine, manual: true, whole: true,
+    })
+    const wholeRows = readFileSync(wholeFile, 'utf8').trim().split('\n')
+    const whole = wholeRows.map(JSON.parse).find(entry => entry.type === 'compaction')
+    assert.ok(whole && whole.id === whole.firstKeptEntryId)
+    assert.ok(whole.summary.includes('<recent-messages>') && whole.summary.includes(tail))
+    const wholeJournal = wholeRows.findIndex(row => JSON.parse(row).customType === 'dcp/transaction-v1')
+    assert.ok(wholeJournal > 0)
+    const journalFile = path.join(dir, label + '-journal.jsonl')
+    writeFileSync(journalFile, wholeRows.slice(0, wholeJournal + 1).join('\n') + '\n')
+    await verifyMigration(upgraded, label + '-journal', { extension, cli }, journalFile, [])
+    await verifyMigration(upgraded, label + '-native', { extension, cli }, wholeFile, [])
+    await run(upgraded, label + '-whole-reopen', extension, { source: wholeFile, engine: '0.3.0-rc.1' })
+    console.log(`pi ${candidate}: ${engine} whole-history checkpoint, both DSH round trips and 0.3 RC1 resume passed`)
   }
   for (const [kind, snapshot] of [['native', rows], ['journal-only', rows.slice(0, journal + 1)]]) {
     const file = path.join(dir, `${kind}.jsonl`)

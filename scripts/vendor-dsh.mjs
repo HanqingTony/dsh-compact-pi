@@ -1,3 +1,4 @@
+import { extractPiProjection } from './pi-projection.mjs'
 /** Copy the upstream source closure byte-for-byte, then build only from that copy. */
 import { execFileSync } from 'node:child_process'
 import {
@@ -20,7 +21,7 @@ const root = path.resolve(process.argv[2] ?? '../deepseek-harness')
 const version = JSON.parse(readFileSync(
   path.join(root, 'packages/compaction/compaction-basic/package.json'), 'utf8',
 )).version
-const directories = { '0.2.3-alpha.2': '.', '0.2.3-alpha.4': 'alpha4', '0.3.0-rc.1': 'rc1' }
+const directories = { '0.2.3-alpha.2': '.', '0.2.3-alpha.4': 'alpha4', '0.3.0-rc.1': 'rc1', '0.4.0-alpha.1': 'v0.4.0-alpha.1', '0.4.0-rc.1': 'v0.4.0-rc.1' }
 if (!Object.hasOwn(directories, version)) throw new Error(`No DCP adapter for DSH ${version}`)
 const revision = (ref) => execFileSync('git', ['-C', root, 'rev-parse', ref], { encoding: 'utf8' }).trim()
 const commit = revision('HEAD')
@@ -67,18 +68,7 @@ try {
   const piPackage = JSON.parse(
     readFileSync(path.join(piRoot, 'package.json'), 'utf8'),
   )
-  const piMessages = readFileSync(
-    path.join(piRoot, 'dist/core/messages.js'),
-    'utf8',
-  ).replace('//# sourceMappingURL=messages.js.map', '')
-  const projectionFile = 'dist/core/session-manager.js'
-  const piManager = readFileSync(path.join(piRoot, projectionFile), 'utf8')
-  const start = piManager.indexOf('function buildEntryIndex(')
-  const end = piManager.indexOf('/** Build the finalized model context', start)
-  if (start < 0 || end < 0) throw new Error('Cannot locate pi session projection')
-  const piProjection =
-    "import { createCustomMessage, createBranchSummaryMessage, createCompactionSummaryMessage } from './pi-messages.mjs'\n" +
-    piManager.slice(start, end) + 'export { buildSessionPath }\n'
+  const { piMessages, piProjection, projectionFile } = extractPiProjection(piRoot)
   const manifest = {
     upstream: 'https://github.com/deepseek-ai/deepseek-harness',
     commit,

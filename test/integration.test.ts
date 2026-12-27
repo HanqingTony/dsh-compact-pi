@@ -34,7 +34,7 @@ test('built installable extension summarizes images and resumes in the real pi a
     path.join(dir, '.pi/dcp.json'),
     JSON.stringify({
       summaryPrompt: { mode: 'native' },
-      policy: { headroomTokens: 512, retainTokens: 256, maxTokens: 1024 },
+      policy: { thresholdRatio: 0.2, headroomTokens: 512, retainTokens: 256, maxTokens: 1024 },
     }),
   )
   const errors: any[] = []
@@ -48,10 +48,10 @@ test('built installable extension summarizes images and resumes in the real pi a
   const modelConfig = {
     id: 'test',
     name: 'test',
-    reasoning: false,
+    reasoning: true,
     input: ['text', 'image'],
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
-    contextWindow: 8000,
+    contextWindow: 32000,
     maxTokens: 1024,
   }
   runtime.registerProvider('dcp-test', {
@@ -59,9 +59,10 @@ test('built installable extension summarizes images and resumes in the real pi a
     apiKey: 'test',
     baseUrl: 'http://unused.invalid',
     models: [modelConfig] as any,
-    streamSimple: (model, context) => {
+    streamSimple: (model, context, options) => {
       calls.push(context)
       const isSummary = /You are now acting as a compaction engine|CONTEXT CHECKPOINT COMPACTION/.test(JSON.stringify(context.messages.at(-1)))
+      if (isSummary) assert.equal(options?.reasoning, 'high')
       const message: any = {
         role: 'assistant',
         api: 'dcp-test',
@@ -151,6 +152,7 @@ test('built installable extension summarizes images and resumes in the real pi a
       agentDir: dir,
       modelRuntime: runtime,
       model: runtime.getModel('dcp-test', 'test')!,
+      thinkingLevel: 'high',
       sessionManager: manager,
       settingsManager: settings,
       resourceLoader: loader,

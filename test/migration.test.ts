@@ -10,7 +10,8 @@ import { importPiToDsh } from '../src/dsh/import.ts'
 import { applyReverseMigration, listDshSessions, planReverseMigration, probeDshBackends } from '../src/dsh/reverse-migration.ts'
 import { resolvePiDestination } from '../src/dsh/pi-destination.ts'
 
-test('plan and apply require explicit paths and preserve conflicts and source changes', async () => {
+for (const dshVersion of ['0.2.3-alpha.2', '0.4.0-rc.1'])
+test(dshVersion + ' plan and apply require explicit paths and preserve conflicts and source changes', async () => {
   const temp = await fs.mkdtemp(path.join(tmpdir(), 'dcp-migration-test-'))
   try {
     const project = path.join(temp, 'Project 中文')
@@ -33,9 +34,10 @@ test('plan and apply require explicit paths and preserve conflicts and source ch
       source, workspace: project, dshHome, sessionRoot,
       target: process.platform === 'win32' ? 'windows-desktop'
         : process.platform === 'linux' ? 'linux-desktop' : 'web',
-      profile: 'desktop', dshVersion: '0.2.3-alpha.2', encoding: 'plain',
+      profile: 'desktop', dshVersion, encoding: 'plain',
     }
     await assert.rejects(planMigration({ ...options, profile: undefined }), /profile/)
+    await assert.rejects(planMigration({ ...options, dshVersion: '0.4.0-alpha.3' }), /exact tested/)
     const first = await planMigration(options)
     await assert.rejects(fs.stat(sessionRoot), { code: 'ENOENT' })
     await assert.rejects(applyMigration(first, 'wrong'), /confirmation code/)

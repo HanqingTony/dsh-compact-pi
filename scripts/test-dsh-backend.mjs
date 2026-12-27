@@ -9,7 +9,8 @@ import { pathToFileURL } from 'node:url'
 import { zstdDecompressSync } from 'node:zlib'
 import sharp from 'sharp'
 
-const version = process.env.DCP_TEST_DSH_VERSION ?? '0.3.0-rc.1'
+const version = process.env.DCP_TEST_DSH_VERSION ?? '0.4.0-rc.1'
+const producer = process.env.DCP_TEST_EXPORT_VERSION ?? version
 const backendPackage = '@deepseek-ai/dsh-session-persistence-jsonl'
 const cli = path.resolve(import.meta.dirname, '../dist/dcp-session.mjs')
 const moduleAt = (file) => import(pathToFileURL(file).href)
@@ -56,9 +57,15 @@ async function exerciseBackend(root) {
     ]
     await writeFile(input, rows.map(row => JSON.stringify(row)).join('\n') + '\n')
     const outgoing = path.join(workspace, 'outgoing.json')
-    const plan = run('migrate', 'plan', '--source', input, '--target', 'tui', '--profile', 'test',
-      '--dsh-version', version, '--encoding', encoding, '--dsh-home', dshHome, '--session-root', sessionRoot,
-      '--workspace', workspace, '--plan-file', outgoing)
+    const planArgs = (target) => ['migrate', 'plan', '--source', input, '--target', 'tui', '--profile', 'test',
+      '--dsh-version', target, '--encoding', encoding, '--dsh-home', dshHome, '--session-root', sessionRoot,
+      '--workspace', workspace, '--plan-file', outgoing]
+    if (producer !== version) {
+      // Only exercise cross-version reading after proving the direct gate is closed.
+      assert.throws(() => run(...planArgs(version)), /Confirm an exact tested DSH backend version/)
+      console.log(`Direct target ${version} rejected. Testing ${producer} fixture on ${version} only.`)
+    }
+    const plan = run(...planArgs(producer))
     run('migrate', 'apply', '--plan-file', outgoing, '--confirm', plan.confirmation)
     console.log(`DSH ${version} ${encoding}: export written, opening with the official backend`)
 

@@ -9,10 +9,10 @@ pi install npm:dsh-compact-pi@latest
 Use the explicit tag while the npm release has a prerelease version. The GitHub tag is also available:
 
 ```bash
-pi install git:github.com/HanqingTony/dsh-compact-pi@v0.3.0-b1-rc1
+pi install git:github.com/HanqingTony/dsh-compact-pi@v0.4.0-b1
 ```
 
-Restart pi or run `/reload` while idle. `/dcp-status` shows the loaded DCP and DSH versions. DCP needs Node.js `^24.22.3 || >=26.13.1`. See [testing](testing.md) for the compatibility matrix.
+Restart pi or run `/reload` while idle. `/dcp-status` shows the loaded DCP and DSH versions. DCP 0.4.0-b1 targets Pi 1.12.0 and needs Node.js `^24.22.3 || >=26.13.1`. See the [support matrix](support.md) for tested versions. From a full Git checkout, use [`npm run compat`](testing.md#check-an-upstream-update) to check newer releases without updating your installed plugin.
 
 ### Update or switch installation sources
 
@@ -39,7 +39,7 @@ DCP stores the custom text and its mode separately in the same configuration ent
 
 Choose `latest` for the newest validated engine bundled in DCP, or pin one of the displayed DSH versions. Confirm the effective engine and prompt mode with `/dcp-status`. The selected engine supplies the upstream instruction for `native` and `append`. The `override` text is used with every engine.
 
-The menu saves `latest` and `0.3.0-rc.1` separately even when both run RC1. For example, set `"compactionEngine": "latest"` in the workspace to follow DCP updates despite a global pin. Choose **Inherit global** to use the global pin again. Selecting a version such as `0.2.3-alpha.4` keeps that version across updates.
+DCP 0.4.0-b1 resolves `latest` to `0.4.0-rc.1`. Pin `0.4.0-rc.1` to keep that engine across upgrades, or choose `0.4.0-alpha.1` for the previous pressure and pruning rules. Engine selection is independent of the migration target. For example, set `"compactionEngine": "latest"` in the workspace to follow DCP updates despite a global pin. Choose **Inherit global** to use the global pin again. Selecting a version such as `0.2.3-alpha.4` keeps that version across updates.
 
 ### Recall earlier messages
 
@@ -75,16 +75,33 @@ Set `policy` in the project's `.pi/dcp.json`. For example, a small context windo
   "policy": {
     "headroomTokens": 2048,
     "maxTokens": 4096,
-    "retainTokens": 4096
+    "minSummaryTokens": 1024,
+    "quoteTokens": 4096
   }
 }
 ```
 
-The upstream default headroom is 65,536 tokens. When omitted, `maxTokens` inherits headroom. Both are bounds. `retainTokens` or `retainRatio` controls automatic compaction retention. Manual compaction uses upstream's zero-retention-budget selection and preserves the last balanced tail. Set `auto: false` under `policy` for manual compaction only. Exact `modelPolicies` can override policy and the summary model. Set top-level `audit: false` to omit detailed DSH events while retaining checkpoint replay and provenance.
+DSH 0.4.0-rc.1 defaults to 32,768 tokens of headroom and a 65,536-token summary cap. If you specify `headroomTokens` and omit `maxTokens`, the cap inherits that headroom. Both 0.4 engines fit the output to the space left in the summary model’s window. Set `auto: false` under `policy` for manual compaction only. Exact `modelPolicies` can override policy and the summary model. Set top-level `audit: false` to omit detailed DSH events while retaining checkpoint replay and provenance.
+
+#### DSH 0.4.0-rc.1
+
+- Automatic compaction starts at the lower of 90% of the context window and the window size minus headroom. It skips the initial tool-result pruning pass. Overflow recovery can still prune, and the summary request can shorten long tool results.
+- Check `/dcp-status` for the effective threshold, headroom and minimum summary budget. If the default headroom would fill a small window, DCP reserves the space above the ratio threshold. If the implicit `minSummaryTokens` exceeds the output space at that threshold, DCP uses the upstream fitted cap for this model. A separately routed summary model uses its own window. These adjustments stay in memory.
+- DCP respects explicit budgets. An impossible pressure budget produces a warning and lets the turn continue. Lower `minSummaryTokens` or `thresholdRatio`, or increase headroom within the model window. For example, with a 12,000-token window, 512 headroom and a 2,048 output cap, the default trigger is 10,800 and the fitted minimum is 900.
+- When Pi exposes a supported thinking level, summaries using the current provider and model inherit that level. A different summary model retains its own defaults.
+
+#### Both 0.4 engines
+
+By default, a checkpoint contains the summary followed by `<recent-messages>`. This section quotes recent dialogue and tool steps as text. Unanswered input and tool results still awaiting a response stay outside a normal manual or pressure checkpoint. A completed conversation may fit entirely into one checkpoint.
+
+- `quoteTokens` defaults to 32,768 and `quoteRatio` to 0.16 of the model window. The smaller limit applies. Set `quoteTokens: 0` to disable quotes, or `quoteBeforeSummary: true` to move them ahead of the summary. Set `includeFailedToolCalls: true` to include failed tool calls and their errors.
+- Set `retainTail: true` to keep recent messages in their original form during automatic pressure compaction. This activates `retainTokens` or `retainRatio` and disables quotes. Manual and overflow compaction use a zero tail budget. The 0.3 and 0.2 engines use their own retention rules.
+- If the summary input leaves too little room for output, the engine can shorten long tool results in the request, then omit older messages while protecting a leading checkpoint. `minSummaryTokens` defaults to the smaller of 16,384 and `maxTokens`. `maxSummaryOmissions` defaults to three rounds. Set it to zero to disable omission. `maxPressureFailures` defaults to three. The older `compactionRetries` option remains stored for earlier engines.
+- A message omitted from the summary request can contain an image. Expand the card with `Ctrl+O` to see how many messages were omitted. Search the original Pi log with `/dcp-history`. DCP preserves inactive engine settings on disk when you change pins.
 
 ## Move a session between pi and DSH
 
-See the [validated JSONL versions](support.md#dsh-migration-list). A DSH rewind imports its active branch as a linear Pi session. DCP stops if it detects `.segments/sessions.sqlite` in the selected root. Select a separate, confirmed JSONL store for direct migration.
+DCP 0.4.0-b1 accepts `0.4.0-rc.1` as a direct JSONL target. The Alpha 1 engine pin does not enable an Alpha 1 export target. See the [validated JSONL versions](support.md#dsh-migration-list). A DSH rewind imports its active branch as a linear Pi session. DCP stops if it detects `.segments/sessions.sqlite` in the selected root. Select a separate, confirmed JSONL store for direct migration.
 
 Run `dcp-session migrate` in a terminal, or ask the `dcp-migrate-to-dsh` skill to guide you. The skill asks one key question at a time and waits for your answer. Once the destination and any conflicts are settled, it shows the exact output path and asks whether to write. Agents use `migrate plan` and `migrate apply` to keep the preview and write separate. See the [command examples](../skills/dcp-migrate-to-dsh/references/commands.md).
 

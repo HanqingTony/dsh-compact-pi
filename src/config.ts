@@ -3,7 +3,8 @@ import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
-import { resolveConfig, type Policy } from '../vendor/dsh-runtime.mjs'
+import { validatePolicy } from './dsh/engine.ts'
+import type { Policy } from '../vendor/dsh-runtime.mjs'
 import { isEngineSelection, type EngineSelection } from './dsh/engines.ts'
 export interface DcpConfig {
   policy: Policy
@@ -52,8 +53,6 @@ function validateConfig(value: unknown): StoredConfig {
       Array.isArray(record.policy))
   )
     throw new Error('dcp.json: policy must be an object')
-  const policy = (record.policy ?? {}) as Policy
-  resolveConfig(policy)
   if (record.summaryPrompt !== undefined) {
     const value = record.summaryPrompt
     if (!value || typeof value !== 'object' || Array.isArray(value))
@@ -93,6 +92,7 @@ export async function loadConfig(cwd: string, agentDir?: string): Promise<DcpCon
     effectivePrompt ??= activeSummaryPrompt(userConfig.summaryPrompt)
     if (!config.compactionEngine && userConfig.compactionEngine) config.compactionEngine = userConfig.compactionEngine
   }
+  validatePolicy(config.policy, config.compactionEngine)
   if (effectivePrompt) config.summaryPrompt = effectivePrompt
   return config
 }
@@ -157,6 +157,10 @@ export async function saveCompactionSettings(cwd: string, scope: SettingScope, c
   if (!config.summaryPrompt) delete config.summaryPrompt
   if (!config.compactionEngine) delete config.compactionEngine
   validateConfig(config)
+  const workspace = scope === 'workspace' ? config : validateConfig(await readConfig(cwd))
+  const selection = workspace.compactionEngine ?? (scope === 'global'
+    ? config.compactionEngine : (await readUserConfig(piAgentDir())).compactionEngine)
+  validatePolicy(workspace.policy ?? {}, selection)
   await writeConfig(path.join(dir, 'dcp.json'), config)
 }
 
@@ -178,7 +182,7 @@ export async function saveSummaryModel(cwd: string, model?: SummaryModel): Promi
     delete policy.summarizationProvider
     delete policy.summarizationModel
   }
-  resolveConfig(policy)
+  validatePolicy(policy, config.compactionEngine ?? (await readUserConfig(piAgentDir())).compactionEngine)
   await writeConfig(path.join(cwd, '.pi', 'dcp.json'), { ...config, policy })
 }
 
