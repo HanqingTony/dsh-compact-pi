@@ -22,6 +22,20 @@ DCP 0.4.0-b1 中，`latest` 和 `0.4.0-rc.1` 是两个独立选项。以后 DCP 
 
 ## 已验证的上游版本
 
+### 2027-01-02 · DSH 0.4.1-alpha.2
+
+- [Alpha 2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.1-alpha.2) 沿用 Alpha 1 的压缩实现和摘要提示词，15 项行为对照全部一致。与 RC1 相比，仍有下文记录的两条提示词差异。
+- Linux 上通过 392 项上游压缩测试和 128 项临时接入 DCP 的测试。与 RC1、Alpha 1 双向恢复、续写和再次压缩均通过。另用新增的写入前检查分别模拟拒绝写入摘要和检查点消息，两次均能读到原上下文，并在 RC1 中重新压缩。
+- [Linux 和 Windows 检查](https://github.com/HanqingTony/dsh-compact-pi/actions/runs/53241075510)均通过 Pi 1.12.0 的 158 项回归测试及压缩恢复测试。Alpha 2 的 JSONL 后端能列出、读取和续写面向 RC1 导出的带图会话，明文和 Zstandard 往返均通过。Windows CI 因 npm 版本查询失败未完整通过，另在原生 Windows 上补测版本查询、安装和命令加载，均正常。默认引擎和直接导出清单保持不变。
+
+### 2026-12-30 · DSH 0.4.0-rc.2 与 0.4.1-alpha.1
+
+- [RC2](https://github.com/HanqingTony/dsh-compact-pi/actions/runs/52645231569) 和 [Alpha 1](https://github.com/HanqingTony/dsh-compact-pi/actions/runs/52645248146) 两轮检查中，Pi 1.12.0 在 Linux 和 Windows 上均通过 158 项回归测试及压缩恢复测试。两次 Windows 任务都因查询 npm 版本失败而标记为 `INCOMPLETE`。在另一台原生 Windows 设备上补测，版本查询、npm 安装、5 个 DCP 命令的注册及 `/dcp-status` 输出均正常。
+- npm 的 `latest` 和 `next` 均指向 [0.4.0-rc.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.2)。对照 DCP 0.4.0-b1 内置的 RC1 快照，209 个非 `package.json` 文件逐字节一致。15 项行为对照全部一致，保留 RC1 引擎。
+- [0.4.1-alpha.1](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.1-alpha.1) 删除了原生摘要指令中禁止调用工具和合并旧检查点事实的两条要求。15 项对照中有 10 项请求文本不同。仅在比较时去除这两条指令后，15 项均一致。另测发现，临近窗口上限时，原生指令长度会影响摘要输出预算和进入摘要的历史。即使使用 `override`，上游也会先估算原生指令的长度。
+- Linux 上两个候选版本各通过上游压缩测试 392 项、临时接入 DCP 的测试 128 项，以及与 RC1 双向恢复、续写和再次压缩的测试。Alpha 的 Cordis 仍兼容 `ctx.plugin`，但已将它标为弃用，推荐改用 `ctx.use`。
+- 两版官方 JSONL 后端均能列出、读取和续写以 RC1 为目标导出的带图会话，明文和 Zstandard 的原样导回、续写后导回均通过。两版均未加入直接导出清单。使用合成会话和模拟模型，未测真实摘要质量或桌面端界面。
+
 ### 2026-12-27 · DCP 0.4.0-b1 接入 DSH 0.4.0-rc.1
 
 - DCP 0.4.0-b1 已将 `latest` 指向 0.4.0-rc.1，保留 Alpha 1 和所有更早的固定版本。236 个快照文件已对照上游标签逐字节核验。小窗口仅调整未显式指定的默认预算，同模型摘要沿用 Pi 支持的当前推理档位。

@@ -13,3 +13,11 @@ DCP adapts DeepSeek Harness compaction to pi. Keep the upstream algorithm in the
 - Keep `version`, `dcpVersion`, the lockfile and release notes aligned. Preserve the Git history used by the compatibility test. Commit the built extension and CLI in `dist/` so pi can install a Git tag directly. Keep published tags fixed and follow [the release procedure](docs/publishing.md).
 
 Update [user help](docs/help.md) and the README when commands, configuration or migration behavior change.
+
+## 反馈、阻塞与委派回执
+
+负责人和执行者可主动对本项目、其他项目或秘书协调提出脱敏建议和缺陷，统一按 zmain 的 `~/zrepo/zoffice/skills/z-feedback/SKILL.md`（z-feedback）提交，无需逐条请示。反馈本身不授权执行；已有业务工单和旧记录能力保持不变。
+
+执行已授权任务时，已尝试可行办法仍需跨项目协调或用户决策，向第一秘书投递一次阻塞；收到带编号的【秘书派发】时按派发提交 `report` 或 `done` 回执。摘要均为不超过 68 字的单行，写明卡点或成果、已试方法及验证证据、所需帮助或剩余限制，去除隐私、密钥和日志。无需汇报进度。
+
+在 zmain 上运行 `python3 -B ~/zrepo/zoffice/tools/feedback.py block dsh-compact-pi`，从标准输入传摘要。其他设备用 `ssh -o BatchMode=yes zmain 'python3 -B ~/zrepo/zoffice/tools/feedback.py block dsh-compact-pi'`，同样从标准输入传入。保留回执 id，失败时用原摘要重试，继续可独立完成的工作。回执不授予权限。

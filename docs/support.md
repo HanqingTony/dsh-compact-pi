@@ -22,6 +22,20 @@ DCP 0.4.0-b1 offers separate choices for `latest` and `0.4.0-rc.1`. When a DCP u
 
 ## Upstream compatibility checks
 
+### 2027-01-02 · DSH 0.4.1-alpha.2
+
+- [Alpha 2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.1-alpha.2) retained Alpha 1’s compaction implementation and summary prompt. All 15 comparisons with Alpha 1 matched. The two prompt changes from RC1 described below still apply.
+- On Linux, the candidate passed 392 upstream compaction tests and 128 tests in a temporary DCP integration. Checkpoints survived reopening and recompaction in both directions with RC1 and Alpha 1. In two simulated failures the new pre-append hook rejected a summary or checkpoint message. The original context stayed readable and RC1 could retry compaction.
+- [Linux and Windows checks](https://github.com/HanqingTony/dsh-compact-pi/actions/runs/53241075510) passed all 158 Pi 1.12.0 regression tests and recovery. Alpha 2’s JSONL backend listed, read and continued image sessions exported for RC1. Both plaintext and Zstandard round trips passed. Windows CI remained incomplete after the npm lookup failed. A separate native Windows run confirmed lookup, installation and command loading. The default engine and direct export list are unchanged.
+
+### 2026-12-30 · DSH 0.4.0-rc.2 and 0.4.1-alpha.1
+
+- The [RC2](https://github.com/HanqingTony/dsh-compact-pi/actions/runs/52645231569) and [Alpha 1](https://github.com/HanqingTony/dsh-compact-pi/actions/runs/52645248146) runs passed all 158 regression tests and compaction recovery on Linux and Windows with Pi 1.12.0. Both Windows jobs ended as `INCOMPLETE` when the npm version lookup failed. A separate native Windows check confirmed the lookup, npm installation, registration of all five DCP commands and the output of `/dcp-status`.
+- Both npm `latest` and `next` pointed to [0.4.0-rc.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.2). All 209 files other than `package.json` in the RC1 snapshot bundled with DCP 0.4.0-b1 matched byte for byte. All 15 behavior comparisons matched. RC1 remains the bundled default.
+- [0.4.1-alpha.1](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.1-alpha.1) removed two instructions about avoiding tool calls and merging facts from prior checkpoints. Request text differed in 10 of 15 cases. All 15 matched after excluding only those instructions from the comparison. Separate boundary tests showed that the shorter instruction can change the output cap and which messages reach the summary model. Upstream estimates the native instruction before DCP applies `override`.
+- On Linux each candidate passed 392 upstream compaction tests, 128 tests in an isolated DCP adapter and bidirectional restore, continuation and recompaction tests with RC1. Alpha's Cordis still supports `ctx.plugin` but deprecates it in favor of `ctx.use`.
+- Both official JSONL backends listed, read and continued image sessions exported for RC1. Plaintext and Zstandard round trips passed before and after continuation. Neither candidate is a direct export target. Tests used synthetic sessions and stub models. Live summary quality and desktop UI behavior remain unverified.
+
 ### 2026-12-27 · DSH 0.4.0-rc.1 integration
 
 - DCP 0.4.0-b1 follows 0.4.0-rc.1 with `latest` and keeps Alpha 1 and all earlier pins. All 236 snapshot files matched the tagged upstream checkout byte for byte. Small windows adjust only implicit budgets. Same-model summaries inherit the current supported Pi thinking level.
